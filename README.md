@@ -19,6 +19,10 @@ Bagian awal dari Vincent sebelumnya belum pernah dijalankan. Migrasi, tes databa
 
 Halaman `/` menampilkan cara kerja, ilustrasi contoh, manfaat kedua peran, dan simulasi harga jual/harga setor/modal tanpa login. Pendaftaran tetap satu tombol dengan pemilihan peran setelah daftar. Mode demo berganti peran belum terintegrasi.
 
+## Beranda UMKM dan toko
+
+Beranda membaca kemitraan, stok tersisa per pengantaran, nota, dan jumlah notifikasi belum dibaca melalui klien bersesi dan RLS. Total setoran hanya mencakup nota terkonfirmasi yang belum lunas; prioritas kunjungan adalah saran dari kedaluwarsa dan jatuh tempo (zona WIB), bukan jadwal tersimpan. Aksi stok dan pembayaran menunggu integrasi route tim.
+
 ## Peta lokal
 
 Komponen `components/peta/` memakai Leaflet dan OpenStreetMap. Pemilih lokasi mendukung GPS, klik peta, geser pin, dan koordinat manual. Pratinjau development tersedia di `/umkm/peta-uji` dan `/toko/peta-uji` tanpa menyimpan data. Ubin peta memerlukan internet; koordinat manual tetap tersedia.
