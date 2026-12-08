@@ -29,6 +29,7 @@ const MENU_UMKM: Menu[] = [
     namaPendek: "Cari",
     href: "/umkm/cari",
     ikon: "cari",
+    tersedia: true,
   },
   {
     nama: "Titipan",

@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 export type Koordinat = { lat: number; lng: number };
-export type PinPeta = Koordinat & { id: string; nama: string };
+export type PinPeta = Koordinat & { id: string; nama: string; href?: string };
 export type PropsPeta = {
   pusat: Koordinat;
   pilihan?: Koordinat | null;

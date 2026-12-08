@@ -91,3 +91,7 @@ npx supabase stop
 ### Produk Saya
 
 Halaman `/umkm/akun/produk` membaca katalog dan modal milik UMKM. Tambah produk memakai `buat_produk`, ubah memakai `ubah_produk` dalam migrasi baru. Terapkan migrasi lokal tanpa reset, regenerasi tipe, lalu jalankan pgTAP dan typecheck.
+
+### Cari toko
+
+`/umkm/cari` memakai lokasi usaha milik sesi dan RPC PostGIS `cari_toko_radius` untuk toko yang menerima titipan. Pilih produk, ubah radius (1–100 km), filter jenis/jadwal/pengunjung, lihat daftar/peta dan detail. Jarak adalah garis lurus; simulasi memakai harga setor standar, bukan kontrak. Urutan reputasi dan pengajuan menunggu integrasi modul terkait. Terapkan migrasi baru, regenerasi tipe, dan jalankan pgTAP/typecheck tanpa reset data lokal.
