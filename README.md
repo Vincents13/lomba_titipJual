@@ -11,7 +11,9 @@ Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan 
 - **Alur auth dan profil awal:** sesuai prototipe Figma dan mobile-first. Isinya daftar, masuk, lupa sandi, atur sandi baru, pilih peran, profil awal UMKM (profil dan produk pertama), profil awal toko, dan keluar. `proxy.ts` menyegarkan sesi dan menjaga area login. Rincian keamanan ada di [ARSITEKTUR](docs/ARSITEKTUR.md#penulisan-data-dan-akses).
 - **Token desain:** warna, font, dan komponen dasar (`components/ui/`) dari design system Figma. Aksen berganti terakota/teal lewat `data-peran`.
 
-Bagian di atas belum pernah dijalankan. Migrasi, tes database, typecheck, dan uji alur masuk perlu dijalankan dulu oleh pemilik. RPC stok dan uang, seed, akun demo, peta, dan fitur lain mengikuti [TIMELINE](docs/TIMELINE.pdf).
+- **UI bersama (Gilbert):** kartu, lencana status, stepper terkontrol, dan keadaan kosong. Pratinjau development tersedia di `/umkm/komponen` dan `/toko/komponen` setelah login. Pratinjau tidak menyimpan transaksi.
+
+Bagian awal dari Vincent sebelumnya belum pernah dijalankan. Migrasi, tes database, typecheck, dan uji alur masuk perlu dijalankan dulu oleh pemilik. RPC stok dan uang, seed, akun demo, peta, dan fitur lain mengikuti [TIMELINE](docs/TIMELINE.pdf).
 
 ## Menjalankan web di Windows
 
