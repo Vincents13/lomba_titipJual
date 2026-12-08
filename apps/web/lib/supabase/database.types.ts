@@ -587,6 +587,11 @@ isOneToOne: true
               "id": string,"jarak_m": number,"lat": number,"lng": number
             }[]
                            },
+"label_aktif":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "berlaku_sampai": string,"mulai_pada": string,"umkm_id": string
+            }[]
+                           },
 "lokasi_cari_saya":
 { Args: Record<PropertyKey, never>; Returns: {
               "lat": number,"lng": number
@@ -594,6 +599,14 @@ isOneToOne: true
                            },
 "pilih_peran":
 { Args: { "p_peran": Database["public"]['Enums']["peran_pengguna"] }; Returns: undefined
+                           },
+"rawat_label_merintis":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"reputasi_ringkas":
+{ Args: { "p_ids": (string)[],"p_peran": string }; Returns: {
+              "id": string,"jumlah_nota": number,"persen": number
+            }[]
                            },
 "simpan_profil_toko":
 { Args: { "p_alamat": string,"p_foto_depan_path"?: string,"p_jadwal_setor"?: Database["public"]['Enums']["jadwal_setor"],"p_jenis": Database["public"]['Enums']["jenis_toko"],"p_kapasitas_rak"?: Database["public"]['Enums']["kapasitas_rak"],"p_kategori_diterima": (Database["public"]['Enums']["kategori_produk"])[],"p_kelurahan": string,"p_komisi_persen"?: number,"p_kota": string,"p_lat"?: number,"p_lng"?: number,"p_nama": string }; Returns: undefined

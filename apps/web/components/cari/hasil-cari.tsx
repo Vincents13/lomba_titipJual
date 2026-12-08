@@ -1,4 +1,5 @@
 "use client";
+import { teksReputasi } from "@/lib/reputasi/format";
 import { useState } from "react";
 import Link from "next/link";
 import { Peta, type Koordinat } from "@/components/peta/peta";
@@ -21,7 +22,7 @@ export function HasilCari({ toko, pusat, radius, produk }: Props) {
           <div className="grid gap-2 p-4"><div className="flex items-start justify-between gap-2"><div><h2 className="font-bold">{t.nama}</h2><p className="text-xs text-redup">{LABEL_JENIS_TOKO[t.jenis]} · {(t.jarak_m/1000).toLocaleString("id-ID",{maximumFractionDigits:1})} km</p></div><Ikon nama="chevronKanan"/></div>
           <p className="text-sm text-redup">Setor {t.jadwal_setor ? LABEL_JADWAL_SETOR[t.jadwal_setor].toLowerCase() : "belum ditentukan"} · {t.komisi_persen==null?"Komisi belum diisi":`Komisi acuan ${t.komisi_persen}%`}</p>
           {untung!=null && <span className="w-fit rounded bg-matahari px-2 py-1 text-xs font-semibold">Estimasi untung standar {rupiah(untung)}</span>}
-          <p className="text-xs text-redup">{t.kategori_diterima.some(k=>k===produk.kategori)?"Kategori sesuai":"Periksa kecocokan kategori"} · Reputasi belum tersedia</p></div>
+          <p className="text-xs text-redup">{t.kategori_diterima.some(k=>k===produk.kategori)?"Kategori sesuai":"Periksa kecocokan kategori"} · {teksReputasi(t.reputasi,"toko")}</p></div>
         </Link>)}
       </div>
       <div className={mode==="peta"?"":"hidden lg:block"}><Peta key={`${mode}-${radius}`} pusat={pusat} radiusKm={radius} pilihan={pusat} pin={toko.map(t=>({id:t.id,nama:t.nama,lat:t.lat,lng:t.lng,href:`/umkm/cari/${t.id}?produk=${produk.id}&radius=${radius}`}))}/><p className="mt-2 text-xs text-redup">Lingkaran menunjukkan radius pencarian. Jarak adalah garis lurus, bukan jarak perjalanan.</p></div>

@@ -21,6 +21,6 @@ export function FilterPencarian({ produk, pilihan, radius, filter, pengunjung }:
       <label className="grid gap-1 text-sm">Jadwal setor<select name="jadwal" className={kelasMasukan} defaultValue={filter.jadwal ?? ""}><option value="">Semua jadwal</option>{JADWAL_SETOR.map(v => <option key={v} value={v}>{LABEL_JADWAL_SETOR[v]}</option>)}</select></label>
       <label className="grid gap-1 text-sm">Tipe pengunjung<select name="pengunjung" className={kelasMasukan} defaultValue={filter.pengunjung ?? ""}><option value="">Semua pengunjung</option>{[...new Set([...pengunjung, ...(filter.pengunjung ? [filter.pengunjung] : [])])].map(v => <option key={v}>{v}</option>)}</select></label>
     </div>
-    <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm text-redup">Urutan: Terdekat</span><button className={kelasTombol()}>Terapkan pencarian</button></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><label className="text-sm">Urutkan<select name="urut" className={kelasMasukan} defaultValue={filter.urut === "reputasi" ? "reputasi" : "jarak"}><option value="jarak">Terdekat</option><option value="reputasi">Reputasi</option></select></label><button className={kelasTombol()}>Terapkan pencarian</button></div>
   </form>;
 }

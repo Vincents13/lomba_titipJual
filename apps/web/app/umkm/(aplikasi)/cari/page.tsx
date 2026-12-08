@@ -7,7 +7,7 @@ import { kelasTombol } from "@/components/ui/gaya";
 export default async function CariTokoPage({ searchParams }: { searchParams: Promise<Record<string,string|string[]|undefined>> }) {
   const params = await searchParams;
   const ambil = (k: string) => typeof params[k] === "string" ? params[k] : undefined;
-  const filter: FilterCari = { produk: ambil("produk"), radius: ambil("radius"), jenis: ambil("jenis"), jadwal: ambil("jadwal"), pengunjung: ambil("pengunjung") };
+  const filter: FilterCari = { produk: ambil("produk"), radius: ambil("radius"), jenis: ambil("jenis"), jadwal: ambil("jadwal"), pengunjung: ambil("pengunjung"), urut: ambil("urut") };
   const { produk, pilihan, radius, pusat, toko, pengunjung } = await dataCari(filter);
   return <main className="mx-auto grid max-w-6xl gap-4 px-4 py-6 lg:px-8">
     <header><p className="text-sm text-redup">{pilihan ? `Untuk ${pilihan.nama} · masa simpan ${pilihan.masa_simpan_hari} hari` : "Temukan mitra usaha"}</p><h1 className="text-2xl font-bold">Cari toko</h1></header>

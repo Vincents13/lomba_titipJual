@@ -99,3 +99,6 @@ Halaman `/umkm/akun/produk` membaca katalog dan modal milik UMKM. Tambah produk 
 ### Cari produk UMKM
 
 `/toko/cari` memakai sesi toko dan RLS katalog publik, menampilkan produk aktif, nama usaha dan wilayah umum, pencarian nama, kategori, kecocokan kategori toko, serta pagination. Bagian toko adalah harga jual dikurangi harga setor standar; modal dan alamat privat tidak dibaca. Bagian Sedang Merintis menunggu modul label otomatis. Tidak ada migrasi baru.
+
+### Tahap 7 — label dan reputasi
+Label aktif memakai batas pengaturan, riwayat satu kali per akun, serta pemicu perubahan profil/pengantaran/nota. Migrasi memberi label pada akun lokal yang sudah memenuhi syarat. `rawat_label_merintis()` hanya untuk service_role; jadwalkan bersama job harian tim agar perubahan akibat waktu/pengaturan juga diproses. Label kedaluwarsa langsung tidak tampil. Katalog toko memiliki filter Sedang Merintis. Reputasi agregat 90 hari, minimal 5 nota; usulan penyebut laku dan nota terlambat belum dibayar masih menunggu konfirmasi tim (PRD). Integrasi peristiwa nota dan pembayaran perlu diuji bersama modul Matthew.

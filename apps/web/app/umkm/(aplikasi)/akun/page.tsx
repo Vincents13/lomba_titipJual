@@ -1,3 +1,6 @@
+import { ambilLabelMerintis } from "@/server/profil/queries";
+import { reputasiRingkas } from "@/server/reputasi/queries";
+import { teksReputasi } from "@/lib/reputasi/format";
 import Link from "next/link";
 import { wajibPeran } from "@/server/auth/sesi";
 import { ambilProfilUmkm } from "@/server/profil/queries";
@@ -8,9 +11,12 @@ import { keluar } from "@/server/auth/actions";
 export default async function AkunUmkm() {
   const pengguna = await wajibPeran("umkm");
   const [profil, produk] = await Promise.all([ambilProfilUmkm(pengguna.id), daftarProdukSaya()]);
+  const label = await ambilLabelMerintis(pengguna.id);
+  const rating = (await reputasiRingkas("umkm", [pengguna.id])).get(pengguna.id);
   return <main className="mx-auto grid max-w-3xl gap-4 px-4 py-6 lg:px-8">
     <header><p className="text-sm text-redup">Akun UMKM</p><h1 className="text-2xl font-bold">Akun saya</h1></header>
     <Kartu className="flex items-center gap-3"><span className="grid size-12 place-items-center rounded-full bg-aksen text-white"><Ikon nama="akun" /></span><div><h2 className="font-bold">{pengguna.nama}</h2><p className="text-sm text-redup">{profil?.namaUsaha} · {profil?.kelurahan}</p></div></Kartu>
+    <Kartu>{label && <div className="mb-2"><span className="rounded-lg bg-aksen-lembut px-2 py-1 text-sm font-bold text-aksen-tua">Sedang Merintis</span><p className="mt-2 text-xs text-redup">Berlaku sampai {label.berlakuSampai.toLocaleDateString("id-ID", {timeZone:"Asia/Jakarta",dateStyle:"long"})}</p></div>}<p className="text-sm font-semibold">{teksReputasi(rating,"umkm")}</p></Kartu>
     <Link href="/umkm/akun/produk"><Kartu className="flex min-h-16 items-center gap-3"><Ikon nama="paket" className="text-aksen"/><div className="flex-1"><h2 className="font-bold">Produk saya</h2><p className="text-sm text-redup">{produk.filter(p=>p.aktif).length} produk aktif</p></div><Ikon nama="chevronKanan"/></Kartu></Link>
     <form action={keluar}><button className="min-h-12 text-sm font-bold text-bahaya">Keluar</button></form>
   </main>;

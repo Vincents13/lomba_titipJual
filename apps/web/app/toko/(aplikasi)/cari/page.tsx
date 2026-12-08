@@ -1,3 +1,4 @@
+import { teksReputasi } from "@/lib/reputasi/format";
 import Link from "next/link";
 import { cariProdukUmkm } from "@/server/katalog/queries";
 import { KATEGORI_PRODUK, LABEL_KATEGORI_PRODUK } from "@/lib/profil/pilihan";
@@ -8,13 +9,14 @@ import { Ikon } from "@/components/ui/ikon";
 export default async function CariProdukPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const ambil = (k: string) => typeof params[k] === "string" ? params[k] : undefined;
-  const hasil = await cariProdukUmkm({ q: ambil("q"), kategori: ambil("kategori"), cocok: ambil("cocok"), halaman: ambil("halaman") });
-  const { produk, total, q, kategori, cocok, halaman, ukuran } = hasil;
+  const hasil = await cariProdukUmkm({ q: ambil("q"), kategori: ambil("kategori"), cocok: ambil("cocok"), halaman: ambil("halaman"), merintis: ambil("merintis") });
+  const { produk, total, q, kategori, cocok, halaman, ukuran, merintis } = hasil;
   const halamanTotal = Math.max(1, Math.ceil(total / ukuran));
   function tautan(n: number) {
     const p = new URLSearchParams({ halaman: String(n) });
     if (q) p.set("q", q);
     if (kategori) p.set("kategori", kategori);
+    if (merintis) p.set("merintis", "1");
     if (cocok) p.set("cocok", "1");
     return `/toko/cari?${p.toString()}`;
   }
@@ -41,6 +43,7 @@ export default async function CariProdukPage({ searchParams }: { searchParams: P
           <input type="checkbox" name="cocok" value="1" defaultChecked={cocok} className="size-5 accent-aksen" />
           Hanya kategori yang diterima toko saya
         </label>
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="merintis" value="1" defaultChecked={merintis} className="size-5 accent-aksen" /> Sedang Merintis — dukung UMKM kecil</label>
         <div className="flex flex-wrap gap-2">
           <button className={kelasTombol()} type="submit"><Ikon nama="cari" /> Cari produk</button>
           <Link className={kelasTombol("garis")} href="/toko/cari">Reset filter</Link>
@@ -66,6 +69,8 @@ export default async function CariProdukPage({ searchParams }: { searchParams: P
                     <h3 className="break-words font-bold">{p.nama}</h3>
                     <p className="break-words text-sm text-redup">{p.umkm?.nama_usaha} · {p.umkm?.kelurahan}, {p.umkm?.kota}</p>
                     <p className="text-sm text-redup">{LABEL_KATEGORI_PRODUK[p.kategori]} · Tahan {p.masa_simpan_hari} hari</p>
+                    {p.merintis && <span className="inline-block rounded-md bg-[#FBE6DA] px-2 py-1 text-xs font-semibold text-[#9A3F14]">Sedang Merintis</span>}
+                    <p className="text-xs text-redup">{teksReputasi(p.reputasi,"umkm")}</p>
                     <span className={`inline-block rounded-md px-2 py-1 text-xs font-semibold ${p.cocok ? "bg-sukses-latar text-sukses" : "bg-krem text-redup"}`}>
                       {p.cocok ? "Kategori sesuai" : "Di luar kategori toko"}
                     </span>
