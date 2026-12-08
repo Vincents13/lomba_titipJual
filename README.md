@@ -87,3 +87,7 @@ Periksa bahwa versi migrasi yang diinginkan sudah tercatat. Untuk menghentikan l
 ```powershell
 npx supabase stop
 ```
+
+### Produk Saya
+
+Halaman `/umkm/akun/produk` membaca katalog dan modal milik UMKM. Tambah produk memakai `buat_produk`, ubah memakai `ubah_produk` dalam migrasi baru. Terapkan migrasi lokal tanpa reset, regenerasi tipe, lalu jalankan pgTAP dan typecheck.
