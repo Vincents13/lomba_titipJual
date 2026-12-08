@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { wajibPeran } from "@/server/auth/sesi";
 import { buatKlienServer } from "@/server/supabase/server";
 import { keluar } from "@/server/auth/actions";
@@ -18,6 +19,7 @@ export default async function AkunToko() {
         <h2 className="text-lg font-bold">{toko.nama}</h2>
         <p className="text-sm text-redup">{LABEL_JENIS_TOKO[toko.jenis]} · {toko.alamat}, {toko.kota}</p>
       </section>
+    <Link href="/toko/akun/profil" className="block rounded-2xl bg-white p-4 font-bold text-aksen-tua">Ubah profil toko →</Link>
       <FormAturanToko toko={toko} />
       <form action={keluar}><button type="submit" className={kelasTombol("garis", true)}>Keluar</button></form>
     </main>
