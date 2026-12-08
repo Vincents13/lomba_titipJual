@@ -15,6 +15,10 @@ Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan 
 
 Bagian awal dari Vincent sebelumnya belum pernah dijalankan. Migrasi, tes database, typecheck, dan uji alur masuk perlu dijalankan dulu oleh pemilik. RPC stok dan uang, seed, akun demo, peta, dan fitur lain mengikuti [TIMELINE](docs/TIMELINE.pdf).
 
+## Landing publik
+
+Halaman `/` menampilkan cara kerja, ilustrasi contoh, manfaat kedua peran, dan simulasi harga jual/harga setor/modal tanpa login. Pendaftaran tetap satu tombol dengan pemilihan peran setelah daftar. Mode demo berganti peran belum terintegrasi.
+
 ## Peta lokal
 
 Komponen `components/peta/` memakai Leaflet dan OpenStreetMap. Pemilih lokasi mendukung GPS, klik peta, geser pin, dan koordinat manual. Pratinjau development tersedia di `/umkm/peta-uji` dan `/toko/peta-uji` tanpa menyimpan data. Ubin peta memerlukan internet; koordinat manual tetap tersedia.
