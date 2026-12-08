@@ -95,3 +95,7 @@ Halaman `/umkm/akun/produk` membaca katalog dan modal milik UMKM. Tambah produk 
 ### Cari toko
 
 `/umkm/cari` memakai lokasi usaha milik sesi dan RPC PostGIS `cari_toko_radius` untuk toko yang menerima titipan. Pilih produk, ubah radius (1–100 km), filter jenis/jadwal/pengunjung, lihat daftar/peta dan detail. Jarak adalah garis lurus; simulasi memakai harga setor standar, bukan kontrak. Urutan reputasi dan pengajuan menunggu integrasi modul terkait. Terapkan migrasi baru, regenerasi tipe, dan jalankan pgTAP/typecheck tanpa reset data lokal.
+
+### Cari produk UMKM
+
+`/toko/cari` memakai sesi toko dan RLS katalog publik, menampilkan produk aktif, nama usaha dan wilayah umum, pencarian nama, kategori, kecocokan kategori toko, serta pagination. Bagian toko adalah harga jual dikurangi harga setor standar; modal dan alamat privat tidak dibaca. Bagian Sedang Merintis menunggu modul label otomatis. Tidak ada migrasi baru.
