@@ -1,14 +1,21 @@
 # TitipJual
 
-Aplikasi konsinyasi makanan dan minuman untuk UMKM dan toko. Mulai dari [PRD](docs/PRD.md) untuk alur bisnis, [struktur folder](docs/ARSITEKTUR.md#struktur-folder) untuk penempatan kode frontend, backend, dan database, dan [AGENTS.md](AGENTS.md) untuk panduan kerja agen.
+Aplikasi konsinyasi makanan dan minuman untuk UMKM dan toko. Mulai dari [PRD](docs/PRD.md) untuk alur bisnis, [struktur folder](docs/ARSITEKTUR.md#struktur-folder) untuk penempatan kode frontend, backend, dan database, dan [AGENTS.md](AGENTS.md) untuk panduan kerja agen. Jadwal pengerjaan ada di [TIMELINE](docs/TIMELINE.pdf), dan sumber aset pihak luar di [ASET](docs/ASET.md).
 
-## Status awal
+## Status
 
-Repo berisi npm workspace, aplikasi Next.js App Router dengan TypeScript dan Tailwind CSS, halaman penanda sementara, serta konfigurasi Supabase lokal. Desain layar menunggu prototipe dari pemilik. Integrasi Auth, skema database, RLS, seed, akun demo, dan pengujian fitur merupakan pekerjaan tahap berikutnya.
+Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan Tailwind CSS. Isinya sejauh ini:
+
+- **Skema awal database:** migrasi di `supabase/migrations/` untuk akun, katalog, kemitraan dan kontrak berversi, chat, surat titip, nota berversi, pembayaran, tautan nota, notifikasi, pengaturan, label, dan Storage. Semua tabel memakai RLS.
+- **Tes database:** tes pgTAP untuk trigger profil, peran, dan RLS di `supabase/tests/database/`.
+- **Alur auth dan profil awal:** sesuai prototipe Figma dan mobile-first. Isinya daftar, masuk, lupa sandi, atur sandi baru, pilih peran, profil awal UMKM (profil dan produk pertama), profil awal toko, dan keluar. `proxy.ts` menyegarkan sesi dan menjaga area login. Rincian keamanan ada di [ARSITEKTUR](docs/ARSITEKTUR.md#penulisan-data-dan-akses).
+- **Token desain:** warna, font, dan komponen dasar (`components/ui/`) dari design system Figma. Aksen berganti terakota/teal lewat `data-peran`.
+
+Bagian di atas belum pernah dijalankan. Migrasi, tes database, typecheck, dan uji alur masuk perlu dijalankan dulu oleh pemilik. RPC stok dan uang, seed, akun demo, peta, dan fitur lain mengikuti [TIMELINE](docs/TIMELINE.pdf).
 
 ## Menjalankan web di Windows
 
-Jalankan dari direktori utama repo yang berisi `package.json` dan folder `apps`. Gunakan Node.js 24 dan npm. Halaman awal bisa dibuka tanpa akun, Docker, atau variabel Supabase.
+Jalankan dari direktori utama repo yang berisi `package.json` dan folder `apps`. Gunakan Node.js 24 dan npm. Halaman awal bisa dibuka tanpa akun atau Docker, tetapi variabel Supabase di `apps/web/.env.local` wajib diisi karena `proxy.ts` memeriksa sesi di setiap halaman (lihat bagian Supabase lokal).
 
 ```powershell
 npm ci
@@ -42,9 +49,21 @@ CLI akan mengunduh image pada penggunaan pertama. Status menampilkan alamat API 
 Copy-Item apps/web/.env.example apps/web/.env.local
 ```
 
-### Alur migrasi untuk tahap berikutnya
+### Menerapkan skema, membuat tipe, dan menguji
 
-Saat siap menulis skema pertama, buat satu file migrasi dari root:
+Dengan Supabase lokal aktif, jalankan dari root:
+
+```powershell
+npx supabase db reset
+npx supabase test db
+npx supabase gen types typescript | Out-File -Encoding utf8 apps/web/lib/supabase/database.types.ts
+```
+
+`db reset` mengosongkan database lokal lalu menerapkan semua migrasi. `test db` menjalankan tes pgTAP dan harus berakhir dengan semua tes `ok`. Perintah ketiga menimpa tipe sementara dengan tipe dari skema. Jalankan ulang perintah ketiga setiap kali ada migrasi baru.
+
+### Membuat migrasi baru
+
+Untuk perubahan berikutnya, buat satu file migrasi dari root:
 
 ```powershell
 npx supabase migration new skema_awal

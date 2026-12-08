@@ -1,0 +1,11 @@
+# Akun uji lokal
+
+Akun ini dibuat saat uji coba di browser pada 8 Desember 2026 dan hanya ada di Supabase lokal.
+Semuanya hilang setelah `npx supabase db reset`; buat ulang lewat `/daftar` bila perlu.
+Email `@contoh.test` tidak pernah terkirim keluar; buka di Mailpit.
+
+| Email | Kata sandi | Peran | Kondisi |
+| --- | --- | --- | --- |
+| uji.umkm1@contoh.test | titipjual456 | UMKM | Onboarding lengkap (Dapur Uji, produk Keripik Tempe dengan foto). Sandi sudah diganti lewat alur lupa sandi. |
+| uji.toko1@contoh.test | titipjual123 | Toko | Onboarding lengkap (Kedai Uji Sore, Gubeng, ada pin). |
+| uji.umkm2@contoh.test | titipjual123 | UMKM | Onboarding lengkap lewat layar HP (Dapur Uji HP, produk Rempeyek Kacang tanpa foto). |

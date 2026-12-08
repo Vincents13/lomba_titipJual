@@ -1,6 +1,6 @@
 # PRD TitipJual
 
-Dasar produk adalah dokumen tim *TitipJual Dijelaskan_revisi1.html* dan keputusan pemilik pada 2 Desember 2026. PRD ini menjadi acuan bersama di repo. Prototipe visual menyusul.
+Dasar produk adalah dokumen tim *TitipJual Dijelaskan* (revisi terakhir berisi bagian "Aturan main untuk kasus yang rumit") serta keputusan pemilik pada 2 dan 3 Desember 2026. PRD ini menjadi acuan bersama di repo. Prototipe visual menyusul.
 
 ## Tujuan dan pengguna
 
@@ -8,63 +8,116 @@ UMKM makanan dan minuman olahan perlu menemukan toko sekitar yang menerima titip
 
 | Pengguna | Yang dapat dilakukan |
 | --- | --- |
-| Pemilik UMKM | Mengelola produk dan modal, mencari toko, menyepakati kontrak, mengantar barang, menghitung sisa, dan memantau setoran. |
-| Pemilik toko terdaftar | Menawarkan ruang rak, mencari produk, menanggapi pengajuan, menyepakati kontrak, memeriksa hitungan, dan mencatat pembayaran. |
-| Pemilik toko mandiri | Membuka nota tertentu dari tautan WhatsApp, memeriksa hitungan, mengonfirmasi atau melaporkan selisih. Catatan toko langganan dikelola privat oleh UMKM pembuatnya. |
+| Pemilik UMKM | Mengelola produk dan modal, mencari toko, menyepakati kontrak, mengantar barang, menghitung sisa, memantau setoran, dan menandai uang sudah diterima. |
+| Pemilik toko terdaftar | Menawarkan ruang rak, mencari produk, menanggapi pengajuan, menyepakati kontrak, memeriksa hitungan, dan menandai sudah membayar. |
+| Pemilik toko mandiri | Membuka nota tertentu dari tautan WhatsApp, memeriksa hitungan, mengonfirmasi atau melaporkan selisih, dan menandai sudah membayar. Catatan toko langganan dan kesepakatannya dikelola privat oleh UMKM pembuatnya. |
 
 UMKM mengantar sendiri. Uang berpindah langsung antara toko dan UMKM melalui transfer atau tunai. Ruang lingkup layanan berakhir pada pencatatan dan bukti setoran.
 
 ## Cakupan lomba
 
-Pengelompokan mengikuti 23 fitur inti dan 6 pelengkap dalam dokumen tim. Utamakan perjalanan satu pasangan UMKM–toko sampai lunas, lalu lengkapi fitur inti lainnya.
+Pengelompokan mengikuti 24 fitur inti dan 6 pelengkap dalam dokumen tim. Utamakan perjalanan satu pasangan UMKM–toko sampai lunas, lalu lengkapi fitur inti lainnya.
 
 | Area | Fitur inti |
 | --- | --- |
-| Publik (3) | Landing dengan simulasi harga setor. Daftar, masuk, dan profil awal sesuai peran. Halaman konfirmasi nota melalui tautan, pilihan melaporkan selisih, dan tawaran klaim profil. |
-| UMKM (9) | Beranda dengan agenda kunjungan dan peringatan. Produk lengkap dengan foto, harga jual, harga setor standar, modal, masa simpan, informasi PIRT/halal. Cari toko melalui daftar dan peta. Detail toko. Kemitraan dengan chat dan kontrak. Catatan toko mandiri. Surat titip. Hitung sisa. Setoran dan nota yang bisa dibagikan. |
-| Toko (7) | Beranda. Profil toko dengan saklar menerima titipan, kategori, kapasitas, jam buka, pengunjung, jadwal setor, aturan retur, pin, dan foto depan. Pengajuan masuk dengan opsi terima, tolak, atau usul perubahan. Cari produk UMKM dengan bagian Sedang Merintis. Titipan di rak per UMKM dan kedaluwarsa. Konfirmasi hitungan. Pencatatan pembayaran dengan bukti transfer opsional. |
-| Lintas peran (4) | Notifikasi pengajuan, persetujuan kontrak, hitungan, jatuh tempo, dan kedaluwarsa. Reputasi. Label Sedang Merintis. Demo berganti peran. |
+| Publik (3) | Landing dengan simulasi harga setor. Daftar, masuk, dan profil awal sesuai peran. Halaman nota melalui tautan untuk konfirmasi, melaporkan selisih, dan menandai sudah membayar, disertai tawaran klaim profil. |
+| UMKM (9) | Beranda dengan agenda kunjungan dan peringatan. Produk lengkap dengan foto, harga jual, harga setor standar, modal, masa simpan, informasi PIRT/halal. Cari toko melalui daftar dan peta. Detail toko. Kemitraan dengan chat dan kontrak berversi. Catatan toko mandiri beserta kesepakatannya. Surat titip dengan harga terkunci. Hitung sisa (sisa, retur, ditarik). Setoran dan nota yang bisa dibagikan, termasuk tombol **Uang sudah diterima**. |
+| Toko (7) | Beranda. Profil toko dengan saklar menerima titipan, kategori, kapasitas, jam buka, pengunjung, jadwal setor, aturan retur, pin, dan foto depan. Pengajuan masuk dengan opsi terima, tolak, atau usul perubahan. Cari produk UMKM dengan bagian Sedang Merintis. Titipan di rak per UMKM dan kedaluwarsa. Konfirmasi hitungan. Tombol **Sudah saya bayar** dengan bukti transfer opsional. |
+| Lintas peran (5) | Notifikasi pengajuan, persetujuan kontrak, hitungan, jatuh tempo, dan kedaluwarsa. Pengingat dan lunas otomatis. Reputasi. Label Sedang Merintis. Demo berganti peran. |
 
 Pelengkap meliputi profil publik, perbandingan hingga tiga toko, cetak/PDF nota, daftar mitra UMKM, verifikasi lokasi dari kunjungan berulang, dan panel admin. Antarmuka ditujukan untuk HP dan laptop. Form kunjungan harus nyaman diisi satu tangan.
 
 ## Aturan dan skenario penerimaan
 
+### Akun dan profil awal
+
+Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selamat datang. **Keputusan pemilik (8 Des 2026):** peran dipilih satu kali saja. Pilihan diletakkan di titik pertama isian mulai berbeda per peran. Isian daftar sama untuk kedua peran, jadi peran dipilih sesudah daftar, tepat sebelum form profil yang berbeda. Landing hanya punya satu tombol **Daftar**, tanpa "Daftar sebagai UMKM/Toko".
+
+- **Daftar:** nama, nomor WhatsApp, email, dan kata sandi (minimal 8 karakter, berisi huruf dan angka). Nomor WA disimpan dalam format 62… untuk tautan nota.
+- **Masuk** memakai email dan kata sandi. Email juga dipakai untuk tautan konfirmasi dan lupa sandi. **Keputusan pemilik (8 Des 2026):** tidak ada masuk dengan nomor HP, dan halaman masuk tidak memakai tombol Coba demo.
+- **Peran** melekat pada akun. **Keputusan pemilik (8 Des 2026):** peran tidak bisa diganti, berbeda dari teks "bisa diubah nanti" di prototipe.
+- **Profil awal UMKM** (2 langkah): nama usaha, lama usaha (< 1 tahun, 1–2 tahun, > 2 tahun), rentang omzet (< Rp5 juta, Rp5–25 juta, > Rp25 juta), kelurahan, kota, dan pin lokasi opsional. Langkah 2 adalah produk pertama: foto, nama, kategori, harga jual, harga setor, modal, masa simpan, PIRT, halal. Produk pertama boleh dilewati. Untuk syarat label, "usia usaha ≤ 2 tahun" berarti pilihan < 1 tahun atau 1–2 tahun, dan "omzet ≤ Rp25 juta" berarti pilihan < Rp5 juta atau Rp5–25 juta.
+- **Profil awal toko** (1 langkah): nama, jenis, kategori yang diterima, komisi (%), jadwal setor, kapasitas rak, alamat, kelurahan, kota, pin lokasi (wajib), dan foto tampak depan. Komisi hanya informasi bagi UMKM saat memilih toko. Harga setor yang mengikat tetap berasal dari kontrak.
+- Pengguna yang belum mengisi profil awal selalu diarahkan ke onboarding saat membuka halaman UMKM atau toko.
+- **Keamanan login:** kata sandi disimpan sebagai hash oleh Supabase Auth. Sesi memakai JWT yang berlaku 1 jam dan disegarkan otomatis. Ada fitur lupa kata sandi lewat email. Setelah kata sandi diganti, sesi di perangkat lain dikeluarkan.
+
 ### Temukan dan sepakati
 
 - Cari toko berdasarkan lokasi dan masa simpan produk. Saran awal untuk ≤2 hari adalah 3 km, 3–14 hari 5 km, 15–60 hari 10 km, dan >60 hari 15 km. Pengguna dapat mengganti radius, menyaring jenis toko, jadwal setor dan pengunjung, serta mengurutkan jarak atau reputasi. Alamat rumah UMKM yang tampil ke pengguna lain dibatasi sampai kelurahan.
-- Chat melekat pada satu pengajuan. Kontrak memuat harga jual dan harga setor **per produk**, jadwal bayar, dan aturan retur. Untuk toko terdaftar, kedua pihak harus menyetujui versi kesepakatan yang sama sebelum pengantaran.
+- Chat melekat pada satu pengajuan. Kontrak memuat harga jual dan harga setor **per produk**, jatuh tempo, dan aturan retur. Untuk toko terdaftar, kedua pihak harus menyetujui versi kesepakatan yang sama sebelum pengantaran.
+- **Keputusan pemilik:** kontrak tidak pernah diedit langsung. Setiap perubahan menjadi versi baru.
+- **Keputusan pemilik:** untuk toko mandiri, UMKM mengisi sendiri kesepakatan catatan berisi harga jual, harga setor per produk, dan jatuh tempo. Kesepakatan ini berversi seperti kontrak tetapi tidak memerlukan persetujuan toko. Toko mandiri melihat harga pada nota melalui tautan.
+- Jatuh tempo diatur di kontrak dengan salah satu pilihan: **bayar saat kunjungan**, **H+X hari** setelah nota terbit, atau **tanggal tetap**.
 - Harga jual Rp12.000, harga setor Rp9.600, dan modal Rp6.500 menghasilkan bagian toko Rp2.400 serta untung UMKM Rp3.100 per bungkus laku. Persentase bagian toko dapat ditampilkan sebagai informasi turunan.
 
 ### Antar dan hitung
 
-- **Keputusan pemilik:** stok dihitung per pengantaran. Untuk barang dengan produk dan toko yang sama, pengguna tetap dapat mengenali pengantaran lama dan baru, jumlah awal, kedaluwarsa, dan sisa masing-masing. Surat titip serta kunjungan hitung sisa merekam waktu dan lokasi.
-- Pada hitungan pertama, stok awal adalah jumlah yang diantar. Pada hitungan berikutnya untuk baris yang sama, gunakan sisa dari hitungan sebelumnya yang sudah disahkan. Terjual pada kunjungan = stok awal periode − sisa layak jual − retur periode. Semua jumlah bilangan bulat ≥0 dan sisa + retur maksimal sebesar stok awal periode.
-- Contoh Bu Sri: 30 bungkus, sisa 8, retur 2 menghasilkan 20 terjual, nota Rp192.000, margin barang terjual Rp62.000, dan rugi modal retur Rp13.000. Bila besok tersisa 5 dari 8 tanpa retur, tagihan tambahan hanya 3 × Rp9.600. Kiriman baru sebanyak 10 bungkus memiliki hitungan sendiri.
+- **Keputusan pemilik:** stok dicatat per pengantaran. Setiap item surat titip mengunci harga jual dan harga setor dari versi kontrak yang berlaku saat diantar. Untuk produk dan toko yang sama, pengguna tetap dapat mengenali tiap pengantaran beserta jumlah awal, kedaluwarsa, harga, dan sisanya. Surat titip serta kunjungan hitung sisa merekam waktu dan lokasi.
+- **Keputusan pemilik:** satu kali hitung sisa menerbitkan **satu nota** yang mencakup semua barang di toko itu sejak hitung sisa terakhir. Saat berkunjung, UMKM menghitung sisa dulu, lalu mengisi ulang rak. Pengantaran isi ulang masuk ke periode berikutnya.
+- Per produk: **terjual = sisa awal + total diantar − sisa akhir − retur − ditarik**. Sisa awal adalah sisa akhir dari hitungan sebelumnya yang sudah dikonfirmasi, dan bernilai 0 pada hitungan pertama. Sisa akhir menjadi sisa awal periode berikutnya. Semua jumlah bilangan bulat ≥0 dan sisa akhir + retur + ditarik maksimal sebesar sisa awal + total diantar.
+- **Retur** adalah barang rusak atau kedaluwarsa dan menjadi rugi modal UMKM. **Ditarik** adalah barang dalam kondisi baik yang dibawa pulang UMKM. Keduanya tidak ditagih.
+- **Keputusan pemilik, pembagian ke pengantaran:** toko cukup mengonfirmasi total sisa, retur, dan ditarik per produk. Sistem membaginya otomatis. Sisa akhir dianggap berasal dari pengantaran terbaru. Barang yang keluar dari rak diambil dari pengantaran tertua dengan urutan retur, lalu ditarik, lalu laku. Tagihan tiap baris dihitung dari harga yang terkunci pada pengantaran tersebut.
+- Contoh Bu Sri: 30 bungkus, sisa 8, retur 2 menghasilkan 20 terjual, nota Rp192.000, margin barang terjual Rp62.000, dan rugi modal retur Rp13.000. Setelah hitung sisa, Bu Sri mengisi ulang 10 bungkus. Pada kunjungan berikutnya sisa awal 8 + diantar 10, sisa akhir 5, tanpa retur dan ditarik, sehingga terjual 13 dan nota Rp124.800.
+- Contoh perubahan harga: 1 Des 30 bungkus (kontrak v1, setor Rp9.600) dan 8 Des 20 bungkus (kontrak v2, setor Rp10.000). Hitung sisa: sisa 12, retur 3, ditarik 0. Sisa 12 dari pengantaran 8 Des. Dari pengantaran 1 Des: retur 3, laku 27 = Rp259.200. Dari pengantaran 8 Des: laku 8 = Rp80.000. Total 35 terjual, nota Rp339.200.
+- Contoh ditarik: pengantaran yang sama, sisa 10, retur 0, ditarik 5. Sisa 10 dari pengantaran 8 Des. Dari pengantaran 1 Des: ditarik 5, laku 25 = Rp240.000. Dari pengantaran 8 Des: laku 10 = Rp100.000. Total 35 terjual, nota Rp340.000.
 - Nilai rupiah disimpan bulat. Nota menyimpan harga yang digunakan per baris sehingga perubahan harga sesudahnya tidak mengubah nota lama.
+
+### Lokasi kunjungan
+
+- **Keputusan pemilik:** surat titip dan hitung sisa tetap tersimpan walau GPS gagal atau izin lokasi ditolak. Lokasi hanya bukti pendukung. Nota sah karena dikonfirmasi toko.
+- **Keputusan pemilik, mengikuti dokumen tim:** setiap kunjungan diberi status lokasi **Sesuai lokasi** jika jarak ke pin toko ≤200 m dengan akurasi GPS ≤100 m, **Di luar area** jika lebih dari 200 m dari pin toko, dan **Lokasi tidak tersedia** jika GPS gagal atau izin ditolak. Batas 200 m dapat diubah melalui pengaturan.
+- Tafsiran teknis untuk kasus yang tidak tertulis di dokumen tim: posisi dengan akurasi lebih buruk dari 100 m diberi status Lokasi tidak tersedia agar kunjungan tidak salah ditandai Di luar area. Toko mandiri yang belum punya pin tetap menyimpan posisi kunjungan tanpa status.
 
 ### Konfirmasi dan lunasi
 
+- Status nota: **menunggu konfirmasi**, **belum dibayar**, **dibayar menurut toko**, **lunas**, **terlambat**, dan **pembayaran bermasalah**.
 - Hitung sisa menerbitkan nota berstatus menunggu konfirmasi. Toko dapat mengonfirmasi menjadi belum dibayar, atau memilih **Ada yang tidak sesuai** dan mengisi alasan.
 - **Keputusan pemilik:** jika ada selisih, UMKM merevisi hitungan dan toko mengonfirmasi ulang. Nomor nota tetap sama. Alasan, hitungan sebelum/sesudah, waktu, dan pelaku revisi dapat ditelusuri. Tagihan dan pengurangan stok untuk versi lama tidak boleh terhitung dua kali.
-- Toko terdaftar mencatat pembayaran transfer atau tunai. Nota yang sudah dibayar tampil lunas. Nota terkonfirmasi yang melewati jatuh tempo dan masih memiliki tagihan tampil terlambat.
-- Toko mandiri dapat memeriksa, menyetujui, atau menyanggah satu nota lewat tautan tanpa login. Membuka pratinjau tautan saja tidak mengubah status. Konfirmasi melalui tautan dikecualikan dari reputasi publik.
+- **Keputusan pemilik:** status lunas ditentukan oleh penerima uang, yaitu UMKM. Toko menekan **Sudah saya bayar** (transfer atau tunai, bukti opsional) sehingga nota menjadi dibayar menurut toko. UMKM lalu menekan **Uang sudah diterima** sehingga nota menjadi lunas, atau **Belum diterima** sehingga nota menjadi pembayaran bermasalah yang diselesaikan lewat chat.
+- **Keputusan pemilik:** UMKM boleh langsung menekan **Uang sudah diterima** dari status belum dibayar, terlambat, atau pembayaran bermasalah, misalnya saat toko membayar tunai ketika kunjungan. Dalam kasus itu, tanggal bayar adalah tanggal UMKM menandai.
+- **Keputusan pemilik:** jika UMKM tidak merespons 7 hari setelah toko menandai bayar, nota otomatis lunas. Job harian mengirim pengingat kepada UMKM pada hari ke-3 dan ke-6. Sebelum hari ke-7, UMKM masih dapat menekan Belum diterima. Nota yang sudah lunas, baik manual maupun otomatis, bersifat final. Batas 7 hari dapat diubah melalui pengaturan.
+- Nota terkonfirmasi yang melewati jatuh tempo dan belum ditandai bayar tampil terlambat.
+- Toko mandiri dapat memeriksa, menyetujui, menyanggah, dan menandai sudah membayar untuk satu nota lewat tautan tanpa login. Alur lunasnya sama dengan toko terdaftar. Membuka pratinjau tautan saja tidak mengubah status. Transaksi melalui tautan dikecualikan dari reputasi publik.
 
 ### Nilai dan demo
 
 - Reputasi toko menunjukkan ketepatan waktu setor. Reputasi UMKM menunjukkan tingkat laku. Hanya transaksi yang dikonfirmasi kedua pihak lewat akun yang memenuhi syarat.
-- Label **Sedang Merintis** diberikan jika minimal dua syarat terpenuhi: usia usaha ≤2 tahun, omzet bulanan ≤Rp25 juta, dan jumlah toko aktif <5. Hitung toko terdaftar dan toko mandiri. Label berakhir ketika syarat yang terpenuhi kurang dari dua atau masa maksimal 90 hari tercapai.
+- **Keputusan pemilik:** reputasi dihitung dari **90 hari terakhir**. Jika kurang dari 5 nota yang memenuhi syarat, tampilkan **Belum ada rating**, bukan angka 0.
+- **Setor tepat waktu** memakai tanggal toko menandai bayar, sehingga toko tidak dirugikan jika UMKM lambat mengonfirmasi. Nota yang sedang dalam status pembayaran bermasalah tidak dihitung.
+- Label **Sedang Merintis** diberikan jika minimal dua syarat terpenuhi: usia usaha ≤2 tahun, omzet bulanan ≤Rp25 juta, dan jumlah toko aktif <5. **Toko aktif** adalah toko terdaftar atau toko mandiri dengan pengantaran atau nota dalam 30 hari terakhir. Label berakhir ketika syarat yang terpenuhi kurang dari dua atau setelah 90 hari sejak pertama diberikan. **Keputusan pemilik:** label hanya bisa didapat sekali per akun.
+- Angka batas label, batas lunas otomatis 7 hari, dan radius GPS 200 m disimpan sebagai pengaturan yang dapat diubah admin tanpa mengubah kode.
 - Juri dapat berganti peran UMKM/toko dan mengikuti transaksi contoh yang sama. Reset terjadwal hanya mencakup data demo. Gunakan data contoh yang jelas ditandai.
 
 ## Keputusan yang masih terbuka
 
 | Sebelum mengerjakan | Konfirmasi yang dibutuhkan |
 | --- | --- |
-| Kontrak dan kunjungan | Usulan teknis mengunci harga saat pengantaran. Sepakati perlakuan stok lama saat harga kontrak berubah dan alur kesepakatan untuk toko tanpa akun. |
-| Nota dan setoran | Apakah satu kunjungan boleh menggabungkan beberapa pengantaran ke satu nota dengan rincian per baris? Bagaimana menentukan tanggal jatuh tempo dan siapa yang menandai lunas untuk toko mandiri? |
-| Lokasi kunjungan | Jika izin lokasi ditolak atau GPS gagal, apakah kunjungan bisa disimpan? |
-| Label dan reputasi | Tetapkan awal periode 90 hari, penyebut tingkat laku, dan periode perhitungan reputasi sebelum skor ditampilkan. |
-| Desain dan aset | Pemilik mengirim prototipe. Status penggunaan font eksternal, ikon, dan komponen pihak ketiga mengikuti klarifikasi panitia. |
+| Rumus reputasi | Penyebut tingkat laku. Usulan: terjual ÷ (terjual + retur + ditarik), sedangkan barang yang masih di rak tidak dihitung. Apakah nota yang lewat jatuh tempo dan belum dibayar sama sekali ikut dihitung sebagai tidak tepat waktu? Usulan: ya, agar toko yang tidak membayar tidak terlihat baik. |
+| Jatuh tempo tanggal tetap | Usulan: kontrak memilih tanggal 1–28, dan jatuh tempo adalah kemunculan pertama tanggal itu pada atau setelah nota terbit. Contoh untuk tanggal 25: nota 10 Des jatuh tempo 25 Des, nota 27 Des jatuh tempo 25 Jan. Bila belum dijawab sampai Senin 7 Desember, usulan ini dipakai. |
+| Desain | Prototipe Figma diterima 8 Desember 2026 dan menjadi acuan tampilan (token warna, tipografi, frame onboarding). |
 
-## Batas pengumpulan
+## Ketentuan lomba
 
-Menurut Rulebook Web Application Techcomfest 2027 bagian G dan I, tim mengumpulkan video demo melalui Google Drive, URL aplikasi publik, dan repo GitHub paling lambat **18 Desember 2026 pukul 23.59 WIB**. Karya dan desain harus orisinal. Tim bertanggung jawab atas keamanan data serta harus dapat menunjukkan dan menjelaskan kode yang dibantu AI.
+Sumber: Rulebook Web Application Techcomfest 2027 (babak penyisihan).
+
+- **Tema (C):** Sub-Tema 2, Economy & Digital Empowerment (SDG 8). Fokusnya digitalisasi UMKM untuk memperluas akses pasar, meningkatkan efisiensi operasional, dan mendorong pertumbuhan ekonomi lokal yang inklusif.
+- **Karya (G):**
+  - Karya orisinal yang belum pernah dipublikasikan atau dilombakan.
+  - Framework apa pun boleh dipakai. Website builder seperti Wix dan WordPress dilarang.
+  - Ikon, logo, font, dan aset lain disediakan peserta. **Keputusan pemilik (3 Desember 2026):** aset pihak luar berlisensi terbuka boleh dipakai, misalnya font, pustaka ikon, dan peta OpenStreetMap. Setiap aset dicatat sumber dan lisensinya di [ASET.md](ASET.md). Template tampilan atau dashboard siap pakai tetap tidak digunakan.
+  - Dilarang memakai template serta memuat SARA, pornografi, unsur promosi, atau pelanggaran hukum.
+  - AI boleh dipakai bila tim bertanggung jawab atas keamanan data pengguna dan mampu menjelaskan serta mempertanggungjawabkan kodenya saat verifikasi.
+- **Pengumpulan (G.7, I.2):**
+  - Video demo di Google Drive dengan akses viewer.
+  - Tautan web yang di-hosting dan dapat diakses publik.
+  - Repo GitHub dalam bentuk monorepo.
+  - Batas waktu **18 Desember 2026 pukul 23.59 WIB**. Karya yang terlambat tidak dinilai.
+- **Penilaian penyisihan (H):**
+
+  | Kriteria | Bobot | Penilaian |
+  | --- | --- | --- |
+  | Kesesuaian tema dan solusi | 25% | Relevansi dengan sub-tema, kejelasan masalah, dan dampak solusi |
+  | Fungsionalitas dan kinerja | 30% | Lancar diakses lewat tautan hosting, fitur utama tanpa bug fatal, cepat dimuat, dan responsif |
+  | Desain UI/UX | 25% | Kemudahan navigasi, kenyamanan, serta konsistensi tata letak, warna, dan tipografi |
+  | Video demo | 20% | Alur jelas, runtut, informatif, dan konsep mudah dipahami |
+- **Jadwal setelah pengumpulan:** pengumuman 10 finalis pada 6 Januari 2027 dan konfirmasi finalis 2–9 Januari 2027. Final luring pada 27 Januari 2027 di Politeknik Negeri Semarang, dan peserta wajib dapat menunjukkan kode sumber bila juri meminta.
