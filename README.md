@@ -15,6 +15,10 @@ Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan 
 
 Bagian awal dari Vincent sebelumnya belum pernah dijalankan. Migrasi, tes database, typecheck, dan uji alur masuk perlu dijalankan dulu oleh pemilik. RPC stok dan uang, seed, akun demo, peta, dan fitur lain mengikuti [TIMELINE](docs/TIMELINE.pdf).
 
+## Peta lokal
+
+Komponen `components/peta/` memakai Leaflet dan OpenStreetMap. Pemilih lokasi mendukung GPS, klik peta, geser pin, dan koordinat manual. Pratinjau development tersedia di `/umkm/peta-uji` dan `/toko/peta-uji` tanpa menyimpan data. Ubin peta memerlukan internet; koordinat manual tetap tersedia.
+
 ## Menjalankan web di Windows
 
 Jalankan dari direktori utama repo yang berisi `package.json` dan folder `apps`. Gunakan Node.js 24 dan npm. Halaman awal bisa dibuka tanpa akun atau Docker, tetapi variabel Supabase di `apps/web/.env.local` wajib diisi karena `proxy.ts` memeriksa sesi di setiap halaman (lihat bagian Supabase lokal).
