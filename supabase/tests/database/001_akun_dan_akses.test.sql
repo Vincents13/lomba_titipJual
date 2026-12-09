@@ -65,7 +65,8 @@ select lives_ok(
 
 select lives_ok(
   $$ insert into public.produk_biaya (produk_id, modal)
-     select id, 6500 from public.produk where nama = 'Keripik Tempe' $$,
+     select id, 6500 from public.produk where nama = 'Keripik Tempe'
+       and umkm_id = '00000000-0000-0000-0000-0000000000a1' $$,
   'UMKM mengisi modal produknya'
 );
 
@@ -103,7 +104,7 @@ select lives_ok(
 );
 
 select is(
-  (select count(*)::int from public.produk),
+  (select count(*)::int from public.produk where umkm_id = '00000000-0000-0000-0000-0000000000a1'),
   1,
   'toko melihat produk aktif UMKM'
 );
@@ -199,7 +200,7 @@ set local role anon;
 select set_config('request.jwt.claims', '{"role": "anon"}', true);
 
 select is(
-  (select count(*)::int from public.umkm),
+  (select count(*)::int from public.umkm where id = '00000000-0000-0000-0000-0000000000a1'),
   1,
   'pengunjung dapat melihat katalog UMKM'
 );

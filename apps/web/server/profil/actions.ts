@@ -4,13 +4,16 @@
 // mengandalkan proxy), memvalidasi isian dengan zod, lalu memanggil fungsi database
 // yang menyimpan semuanya dalam satu transaksi dan tunduk pada RLS.
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { galatPerKolom, type StatusForm } from "@/lib/auth/skema";
 import {
   skemaProduk,
+  skemaProfilTitipan,
   skemaProfilToko,
   skemaProfilUmkm,
   type KolomProduk,
+  type KolomProfilTitipan,
   type KolomProfilToko,
   type KolomProfilUmkm,
 } from "@/lib/profil/skema";
@@ -216,4 +219,81 @@ export async function simpanProfilToko(
   }
 
   redirect("/toko/mulai/selesai");
+}
+
+// ---------------------------------------------------------------------------
+// Toko: profil menerima titipan dan saklarnya
+// ---------------------------------------------------------------------------
+
+export async function simpanProfilTitipan(
+  _sebelumnya: StatusForm<KolomProfilTitipan>,
+  formData: FormData,
+): Promise<StatusForm<KolomProfilTitipan>> {
+  const pengguna = await wajibPeran("toko");
+
+  const daftar = (nama: string) => formData.getAll(nama).filter((v): v is string => typeof v === "string");
+  const kategori = daftar("kategori");
+  const pengunjung = daftar("pengunjung");
+  const nilai = {
+    ...nilaiTeks<KolomProfilTitipan>(formData, [
+      "kapasitasRak",
+      "jadwalSetor",
+      "komisi",
+      "jamBuka",
+      "jamTutup",
+      "aturanRetur",
+      "deskripsi",
+    ]),
+    kategori: kategori.join(","),
+    pengunjung: pengunjung.join(","),
+  };
+  const hasil = skemaProfilTitipan.safeParse({
+    kategori,
+    pengunjung,
+    kapasitasRak: teks(formData, "kapasitasRak"),
+    jadwalSetor: teks(formData, "jadwalSetor"),
+    komisi: teks(formData, "komisi"),
+    jamBuka: teks(formData, "jamBuka"),
+    jamTutup: teks(formData, "jamTutup"),
+    aturanRetur: teks(formData, "aturanRetur"),
+    deskripsi: teks(formData, "deskripsi"),
+  });
+  if (!hasil.success) return { galat: galatPerKolom<KolomProfilTitipan>(hasil.error), nilai };
+
+  const d = hasil.data;
+  const supabase = await buatKlienServer();
+  const { error } = await supabase
+    .from("toko")
+    .update({
+      kategori_diterima: d.kategori,
+      kapasitas_rak: d.kapasitasRak ?? null,
+      jadwal_setor: d.jadwalSetor ?? null,
+      komisi_persen: d.komisi ?? null,
+      jam_buka: d.jamBuka && d.jamTutup ? `${d.jamBuka}–${d.jamTutup}` : null,
+      tipe_pengunjung: d.pengunjung,
+      aturan_retur: d.aturanRetur ?? null,
+      deskripsi: d.deskripsi ?? null,
+    })
+    .eq("id", pengguna.id);
+  if (error) return { pesan: PESAN_GAGAL_SIMPAN, nilai };
+
+  revalidatePath("/toko/profil");
+  return { berhasil: true, nilai };
+}
+
+// Saklar "sedang menerima titipan". Dimatikan: UMKM tidak bisa mengajukan titip baru,
+// kemitraan yang sudah berjalan tidak terpengaruh.
+export async function ubahSaklarTitipan(
+  _sebelumnya: { pesan?: string },
+  formData: FormData,
+): Promise<{ pesan?: string }> {
+  const pengguna = await wajibPeran("toko");
+  const nyala = formData.get("nyala") === "1";
+
+  const supabase = await buatKlienServer();
+  const { error } = await supabase.from("toko").update({ menerima_titipan: nyala }).eq("id", pengguna.id);
+  if (error) return { pesan: PESAN_GAGAL_SIMPAN };
+
+  revalidatePath("/toko/profil");
+  return {};
 }

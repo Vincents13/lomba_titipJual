@@ -7,6 +7,7 @@ import {
   KATEGORI_PRODUK,
   LAMA_USAHA,
   RENTANG_OMZET,
+  TIPE_PENGUNJUNG,
 } from "./pilihan";
 
 // Skema form profil awal. Database memeriksa ulang aturan yang sama (check constraint dan
@@ -107,3 +108,36 @@ export const skemaProfilToko = z.object({
 export type KolomProfilUmkm = keyof z.input<typeof skemaProfilUmkm>;
 export type KolomProduk = keyof z.input<typeof skemaProduk> | "foto";
 export type KolomProfilToko = keyof z.input<typeof skemaProfilToko> | "foto";
+
+// Jam "07:00" dari input type=time menjadi "07.00". Kosong menjadi undefined.
+const jam = z
+  .string()
+  .regex(/^([01][0-9]|2[0-4]):[0-5][0-9]$/, { error: "Jam tidak valid." })
+  .optional()
+  .transform((v) => (v ? v.replace(":", ".") : undefined));
+
+// Profil menerima titipan (halaman profil toko). Identitas, alamat, pin, dan foto diubah
+// lewat form profil awal.
+export const skemaProfilTitipan = z
+  .object({
+    kategori: z
+      .array(pilihan(KATEGORI_PRODUK, "Kategori tidak dikenal."))
+      .min(1, { error: "Pilih minimal satu kategori." }),
+    kapasitasRak: pilihan(KAPASITAS_RAK, "Pilih kapasitas rak.").optional(),
+    jadwalSetor: pilihan(JADWAL_SETOR, "Pilih jadwal setor.").optional(),
+    komisi: z.preprocess(
+      angkaDariTeks,
+      z.number().int().min(0).max(90, { error: "Komisi maksimal 90%." }).optional(),
+    ),
+    jamBuka: jam,
+    jamTutup: jam,
+    pengunjung: z.array(pilihan(TIPE_PENGUNJUNG, "Tipe pengunjung tidak dikenal.")),
+    aturanRetur: teksOpsional(1000, "Aturan retur"),
+    deskripsi: teksOpsional(1000, "Deskripsi"),
+  })
+  .refine((d) => Boolean(d.jamBuka) === Boolean(d.jamTutup), {
+    error: "Isi jam buka dan jam tutup, atau kosongkan keduanya.",
+    path: ["jamBuka"],
+  });
+
+export type KolomProfilTitipan = keyof z.input<typeof skemaProfilTitipan>;

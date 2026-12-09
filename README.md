@@ -7,8 +7,11 @@ Aplikasi konsinyasi makanan dan minuman untuk UMKM dan toko. Mulai dari [PRD](do
 Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan Tailwind CSS. Isinya sejauh ini:
 
 - **Skema awal database:** migrasi di `supabase/migrations/` untuk akun, katalog, kemitraan dan kontrak berversi, chat, surat titip, nota berversi, pembayaran, tautan nota, notifikasi, pengaturan, label, dan Storage. Semua tabel memakai RLS.
-- **Tes database:** tes pgTAP untuk trigger profil, peran, dan RLS di `supabase/tests/database/`.
+- **Tes database:** tes pgTAP untuk trigger profil, peran, RLS, profil awal, serta kemitraan dan kontrak di `supabase/tests/database/`.
 - **Alur auth dan profil awal:** sesuai prototipe Figma dan mobile-first. Isinya daftar, masuk, lupa sandi, atur sandi baru, pilih peran, profil awal UMKM (profil dan produk pertama), profil awal toko, dan keluar. `proxy.ts` menyegarkan sesi dan menjaga area login. Rincian keamanan ada di [ARSITEKTUR](docs/ARSITEKTUR.md#penulisan-data-dan-akses).
+- **Kemitraan dan kontrak berversi:** UMKM mengajukan titip dengan harga per produk, jatuh tempo, dan aturan retur. Toko maupun UMKM bisa menyetujui, menolak, atau mengusulkan versi baru, dan kemitraan bisa dibatalkan atau diakhiri sesuai aturan PRD. Daftar dan detail tersedia di `/umkm/kemitraan` dan `/toko/pengajuan`. Chat di halaman detail tersambung Realtime: pesan pihak lain muncul tanpa memuat ulang, dan penerima mendapat notifikasi.
+- **Toko mandiri (UMKM):** `/umkm/toko-mandiri` untuk mencatat toko langganan tanpa akun beserta kesepakatan harga setor dan jatuh tempo. Kesepakatan langsung berlaku, bisa diubah menjadi versi baru, dan hanya terlihat oleh UMKM pembuatnya.
+- **Profil menerima titipan (toko):** `/toko/profil` berisi saklar menerima titipan yang tersimpan langsung, kategori, kapasitas, komisi, jadwal setor, jam buka, tipe pengunjung, aturan retur, dan deskripsi.
 - **Token desain:** warna, font, dan komponen dasar (`components/ui/`) dari design system Figma. Aksen berganti terakota/teal lewat `data-peran`.
 
 Bagian di atas belum pernah dijalankan. Migrasi, tes database, typecheck, dan uji alur masuk perlu dijalankan dulu oleh pemilik. RPC stok dan uang, seed, akun demo, peta, dan fitur lain mengikuti [TIMELINE](docs/TIMELINE.pdf).

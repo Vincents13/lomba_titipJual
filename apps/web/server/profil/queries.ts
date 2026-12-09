@@ -69,3 +69,36 @@ export const ambilProfilToko = cache(async (penggunaId: string) => {
     adaLokasi: data.lokasi != null,
   };
 });
+
+// Profil menerima titipan untuk halaman profil toko.
+export async function ambilProfilTitipan(penggunaId: string) {
+  const supabase = await buatKlienServer();
+  const { data } = await supabase
+    .from("toko")
+    .select(
+      "nama, jenis, alamat, kelurahan, kota, menerima_titipan, kategori_diterima, kapasitas_rak, komisi_persen, jam_buka, tipe_pengunjung, jadwal_setor, aturan_retur, deskripsi, lokasi_terverifikasi",
+    )
+    .eq("id", penggunaId)
+    .maybeSingle();
+  if (!data) return null;
+  // "07.00–21.00" dipecah untuk dua input jam.
+  const [jamBuka = "", jamTutup = ""] = ((data.jam_buka as string | null) ?? "").split("–");
+  return {
+    nama: data.nama as string,
+    jenis: data.jenis as string,
+    alamat: data.alamat as string,
+    kelurahan: (data.kelurahan as string | null) ?? "",
+    kota: data.kota as string,
+    menerimaTitipan: data.menerima_titipan as boolean,
+    lokasiTerverifikasi: data.lokasi_terverifikasi as boolean,
+    kategori: (data.kategori_diterima as string[] | null) ?? [],
+    kapasitasRak: (data.kapasitas_rak as string | null) ?? "",
+    komisi: data.komisi_persen == null ? "" : String(data.komisi_persen),
+    jamBuka: jamBuka.replace(".", ":"),
+    jamTutup: jamTutup.replace(".", ":"),
+    pengunjung: (data.tipe_pengunjung as string[] | null) ?? [],
+    jadwalSetor: (data.jadwal_setor as string | null) ?? "",
+    aturanRetur: (data.aturan_retur as string | null) ?? "",
+    deskripsi: (data.deskripsi as string | null) ?? "",
+  };
+}

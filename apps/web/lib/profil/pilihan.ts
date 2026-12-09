@@ -75,3 +75,22 @@ export const LABEL_KAPASITAS_RAK: Record<KapasitasRak, string> = {
 export function daftarPilihan<T extends string>(nilai: readonly T[], label: Record<T, string>) {
   return nilai.map((n) => ({ nilai: n, label: label[n] }));
 }
+
+// Tipe pengunjung toko. Dikunci constraint toko_tipe_pengunjung_dikenal dan dipakai filter Cari toko.
+export const TIPE_PENGUNJUNG = [
+  "pelajar",
+  "mahasiswa",
+  "pekerja_kantor",
+  "keluarga",
+  "wisatawan",
+  "warga_sekitar",
+] as const;
+export type TipePengunjung = (typeof TIPE_PENGUNJUNG)[number];
+export const LABEL_TIPE_PENGUNJUNG: Record<TipePengunjung, string> = {
+  pelajar: "Pelajar",
+  mahasiswa: "Mahasiswa",
+  pekerja_kantor: "Pekerja kantor",
+  keluarga: "Keluarga",
+  wisatawan: "Wisatawan",
+  warga_sekitar: "Warga sekitar",
+};

@@ -3,6 +3,7 @@ import { Ikon } from "./ikon";
 import { IlustrasiRak } from "./ilustrasi-rak";
 import { Logo } from "./logo";
 import { gabung } from "./gaya";
+import { keluar } from "@/server/auth/actions";
 
 // Tanggal di kepala layar, misalnya "8 Desember 2026", menurut waktu Indonesia Barat.
 export function tanggalHariIni(): string {
@@ -93,7 +94,19 @@ export function KerangkaLangkah({
         <header className="sticky top-0 z-10 border-b border-garis bg-white px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 lg:px-8 lg:py-4">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
             <Logo kecil />
-            <span className="text-[13px] font-medium text-redup">{tanggalHariIni()}</span>
+            <div className="flex items-center gap-1">
+              <span className="hidden text-[13px] font-medium text-redup sm:inline">{tanggalHariIni()}</span>
+              {/* Onboarding hanya untuk pengguna yang sudah masuk; jangan sampai terkunci di tengah. */}
+              <form action={keluar}>
+                <button
+                  type="submit"
+                  className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-[13px] font-semibold text-redup hover:bg-krem hover:text-tinta focus-visible:outline-2 focus-visible:outline-aksen"
+                >
+                  <Ikon nama="keluar" ukuran={18} />
+                  Keluar
+                </button>
+              </form>
+            </div>
           </div>
           {labelLangkah && (
             <div className="mt-3 lg:hidden">
