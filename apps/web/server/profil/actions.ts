@@ -41,8 +41,21 @@ const PESAN_GAGAL_SIMPAN = "Data gagal disimpan. Periksa koneksi internet, lalu 
 // ---------------------------------------------------------------------------
 
 export async function simpanProfilUmkm(
+  sebelumnya: StatusForm<KolomProfilUmkm>, formData: FormData,
+): Promise<StatusForm<KolomProfilUmkm>> {
+  return prosesProfilUmkm(sebelumnya, formData, false);
+}
+
+export async function ubahProfilUmkm(
+  sebelumnya: StatusForm<KolomProfilUmkm>, formData: FormData,
+): Promise<StatusForm<KolomProfilUmkm>> {
+  return prosesProfilUmkm(sebelumnya, formData, true);
+}
+
+async function prosesProfilUmkm(
   _sebelumnya: StatusForm<KolomProfilUmkm>,
   formData: FormData,
+  edit: boolean,
 ): Promise<StatusForm<KolomProfilUmkm>> {
   await wajibPeran("umkm");
 
@@ -75,7 +88,7 @@ export async function simpanProfilUmkm(
   });
   if (error) return { pesan: PESAN_GAGAL_SIMPAN, nilai };
 
-  redirect("/umkm/mulai/produk");
+  redirect(edit ? "/umkm/akun" : "/umkm/mulai/produk");
 }
 
 // ---------------------------------------------------------------------------
@@ -146,8 +159,21 @@ export async function simpanProdukPertama(
 // ---------------------------------------------------------------------------
 
 export async function simpanProfilToko(
+  sebelumnya: StatusForm<KolomProfilToko>, formData: FormData,
+): Promise<StatusForm<KolomProfilToko>> {
+  return prosesProfilToko(sebelumnya, formData, false);
+}
+
+export async function ubahProfilToko(
+  sebelumnya: StatusForm<KolomProfilToko>, formData: FormData,
+): Promise<StatusForm<KolomProfilToko>> {
+  return prosesProfilToko(sebelumnya, formData, true);
+}
+
+async function prosesProfilToko(
   _sebelumnya: StatusForm<KolomProfilToko>,
   formData: FormData,
+  edit: boolean,
 ): Promise<StatusForm<KolomProfilToko>> {
   const pengguna = await wajibPeran("toko");
 
@@ -218,7 +244,7 @@ export async function simpanProfilToko(
     return { pesan: PESAN_GAGAL_SIMPAN, nilai };
   }
 
-  redirect("/toko/mulai/selesai");
+  redirect(edit ? "/toko/akun" : "/toko/mulai/selesai");
 }
 
 // ---------------------------------------------------------------------------

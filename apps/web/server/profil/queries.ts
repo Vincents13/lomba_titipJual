@@ -36,14 +36,9 @@ export async function jumlahProdukSaya(penggunaId: string): Promise<number> {
 }
 
 export async function ambilLabelMerintis(penggunaId: string) {
-  const supabase = await buatKlienServer();
-  const { data } = await supabase
-    .from("label_merintis")
-    .select("mulai_pada, berakhir_pada")
-    .eq("umkm_id", penggunaId)
-    .maybeSingle();
-  if (!data || data.berakhir_pada) return null;
-  return { mulaiPada: new Date(data.mulai_pada as string) };
+  const { labelAktif } = await import("@/server/reputasi/queries");
+  const label = (await labelAktif()).get(penggunaId);
+  return label ? { mulaiPada: new Date(label.mulai_pada), berlakuSampai: new Date(label.berlaku_sampai) } : null;
 }
 
 export const ambilProfilToko = cache(async (penggunaId: string) => {

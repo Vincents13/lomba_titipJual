@@ -2,14 +2,19 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { KepalaAplikasi } from "@/components/kepala-aplikasi";
 import { BilahDemo } from "@/components/demo/bilah-demo";
+import { RuangAplikasi } from "@/components/ruang-aplikasi";
 import { wajibPeran } from "@/server/auth/sesi";
 import { jumlahBelumDibaca } from "@/server/notifikasi/queries";
 import { ambilProfilToko } from "@/server/profil/queries";
 
-// Halaman aplikasi toko. Akun yang belum mengisi profil awal diarahkan ke onboarding.
-export default async function LayoutAplikasiToko({ children }: { children: ReactNode }) {
+export default async function LayoutAplikasiToko({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const pengguna = await wajibPeran("toko");
   const profil = await ambilProfilToko(pengguna.id);
+
   if (!profil) redirect("/toko/mulai");
 
   return (
@@ -22,7 +27,8 @@ export default async function LayoutAplikasiToko({ children }: { children: React
         hrefNotifikasi="/toko/notifikasi"
       />
       {pengguna.isDemo && <BilahDemo />}
+    <RuangAplikasi peran="toko" nama={profil.nama}>
       {children}
-    </div>
+    </RuangAplikasi>
   );
 }

@@ -24,12 +24,8 @@ export default async function HalamanSelesaiUmkm() {
   if (!profil) redirect("/umkm/mulai");
 
   const label = await ambilLabelMerintis(pengguna.id);
-  const berlakuSampai = label ? new Date(label.mulaiPada.getTime() + 90 * 24 * 60 * 60 * 1000) : null;
-  const syarat = [
-    { teks: "usaha ≤ 2 tahun", ok: profil.lamaUsaha !== "lebih_2_tahun" },
-    { teks: "omzet ≤ Rp25 juta/bulan", ok: profil.rentangOmzet !== "lebih_25_juta" },
-    { teks: "kurang dari 5 toko", ok: true },
-  ];
+  const berlakuSampai = label?.berlakuSampai ?? null;
+
 
   return (
     <KerangkaLangkah
@@ -56,20 +52,9 @@ export default async function HalamanSelesaiUmkm() {
             <h2 id="judul-label" className="mt-1 text-xl leading-[26px] font-bold">
               Kamu mendapat label Sedang Merintis
             </h2>
-            <ul className="mt-4 grid gap-2 rounded-xl bg-krem p-4 text-left text-sm font-medium">
-              {syarat.map((s) => (
-                <li key={s.teks} className="flex items-center gap-2.5">
-                  <Ikon
-                    nama={s.ok ? "centang" : "peringatan"}
-                    ukuran={18}
-                    className={s.ok ? "text-sukses" : "text-redup"}
-                  />
-                  {s.teks}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-4 text-sm text-redup">Minimal dua syarat label terpenuhi berdasarkan profil usaha dan aktivitas toko.</p>
             <p className="mt-3 rounded-xl bg-aksen-lembut px-3 py-2.5 text-[13px] font-semibold text-aksen-lembut-teks">
-              Berlaku 90 hari, sampai {formatTanggal.format(berlakuSampai)}
+              Berlaku sampai {formatTanggal.format(berlakuSampai)}
             </p>
           </section>
         )}

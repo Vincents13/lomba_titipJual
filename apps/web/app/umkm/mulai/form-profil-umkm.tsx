@@ -15,17 +15,18 @@ import {
   daftarPilihan,
 } from "@/lib/profil/pilihan";
 import type { KolomProfilUmkm } from "@/lib/profil/skema";
-import { simpanProfilUmkm } from "@/server/profil/actions";
+import { simpanProfilUmkm, ubahProfilUmkm } from "@/server/profil/actions";
 
 const PETUNJUK_OMZET = "Hanya kamu yang bisa melihat ini.";
 
 type Props = {
   awal: Partial<Record<KolomProfilUmkm, string>>;
   adaLokasi: boolean;
+  edit?: boolean;
 };
 
-export function FormProfilUmkm({ awal, adaLokasi }: Props) {
-  const [status, aksi] = useActionState<StatusForm<KolomProfilUmkm>, FormData>(simpanProfilUmkm, {});
+export function FormProfilUmkm({ awal, adaLokasi, edit = false }: Props) {
+  const [status, aksi] = useActionState<StatusForm<KolomProfilUmkm>, FormData>(edit ? ubahProfilUmkm : simpanProfilUmkm, {});
   const g = status.galat ?? {};
   const n = status.nilai ?? awal;
 
@@ -105,11 +106,17 @@ export function FormProfilUmkm({ awal, adaLokasi }: Props) {
         {status.pesan && <Pesan jenis="galat">{status.pesan}</Pesan>}
       </IsiLangkah>
 
+      {edit ? (
+        <div className="px-4 pb-5 lg:px-8">
+          <TombolKirim teksProses="Menyimpan…">Simpan profil</TombolKirim>
+        </div>
+      ) : (
       <BilahAksi>
         <TombolKirim ikon="panahKanan" teksProses="Menyimpan…">
           Lanjut ke produk
         </TombolKirim>
       </BilahAksi>
+      )}
     </form>
   );
 }

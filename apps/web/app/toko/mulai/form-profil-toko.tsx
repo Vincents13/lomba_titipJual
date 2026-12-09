@@ -20,17 +20,18 @@ import {
   daftarPilihan,
 } from "@/lib/profil/pilihan";
 import type { KolomProfilToko } from "@/lib/profil/skema";
-import { simpanProfilToko } from "@/server/profil/actions";
+import { simpanProfilToko, ubahProfilToko } from "@/server/profil/actions";
 
 const PETUNJUK_KOMISI = "Perkiraan, sebagai informasi untuk UMKM.";
 
 type Props = {
   awal: Partial<Record<KolomProfilToko, string>>;
   adaLokasi: boolean;
+  edit?: boolean;
 };
 
-export function FormProfilToko({ awal, adaLokasi }: Props) {
-  const [status, aksi] = useActionState<StatusForm<KolomProfilToko>, FormData>(simpanProfilToko, {});
+export function FormProfilToko({ awal, adaLokasi, edit = false }: Props) {
+  const [status, aksi] = useActionState<StatusForm<KolomProfilToko>, FormData>(edit ? ubahProfilToko : simpanProfilToko, {});
   const g = status.galat ?? {};
   const n = status.nilai ?? awal;
   const kategoriTerpilih = n.kategori ? n.kategori.split(",") : [];
@@ -153,11 +154,17 @@ export function FormProfilToko({ awal, adaLokasi }: Props) {
         {status.pesan && <Pesan jenis="galat">{status.pesan}</Pesan>}
       </IsiLangkah>
 
+      {edit ? (
+        <div className="px-4 pb-5 lg:px-8">
+          <TombolKirim teksProses="Menyimpan…">Simpan profil</TombolKirim>
+        </div>
+      ) : (
       <BilahAksi>
         <TombolKirim ikon="toko" teksProses="Menyimpan…">
           Mulai menerima titipan
         </TombolKirim>
       </BilahAksi>
+      )}
     </form>
   );
 }

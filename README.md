@@ -17,7 +17,21 @@ Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan 
 - **Profil menerima titipan (toko):** `/toko/profil` berisi saklar menerima titipan yang tersimpan langsung, kategori, kapasitas, komisi, jadwal setor, jam buka, tipe pengunjung, aturan retur, dan deskripsi.
 - **Token desain:** warna, font, dan komponen dasar (`components/ui/`) dari design system Figma. Aksen berganti terakota/teal lewat `data-peran`.
 
-Bagian di atas belum pernah dijalankan. Migrasi, tes database, typecheck, dan uji alur masuk perlu dijalankan dulu oleh pemilik. RPC stok dan uang, seed, akun demo, peta, dan fitur lain mengikuti [TIMELINE](docs/TIMELINE.pdf).
+- **UI bersama (Gilbert):** kartu, lencana status, stepper terkontrol, dan keadaan kosong. Pratinjau development tersedia di `/umkm/komponen` dan `/toko/komponen` setelah login. Pratinjau tidak menyimpan transaksi.
+
+Bagian awal dari Vincent sebelumnya belum pernah dijalankan. Migrasi, tes database, typecheck, dan uji alur masuk perlu dijalankan dulu oleh pemilik. RPC stok dan uang, seed, akun demo, peta, dan fitur lain mengikuti [TIMELINE](docs/TIMELINE.pdf).
+
+## Landing publik
+
+Halaman `/` menampilkan cara kerja, ilustrasi contoh, manfaat kedua peran, dan simulasi harga jual/harga setor/modal tanpa login. Pendaftaran tetap satu tombol dengan pemilihan peran setelah daftar. Mode demo berganti peran belum terintegrasi.
+
+## Beranda UMKM dan toko
+
+Beranda membaca kemitraan, stok tersisa per pengantaran, nota, dan jumlah notifikasi belum dibaca melalui klien bersesi dan RLS. Total setoran hanya mencakup nota terkonfirmasi yang belum lunas; prioritas kunjungan adalah saran dari kedaluwarsa dan jatuh tempo (zona WIB), bukan jadwal tersimpan. Aksi stok dan pembayaran menunggu integrasi route tim.
+
+## Peta lokal
+
+Komponen `components/peta/` memakai Leaflet dan OpenStreetMap. Pemilih lokasi mendukung GPS, klik peta, geser pin, dan koordinat manual. Pratinjau development tersedia di `/umkm/peta-uji` dan `/toko/peta-uji` tanpa menyimpan data. Ubin peta memerlukan internet; koordinat manual tetap tersedia.
 
 ## Menjalankan web di Windows
 
@@ -87,3 +101,18 @@ Periksa bahwa versi migrasi yang diinginkan sudah tercatat. Untuk menghentikan l
 ```powershell
 npx supabase stop
 ```
+
+### Produk Saya
+
+Halaman `/umkm/akun/produk` membaca katalog dan modal milik UMKM. Tambah produk memakai `buat_produk`, ubah memakai `ubah_produk` dalam migrasi baru. Terapkan migrasi lokal tanpa reset, regenerasi tipe, lalu jalankan pgTAP dan typecheck.
+
+### Cari toko
+
+`/umkm/cari` memakai lokasi usaha milik sesi dan RPC PostGIS `cari_toko_radius` untuk toko yang menerima titipan. Pilih produk, ubah radius (1–100 km), filter jenis/jadwal/pengunjung, lihat daftar/peta dan detail. Jarak adalah garis lurus; simulasi memakai harga setor standar, bukan kontrak. Urutan reputasi dan pengajuan menunggu integrasi modul terkait. Terapkan migrasi baru, regenerasi tipe, dan jalankan pgTAP/typecheck tanpa reset data lokal.
+
+### Cari produk UMKM
+
+`/toko/cari` memakai sesi toko dan RLS katalog publik, menampilkan produk aktif, nama usaha dan wilayah umum, pencarian nama, kategori, kecocokan kategori toko, serta pagination. Bagian toko adalah harga jual dikurangi harga setor standar; modal dan alamat privat tidak dibaca. Bagian Sedang Merintis menunggu modul label otomatis. Tidak ada migrasi baru.
+
+### Tahap 7 — label dan reputasi
+Label aktif memakai batas pengaturan, riwayat satu kali per akun, serta pemicu perubahan profil/pengantaran/nota. Migrasi memberi label pada akun lokal yang sudah memenuhi syarat. `rawat_label_merintis()` hanya untuk service_role; jadwalkan bersama job harian tim agar perubahan akibat waktu/pengaturan juga diproses. Label kedaluwarsa langsung tidak tampil. Katalog toko memiliki filter Sedang Merintis. Reputasi agregat 90 hari, minimal 5 nota; usulan penyebut laku dan nota terlambat belum dibayar masih menunggu konfirmasi tim (PRD). Integrasi peristiwa nota dan pembayaran perlu diuji bersama modul Matthew.

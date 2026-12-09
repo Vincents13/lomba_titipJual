@@ -79,3 +79,44 @@
     font-size: 16px;
   }
 }
+
+/* Aksesibilitas dan ketahanan layout pada layar sempit. */
+@layer base {
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--aksen);
+    outline-offset: 3px;
+  }
+
+  :where(main, section, form, fieldset) {
+    min-inline-size: 0;
+  }
+
+  :where(main, section) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  :where([id]) {
+    scroll-margin-top: 5rem;
+  }
+
+  @media (max-width: 639px) {
+    :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]), select, textarea) {
+      font-size: 16px;
+    }
+    :where(button, a[role="button"]) {
+      touch-action: manipulation;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    :where(button, a, input, select, textarea) {
+      transition-duration: 0s !important;
+    }
+  }
+}

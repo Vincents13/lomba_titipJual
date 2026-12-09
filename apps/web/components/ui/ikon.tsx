@@ -3,6 +3,58 @@ import type { ReactNode, SVGProps } from "react";
 // Ikon garis 24x24 buatan tim, gaya disamakan dengan prototipe (garis 2px, ujung bulat).
 // Pakai currentColor sehingga warnanya mengikuti teks.
 const JALUR = {
+  beranda: (
+    <>
+      <path d="m3 10 9-7 9 7" />
+      <path d="M5 9v12h14V9" />
+      <path d="M9 21v-8h6v8" />
+    </>
+  ),
+  cari: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m16 16 5 5" />
+    </>
+  ),
+  paket: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5z" />
+      <path d="M3 8v9l9 5 9-5V8" />
+      <path d="M12 13v9" />
+      <path d="m7.5 5.5 9 5" />
+    </>
+  ),
+  nota: (
+    <>
+      <path d="M5 3h14v18l-3-2-4 2-4-2-3 2z" />
+      <path d="M8 7h8M8 11h8M8 15h5" />
+    </>
+  ),
+  akun: (
+    <>
+      <circle cx="12" cy="7" r="4" />
+      <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+    </>
+  ),
+  lonceng: (
+    <>
+      <path d="M6 9a6 6 0 0 1 12 0c0 6 3 7 3 8H3c0-1 3-2 3-8" />
+      <path d="M10 21h4" />
+    </>
+  ),
+  tambah: <path d="M12 5v14M5 12h14" />,
+  kurang: <path d="M5 12h14" />,
+  kalender: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M7 3v4M17 3v4M3 10h18" />
+      <path d="M8 14h2M14 14h2M8 17h2" />
+    </>
+  ),
+  chevronKanan: <path d="m9 6 6 6-6 6" />,
+  bintang: (
+    <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z" />
+  ),
   tas: (
     <>
       <path d="M5.5 8h13l-1 12h-11z" />

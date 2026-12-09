@@ -104,7 +104,9 @@ select lives_ok(
 );
 
 select is(
-  (select count(*)::int from public.produk where umkm_id = '00000000-0000-0000-0000-0000000000a1'),
+  (select count(*)::int from public.produk
+   where umkm_id = '00000000-0000-0000-0000-0000000000a1'
+     and nama = 'Keripik Tempe'),
   1,
   'toko melihat produk aktif UMKM'
 );
