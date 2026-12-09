@@ -303,7 +303,9 @@ export async function simpanProfilTitipan(
     .eq("id", pengguna.id);
   if (error) return { pesan: PESAN_GAGAL_SIMPAN, nilai };
 
-  revalidatePath("/toko/profil");
+  revalidatePath("/toko", "layout");
+  // Saklar dan aturan memengaruhi hasil Cari toko di sisi UMKM.
+  revalidatePath("/umkm/cari", "layout");
   return { berhasil: true, nilai };
 }
 
@@ -320,6 +322,8 @@ export async function ubahSaklarTitipan(
   const { error } = await supabase.from("toko").update({ menerima_titipan: nyala }).eq("id", pengguna.id);
   if (error) return { pesan: PESAN_GAGAL_SIMPAN };
 
-  revalidatePath("/toko/profil");
+  revalidatePath("/toko", "layout");
+  // Saklar dan aturan memengaruhi hasil Cari toko di sisi UMKM.
+  revalidatePath("/umkm/cari", "layout");
   return {};
 }
