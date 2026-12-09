@@ -647,6 +647,11 @@ isOneToOne: false
 "akhiri_kemitraan":
 { Args: { "p_kemitraan_id": string }; Returns: undefined
                            },
+"akun_pasangan_demo":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "email": string,"nama": string,"peran": Database["public"]['Enums']["peran_pengguna"]
+            }[]
+                           },
 "batalkan_pengajuan":
 { Args: { "p_kemitraan_id": string }; Returns: undefined
                            },

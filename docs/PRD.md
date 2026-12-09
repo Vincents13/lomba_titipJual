@@ -85,6 +85,9 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - **Keputusan pemilik:** UMKM boleh langsung menekan **Uang sudah diterima** dari status belum dibayar, terlambat, atau pembayaran bermasalah, misalnya saat toko membayar tunai ketika kunjungan. Dalam kasus itu, tanggal bayar adalah tanggal UMKM menandai.
 - **Keputusan pemilik:** jika UMKM tidak merespons 7 hari setelah toko menandai bayar, nota otomatis lunas. Job harian mengirim pengingat kepada UMKM pada hari ke-3 dan ke-6. Sebelum hari ke-7, UMKM masih dapat menekan Belum diterima. Nota yang sudah lunas, baik manual maupun otomatis, bersifat final. Batas 7 hari dapat diubah melalui pengaturan.
 - Nota terkonfirmasi yang melewati jatuh tempo dan belum ditandai bayar tampil terlambat.
+- **Keputusan pemilik (9 Des):** sehari sebelum jatuh tempo, toko menerima pengingat setoran. Sehari setelah jatuh tempo, bila nota masih belum ditandai bayar, toko dan UMKM menerima notifikasi **Setoran terlambat**. Masing-masing dikirim sekali per nota. Toko mandiri tidak menerima notifikasi karena tidak punya akun.
+- **Keputusan pemilik (9 Des):** dua hari sebelum tanggal kedaluwarsa, UMKM dan toko menerima peringatan untuk barang yang masih di rak, misalnya "8 Keripik Tempe kedaluwarsa 20 Des". Satu notifikasi per pengantaran dan dikirim sekali. Batas 1 dan 2 hari disimpan sebagai pengaturan.
+- Tafsiran teknis lunas otomatis: hari dihitung menurut tanggal WIB sejak pembayaran terakhir yang masih menunggu. Bila UMKM menekan Belum diterima lalu toko menandai bayar lagi, hitungan mulai dari awal. Bila job sempat terlewat beberapa hari, hanya pengingat terbaru yang dikirim.
 - Toko mandiri dapat memeriksa, menyetujui, menyanggah, dan menandai sudah membayar untuk satu nota lewat tautan tanpa login. Alur lunasnya sama dengan toko terdaftar. Membuka pratinjau tautan saja tidak mengubah status. Transaksi melalui tautan dikecualikan dari reputasi publik.
 
 ### Nilai dan demo
@@ -95,6 +98,7 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - Label **Sedang Merintis** diberikan jika minimal dua syarat terpenuhi: usia usaha ≤2 tahun, omzet bulanan ≤Rp25 juta, dan jumlah toko aktif <5. **Toko aktif** adalah toko terdaftar atau toko mandiri dengan pengantaran atau nota dalam 30 hari terakhir. Label berakhir ketika syarat yang terpenuhi kurang dari dua atau setelah 90 hari sejak pertama diberikan. **Keputusan pemilik:** label hanya bisa didapat sekali per akun.
 - Angka batas label, batas lunas otomatis 7 hari, dan radius GPS 200 m disimpan sebagai pengaturan yang dapat diubah admin tanpa mengubah kode.
 - Juri dapat berganti peran UMKM/toko dan mengikuti transaksi contoh yang sama. Reset terjadwal hanya mencakup data demo. Gunakan data contoh yang jelas ditandai.
+- Tafsiran teknis mode demo (9 Des): juri masuk lewat halaman masuk biasa dengan akun demo yang dicantumkan di berkas pengumpulan (tanpa tombol Coba demo). Akun demo UMKM **Dapur Bu Sri** dan toko **Kedai Dimas** dipasangkan. Di bawah kepala aplikasi tampil bilah **Mode demo** dengan tombol **Lihat sebagai Toko/UMKM** yang memindahkan sesi ke akun pasangan tanpa kata sandi. Tombol ini hanya ada pada akun bertanda demo. Email dan kata sandi akun demo tidak dapat diubah dari aplikasi agar juri lain tidak terkunci.
 
 ## Keputusan yang masih terbuka
 

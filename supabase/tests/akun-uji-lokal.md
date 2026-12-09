@@ -9,3 +9,12 @@ Email `@contoh.test` tidak pernah terkirim keluar; buka di Mailpit.
 | uji.umkm1@contoh.test | titipjual456 | UMKM | Onboarding lengkap (Dapur Uji, produk Keripik Tempe dengan foto). Sandi sudah diganti lewat alur lupa sandi. |
 | uji.toko1@contoh.test | titipjual123 | Toko | Onboarding lengkap (Kedai Uji Sore, Gubeng, ada pin). |
 | uji.umkm2@contoh.test | titipjual123 | UMKM | Onboarding lengkap lewat layar HP (Dapur Uji HP, produk Rempeyek Kacang tanpa foto). |
+
+## Akun demo (dari `supabase/seed.sql`)
+
+Dibuat otomatis oleh `npx supabase db reset`. Kata sandi ada di `supabase/seed.sql` (variabel `v_sandi`), sama untuk kedua akun.
+
+| Peran | Email | Nama |
+| --- | --- | --- |
+| UMKM | demo.umkm@titipjual.test | Dapur Bu Sri |
+| Toko | demo.toko@titipjual.test | Kedai Dimas |

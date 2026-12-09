@@ -6,6 +6,7 @@ import { Ikon } from "@/components/ui/ikon";
 import { Pesan } from "@/components/ui/pesan";
 import { tanggalJam } from "@/lib/format/tanggal";
 import { buatKlienBrowser } from "@/lib/supabase/browser";
+import { siapkanRealtime } from "@/lib/supabase/realtime";
 import { kirimPesan, type PesanChat } from "@/server/kemitraan/actions";
 
 type PesanTampil = PesanChat & { terkirim: boolean };
@@ -41,11 +42,8 @@ export function PanelChat({
     let saluran: ReturnType<typeof supabase.channel> | null = null;
     let aktif = true;
 
-    // Token sesi harus dipasang sebelum bergabung ke kanal. Tanpa itu Realtime menganggap
-    // pengguna anonim, RLS menolak, dan langganan gagal ("invalid column for filter").
     void (async () => {
-      const { data } = await supabase.auth.getSession();
-      await supabase.realtime.setAuth(data.session?.access_token ?? null);
+      await siapkanRealtime(supabase);
       if (!aktif) return;
       saluran = supabase
         .channel(`pesan:${kemitraanId}`)
