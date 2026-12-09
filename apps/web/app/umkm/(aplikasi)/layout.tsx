@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { KepalaAplikasi } from "@/components/kepala-aplikasi";
 import { BilahDemo } from "@/components/demo/bilah-demo";
 import { RuangAplikasi } from "@/components/ruang-aplikasi";
 import { wajibPeran } from "@/server/auth/sesi";
@@ -18,16 +17,13 @@ export default async function LayoutAplikasiUmkm({
   if (!profil) redirect("/umkm/mulai");
 
   return (
-    <div className="min-h-dvh bg-krem">
-      <KepalaAplikasi
-        area="UMKM"
-        nama={profil.namaUsaha}
-        penggunaId={pengguna.id}
-        jumlahBelumDibaca={await jumlahBelumDibaca()}
-        hrefNotifikasi="/umkm/notifikasi"
-      />
-      {pengguna.isDemo && <BilahDemo />}
-    <RuangAplikasi peran="umkm" nama={profil.namaUsaha}>
+    <RuangAplikasi
+      peran="umkm"
+      nama={profil.namaUsaha}
+      penggunaId={pengguna.id}
+      jumlahBelumDibaca={await jumlahBelumDibaca()}
+      bilahDemo={pengguna.isDemo ? <BilahDemo /> : null}
+    >
       {children}
     </RuangAplikasi>
   );

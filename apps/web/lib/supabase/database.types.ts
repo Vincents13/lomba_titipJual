@@ -691,6 +691,7 @@ isOneToOne: false
                            },
 "setujui_kontrak":
 { Args: { "p_kontrak_id": string }; Returns: undefined
+                           },
 "cari_toko_radius":
 { Args: { "p_radius_km": number }; Returns: {
               "id": string,"jarak_m": number,"lat": number,"lng": number
@@ -706,9 +707,6 @@ isOneToOne: false
               "lat": number,"lng": number
             }[]
                            },
-"pilih_peran":
-{ Args: { "p_peran": Database["public"]['Enums']["peran_pengguna"] }; Returns: undefined
-                           },
 "rawat_label_merintis":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -723,19 +721,17 @@ isOneToOne: false
 "simpan_profil_umkm":
 { Args: { "p_kelurahan": string,"p_kota": string,"p_lama_usaha": Database["public"]['Enums']["lama_usaha"],"p_lat"?: number,"p_lng"?: number,"p_nama_usaha": string,"p_rentang_omzet": Database["public"]['Enums']["rentang_omzet"] }; Returns: undefined
                            },
-<<<<<<< HEAD
 "tolak_kontrak":
 { Args: { "p_alasan"?: string,"p_kontrak_id": string }; Returns: undefined
+                           },
+"ubah_produk":
+{ Args: { "p_foto_path"?: string,"p_harga_jual": number,"p_harga_setor_standar": number,"p_id": string,"p_kategori": Database["public"]['Enums']["kategori_produk"],"p_masa_simpan_hari": number,"p_modal"?: number,"p_nama": string,"p_no_pirt"?: string,"p_sertifikat_halal"?: string }; Returns: undefined
                            },
 "ubah_toko_mandiri":
 { Args: { "p_alamat"?: string,"p_catatan_toko"?: string,"p_lat"?: number,"p_lng"?: number,"p_nama": string,"p_nama_pemilik"?: string,"p_no_wa"?: string,"p_toko_mandiri_id": string }; Returns: undefined
                            },
 "usulkan_perubahan_kontrak":
 { Args: { "p_aturan_retur"?: string,"p_catatan"?: string,"p_item": Json,"p_jatuh_tempo_hari"?: number,"p_jatuh_tempo_tanggal"?: number,"p_jenis_jatuh_tempo": Database["public"]['Enums']["jenis_jatuh_tempo"],"p_kemitraan_id": string }; Returns: string
-=======
-"ubah_produk":
-{ Args: { "p_foto_path"?: string,"p_harga_jual": number,"p_harga_setor_standar": number,"p_id": string,"p_kategori": Database["public"]['Enums']["kategori_produk"],"p_masa_simpan_hari": number,"p_modal"?: number,"p_nama": string,"p_no_pirt"?: string,"p_sertifikat_halal"?: string }; Returns: undefined
->>>>>>> acd77c8698ae76fee6238beb8dda5a66b90c2ded
                            }
           }
           Enums: {
