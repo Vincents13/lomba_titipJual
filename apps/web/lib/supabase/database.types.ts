@@ -658,6 +658,11 @@ isOneToOne: false
 "buat_produk":
 { Args: { "p_foto_path"?: string,"p_harga_jual": number,"p_harga_setor_standar": number,"p_kategori": Database["public"]['Enums']["kategori_produk"],"p_masa_simpan_hari": number,"p_modal"?: number,"p_nama": string,"p_no_pirt"?: string,"p_sertifikat_halal"?: string }; Returns: string
                            },
+"cari_toko_radius":
+{ Args: { "p_radius_km": number }; Returns: {
+              "id": string,"jarak_m": number,"lat": number,"lng": number
+            }[]
+                           },
 "catat_toko_mandiri":
 { Args: { "p_alamat"?: string,"p_aturan_retur"?: string,"p_catatan"?: string,"p_catatan_toko"?: string,"p_item": Json,"p_jatuh_tempo_hari"?: number,"p_jatuh_tempo_tanggal"?: number,"p_jenis_jatuh_tempo": Database["public"]['Enums']["jenis_jatuh_tempo"],"p_lat"?: number,"p_lng"?: number,"p_nama": string,"p_nama_pemilik"?: string,"p_no_wa"?: string }; Returns: string
                            },
@@ -686,17 +691,6 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: true
       } },
-"pilih_peran":
-{ Args: { "p_peran": Database["public"]['Enums']["peran_pengguna"] }; Returns: undefined
-                           },
-"setujui_kontrak":
-{ Args: { "p_kontrak_id": string }; Returns: undefined
-                           },
-"cari_toko_radius":
-{ Args: { "p_radius_km": number }; Returns: {
-              "id": string,"jarak_m": number,"lat": number,"lng": number
-            }[]
-                           },
 "label_aktif":
 { Args: Record<PropertyKey, never>; Returns: {
               "berlaku_sampai": string,"mulai_pada": string,"umkm_id": string
@@ -707,6 +701,9 @@ isOneToOne: false
               "lat": number,"lng": number
             }[]
                            },
+"pilih_peran":
+{ Args: { "p_peran": Database["public"]['Enums']["peran_pengguna"] }; Returns: undefined
+                           },
 "rawat_label_merintis":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -714,6 +711,9 @@ isOneToOne: false
 { Args: { "p_ids": (string)[],"p_peran": string }; Returns: {
               "id": string,"jumlah_nota": number,"persen": number
             }[]
+                           },
+"setujui_kontrak":
+{ Args: { "p_kontrak_id": string }; Returns: undefined
                            },
 "simpan_profil_toko":
 { Args: { "p_alamat": string,"p_foto_depan_path"?: string,"p_jadwal_setor"?: Database["public"]['Enums']["jadwal_setor"],"p_jenis": Database["public"]['Enums']["jenis_toko"],"p_kapasitas_rak"?: Database["public"]['Enums']["kapasitas_rak"],"p_kategori_diterima": (Database["public"]['Enums']["kategori_produk"])[],"p_kelurahan": string,"p_komisi_persen"?: number,"p_kota": string,"p_lat"?: number,"p_lng"?: number,"p_nama": string }; Returns: undefined
