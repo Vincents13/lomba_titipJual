@@ -1,0 +1,177 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Ikon, type NamaIkon } from "@/components/ui/ikon";
+import { Logo } from "@/components/ui/logo";
+import { gabung } from "@/components/ui/gaya";
+
+type Peran = "umkm" | "toko";
+
+type Menu = {
+  nama: string;
+  namaPendek: string;
+  href: string;
+  ikon: NamaIkon;
+  tersedia?: boolean;
+};
+
+const MENU_UMKM: Menu[] = [
+  {
+    nama: "Beranda",
+    namaPendek: "Beranda",
+    href: "/umkm",
+    ikon: "beranda",
+    tersedia: true,
+  },
+  {
+    nama: "Cari toko",
+    namaPendek: "Cari",
+    href: "/umkm/cari",
+    ikon: "cari",
+    tersedia: true,
+  },
+  {
+    nama: "Titipan",
+    namaPendek: "Titipan",
+    href: "/umkm/titipan",
+    ikon: "paket",
+  },
+  {
+    nama: "Nota",
+    namaPendek: "Nota",
+    href: "/umkm/nota",
+    ikon: "nota",
+  },
+  {
+    nama: "Akun",
+    namaPendek: "Akun",
+    href: "/umkm/akun",
+    ikon: "akun",
+    tersedia: true,
+  },
+];
+
+const MENU_TOKO: Menu[] = [
+  {
+    nama: "Beranda",
+    namaPendek: "Beranda",
+    href: "/toko",
+    ikon: "beranda",
+    tersedia: true,
+  },
+  {
+    nama: "Cari produk",
+    namaPendek: "Cari",
+    href: "/toko/cari",
+    ikon: "cari",
+    tersedia: true,
+  },
+  {
+    nama: "Titipan di rak",
+    namaPendek: "Titipan",
+    href: "/toko/titipan",
+    ikon: "paket",
+  },
+  {
+    nama: "Setoran",
+    namaPendek: "Setoran",
+    href: "/toko/setoran",
+    ikon: "nota",
+  },
+  {
+    nama: "Akun",
+    namaPendek: "Akun",
+    href: "/toko/akun",
+    ikon: "akun",
+    tersedia: true,
+  },
+];
+
+export function NavigasiAplikasi({ peran }: { peran: Peran }) {
+  const pathname = usePathname();
+  const menu = peran === "umkm" ? MENU_UMKM : MENU_TOKO;
+
+  function aktif(href: string) {
+    if (href === `/${peran}`) {
+      return pathname === href;
+    }
+
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  function renderMenu(item: Menu, mobile: boolean) {
+    const isAktif = aktif(item.href);
+
+    const kelas = gabung(
+      "flex min-h-12 items-center rounded-xl",
+      "transition-colors",
+      "focus-visible:outline-2 focus-visible:outline-aksen",
+      mobile
+        ? "flex-col justify-center gap-1 px-1 py-2 text-[11px]"
+        : "gap-3 px-4 text-sm font-medium",
+      isAktif ? "bg-aksen-lembut text-aksen-tua" : "text-redup hover:bg-krem",
+      !item.tersedia && "cursor-not-allowed opacity-50",
+    );
+
+    const isi = (
+      <>
+        <Ikon nama={item.ikon} ukuran={22} />
+        <span>{mobile ? item.namaPendek : item.nama}</span>
+      </>
+    );
+
+    if (!item.tersedia) {
+      return (
+        <span
+          key={item.href}
+          className={kelas}
+          aria-disabled="true"
+          title="Fitur sedang dikembangkan"
+        >
+          {isi}
+        </span>
+      );
+    }
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        className={kelas}
+        aria-current={isAktif ? "page" : undefined}
+      >
+        {isi}
+      </Link>
+    );
+  }
+
+  return (
+    <>
+      {/* Sidebar untuk laptop dan desktop */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-garis bg-white p-4 lg:flex">
+        <Link href={`/${peran}`} className="mb-8 px-2 py-2">
+          <Logo kecil />
+        </Link>
+
+        <nav className="flex flex-col gap-2" aria-label="Navigasi utama">
+          {menu.map((item) => renderMenu(item, false))}
+        </nav>
+
+        <div className="mt-auto border-t border-garis px-3 pt-4">
+          <p className="text-xs text-redup">
+            Ruang kerja {peran === "umkm" ? "UMKM" : "Toko"}
+          </p>
+        </div>
+      </aside>
+
+      {/* Bottom navigation untuk HP dan tablet */}
+      <nav
+        aria-label="Navigasi utama mobile"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 border-t border-garis bg-white px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-halus lg:hidden"
+      >
+        {menu.map((item) => renderMenu(item, true))}
+      </nav>
+    </>
+  );
+}

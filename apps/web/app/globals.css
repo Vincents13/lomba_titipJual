@@ -1,1 +1,122 @@
 @import "tailwindcss";
+
+/*
+ * Token desain dari prototipe Figma ("Hangat seperti warung. Rapi seperti nota.").
+ * Aksen mengikuti peran: terakota untuk UMKM, teal untuk toko. Bungkus area dengan
+ * data-peran="toko" agar semua kelas *-aksen berganti ke teal.
+ */
+@theme {
+  --color-krem: #fbf6f1;
+  --color-garis: #ecdfd6;
+  --color-tinta: #1f1714;
+  --color-redup: #6a5d56;
+  --color-kayu: #9a5a33;
+  --color-matahari: #ffc845;
+
+  --color-terra-50: #fbe6da;
+  --color-terra-500: #d9622b;
+  --color-terra-600: #c2531f;
+  --color-terra-700: #b44d1d;
+  --color-terra-800: #9a3f14;
+
+  --color-teal-50: #e3f4f1;
+  --color-teal-600: #0f766e;
+  --color-teal-700: #0b6b64;
+  --color-teal-800: #0b5f58;
+
+  --color-sukses: #166534;
+  --color-sukses-latar: #dcf5e3;
+  --color-tunggu: #7a5200;
+  --color-tunggu-latar: #fff4d1;
+  --color-bahaya: #b91c1c;
+  --color-bahaya-latar: #fdecec;
+
+  --shadow-halus: 0 1px 2px rgb(31 23 20 / 0.06);
+  --shadow-sedang: 0 4px 12px rgb(31 23 20 / 0.08);
+  --shadow-angkat: 0 12px 32px rgb(31 23 20 / 0.14);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-aksen: var(--aksen);
+  --color-aksen-tua: var(--aksen-tua);
+  --color-aksen-lembut: var(--aksen-lembut);
+  --color-aksen-lembut-teks: var(--aksen-lembut-teks);
+}
+
+:root {
+  --aksen: #c2531f;
+  --aksen-tua: #b44d1d;
+  --aksen-lembut: #fbe6da;
+  --aksen-lembut-teks: #9a3f14;
+}
+
+[data-peran="toko"] {
+  --aksen: #0f766e;
+  --aksen-tua: #0b6b64;
+  --aksen-lembut: #e3f4f1;
+  --aksen-lembut-teks: #0b5f58;
+}
+
+@layer base {
+  html {
+    color: var(--color-tinta);
+    background-color: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-width: 320px;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 16px mencegah Safari iPhone memperbesar halaman saat kolom disentuh. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Aksesibilitas dan ketahanan layout pada layar sempit. */
+@layer base {
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--aksen);
+    outline-offset: 3px;
+  }
+
+  :where(main, section, form, fieldset) {
+    min-inline-size: 0;
+  }
+
+  :where(main, section) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  :where([id]) {
+    scroll-margin-top: 5rem;
+  }
+
+  @media (max-width: 639px) {
+    :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]), select, textarea) {
+      font-size: 16px;
+    }
+    :where(button, a[role="button"]) {
+      touch-action: manipulation;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    :where(button, a, input, select, textarea) {
+      transition-duration: 0s !important;
+    }
+  }
+}

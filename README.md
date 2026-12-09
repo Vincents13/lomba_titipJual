@@ -1,14 +1,41 @@
 # TitipJual
 
-Aplikasi konsinyasi makanan dan minuman untuk UMKM dan toko. Mulai dari [PRD](docs/PRD.md) untuk alur bisnis, [struktur folder](docs/ARSITEKTUR.md#struktur-folder) untuk penempatan kode frontend, backend, dan database, dan [AGENTS.md](AGENTS.md) untuk panduan kerja agen.
+Aplikasi konsinyasi makanan dan minuman untuk UMKM dan toko. Mulai dari [PRD](docs/PRD.md) untuk alur bisnis, [struktur folder](docs/ARSITEKTUR.md#struktur-folder) untuk penempatan kode frontend, backend, dan database, dan [AGENTS.md](AGENTS.md) untuk panduan kerja agen. Jadwal pengerjaan ada di [TIMELINE](docs/TIMELINE.pdf), dan sumber aset pihak luar di [ASET](docs/ASET.md).
 
-## Status awal
+## Status
 
-Repo berisi npm workspace, aplikasi Next.js App Router dengan TypeScript dan Tailwind CSS, halaman penanda sementara, serta konfigurasi Supabase lokal. Desain layar menunggu prototipe dari pemilik. Integrasi Auth, skema database, RLS, seed, akun demo, dan pengujian fitur merupakan pekerjaan tahap berikutnya.
+Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan Tailwind CSS. Isinya sejauh ini:
+
+- **Skema awal database:** migrasi di `supabase/migrations/` untuk akun, katalog, kemitraan dan kontrak berversi, chat, surat titip, nota berversi, pembayaran, tautan nota, notifikasi, pengaturan, label, dan Storage. Semua tabel memakai RLS.
+- **Tes database:** tes pgTAP untuk trigger profil, peran, RLS, profil awal, serta kemitraan dan kontrak di `supabase/tests/database/`.
+- **Alur auth dan profil awal:** sesuai prototipe Figma dan mobile-first. Isinya daftar, masuk, lupa sandi, atur sandi baru, pilih peran, profil awal UMKM (profil dan produk pertama), profil awal toko, dan keluar. `proxy.ts` menyegarkan sesi dan menjaga area login. Rincian keamanan ada di [ARSITEKTUR](docs/ARSITEKTUR.md#penulisan-data-dan-akses).
+- **Kemitraan dan kontrak berversi:** UMKM mengajukan titip dengan harga per produk, jatuh tempo, dan aturan retur. Toko maupun UMKM bisa menyetujui, menolak, atau mengusulkan versi baru, dan kemitraan bisa dibatalkan atau diakhiri sesuai aturan PRD. Daftar dan detail tersedia di `/umkm/kemitraan` dan `/toko/pengajuan`. Chat di halaman detail tersambung Realtime: pesan pihak lain muncul tanpa memuat ulang, dan penerima mendapat notifikasi.
+- **Notifikasi:** lonceng di kepala aplikasi menampilkan jumlah belum dibaca dan bertambah langsung lewat Realtime. `/umkm/notifikasi` dan `/toko/notifikasi` berisi daftar notifikasi; membuka satu notifikasi menandainya dibaca lalu membawa ke halamannya, dan ada tombol **Tandai semua dibaca**.
+- **Job harian (pg_cron, 07.00 WIB):** pengingat setoran H-1 ke toko, notifikasi terlambat H+1 ke toko dan UMKM, pengingat hari ke-3 dan ke-6 lalu lunas otomatis hari ke-7 setelah toko menandai bayar, peringatan kedaluwarsa 2 hari sebelumnya, dan perawatan label Sedang Merintis. Diuji dengan tanggal simulasi di `supabase/tests/database/007_job_harian.test.sql`; halaman nota dan RPC bayar masih di jalur nota.
+- **Mode demo:** akun demo Dapur Bu Sri (UMKM) dan Kedai Dimas (toko) dibuat oleh `supabase/seed.sql` (email dan kata sandi ada di file itu). Akun demo menampilkan bilah **Mode demo** dengan tombol pindah ke akun pasangan tanpa keluar-masuk. Membutuhkan `SUPABASE_SECRET_KEY` di `apps/web/.env`. Reset terjadwal data demo menyusul setelah alur nota.
+- **Toko mandiri (UMKM):** `/umkm/toko-mandiri` untuk mencatat toko langganan tanpa akun beserta kesepakatan harga setor dan jatuh tempo. Kesepakatan langsung berlaku, bisa diubah menjadi versi baru, dan hanya terlihat oleh UMKM pembuatnya.
+- **Profil menerima titipan (toko):** `/toko/profil` berisi saklar menerima titipan yang tersimpan langsung, kategori, kapasitas, komisi, jadwal setor, jam buka, tipe pengunjung, aturan retur, dan deskripsi.
+- **Token desain:** warna, font, dan komponen dasar (`components/ui/`) dari design system Figma. Aksen berganti terakota/teal lewat `data-peran`.
+
+- **UI bersama (Gilbert):** kartu, lencana status, stepper terkontrol, dan keadaan kosong. Pratinjau development tersedia di `/umkm/komponen` dan `/toko/komponen` setelah login. Pratinjau tidak menyimpan transaksi.
+
+Bagian awal dari Vincent sebelumnya belum pernah dijalankan. Migrasi, tes database, typecheck, dan uji alur masuk perlu dijalankan dulu oleh pemilik. RPC stok dan uang, seed, akun demo, peta, dan fitur lain mengikuti [TIMELINE](docs/TIMELINE.pdf).
+
+## Landing publik
+
+Halaman `/` menampilkan cara kerja, ilustrasi contoh, manfaat kedua peran, dan simulasi harga jual/harga setor/modal tanpa login. Pendaftaran tetap satu tombol dengan pemilihan peran setelah daftar. Mode demo berganti peran belum terintegrasi.
+
+## Beranda UMKM dan toko
+
+Beranda membaca kemitraan, stok tersisa per pengantaran, nota, dan jumlah notifikasi belum dibaca melalui klien bersesi dan RLS. Total setoran hanya mencakup nota terkonfirmasi yang belum lunas; prioritas kunjungan adalah saran dari kedaluwarsa dan jatuh tempo (zona WIB), bukan jadwal tersimpan. Aksi stok dan pembayaran menunggu integrasi route tim.
+
+## Peta lokal
+
+Komponen `components/peta/` memakai Leaflet dan OpenStreetMap. Pemilih lokasi mendukung GPS, klik peta, geser pin, dan koordinat manual. Pratinjau development tersedia di `/umkm/peta-uji` dan `/toko/peta-uji` tanpa menyimpan data. Ubin peta memerlukan internet; koordinat manual tetap tersedia.
 
 ## Menjalankan web di Windows
 
-Jalankan dari direktori utama repo yang berisi `package.json` dan folder `apps`. Gunakan Node.js 24 dan npm. Halaman awal bisa dibuka tanpa akun, Docker, atau variabel Supabase.
+Jalankan dari direktori utama repo yang berisi `package.json` dan folder `apps`. Gunakan Node.js 24 dan npm. Halaman awal bisa dibuka tanpa akun atau Docker, tetapi variabel Supabase di `apps/web/.env.local` wajib diisi karena `proxy.ts` memeriksa sesi di setiap halaman (lihat bagian Supabase lokal).
 
 ```powershell
 npm ci
@@ -42,9 +69,21 @@ CLI akan mengunduh image pada penggunaan pertama. Status menampilkan alamat API 
 Copy-Item apps/web/.env.example apps/web/.env.local
 ```
 
-### Alur migrasi untuk tahap berikutnya
+### Menerapkan skema, membuat tipe, dan menguji
 
-Saat siap menulis skema pertama, buat satu file migrasi dari root:
+Dengan Supabase lokal aktif, jalankan dari root:
+
+```powershell
+npx supabase db reset
+npx supabase test db
+npx supabase gen types typescript | Out-File -Encoding utf8 apps/web/lib/supabase/database.types.ts
+```
+
+`db reset` mengosongkan database lokal lalu menerapkan semua migrasi. `test db` menjalankan tes pgTAP dan harus berakhir dengan semua tes `ok`. Perintah ketiga menimpa tipe sementara dengan tipe dari skema. Jalankan ulang perintah ketiga setiap kali ada migrasi baru.
+
+### Membuat migrasi baru
+
+Untuk perubahan berikutnya, buat satu file migrasi dari root:
 
 ```powershell
 npx supabase migration new skema_awal
@@ -62,3 +101,18 @@ Periksa bahwa versi migrasi yang diinginkan sudah tercatat. Untuk menghentikan l
 ```powershell
 npx supabase stop
 ```
+
+### Produk Saya
+
+Halaman `/umkm/akun/produk` membaca katalog dan modal milik UMKM. Tambah produk memakai `buat_produk`, ubah memakai `ubah_produk` dalam migrasi baru. Terapkan migrasi lokal tanpa reset, regenerasi tipe, lalu jalankan pgTAP dan typecheck.
+
+### Cari toko
+
+`/umkm/cari` memakai lokasi usaha milik sesi dan RPC PostGIS `cari_toko_radius` untuk toko yang menerima titipan. Pilih produk, ubah radius (1–100 km), filter jenis/jadwal/pengunjung, lihat daftar/peta dan detail. Jarak adalah garis lurus; simulasi memakai harga setor standar, bukan kontrak. Urutan reputasi dan pengajuan menunggu integrasi modul terkait. Terapkan migrasi baru, regenerasi tipe, dan jalankan pgTAP/typecheck tanpa reset data lokal.
+
+### Cari produk UMKM
+
+`/toko/cari` memakai sesi toko dan RLS katalog publik, menampilkan produk aktif, nama usaha dan wilayah umum, pencarian nama, kategori, kecocokan kategori toko, serta pagination. Bagian toko adalah harga jual dikurangi harga setor standar; modal dan alamat privat tidak dibaca. Bagian Sedang Merintis menunggu modul label otomatis. Tidak ada migrasi baru.
+
+### Tahap 7 — label dan reputasi
+Label aktif memakai batas pengaturan, riwayat satu kali per akun, serta pemicu perubahan profil/pengantaran/nota. Migrasi memberi label pada akun lokal yang sudah memenuhi syarat. `rawat_label_merintis()` hanya untuk service_role; jadwalkan bersama job harian tim agar perubahan akibat waktu/pengaturan juga diproses. Label kedaluwarsa langsung tidak tampil. Katalog toko memiliki filter Sedang Merintis. Reputasi agregat 90 hari, minimal 5 nota; usulan penyebut laku dan nota terlambat belum dibayar masih menunggu konfirmasi tim (PRD). Integrasi peristiwa nota dan pembayaran perlu diuji bersama modul Matthew.
