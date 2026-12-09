@@ -5,6 +5,7 @@ import { KATEGORI_PRODUK, LABEL_KATEGORI_PRODUK } from "@/lib/profil/pilihan";
 import { rupiah } from "@/lib/format/angka";
 import { kelasMasukan, kelasTombol } from "@/components/ui/gaya";
 import { Ikon } from "@/components/ui/ikon";
+import { LencanaTerverifikasi } from "@/components/ui/lencana-terverifikasi";
 
 export default async function CariProdukPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
@@ -69,6 +70,7 @@ export default async function CariProdukPage({ searchParams }: { searchParams: P
                     <h3 className="break-words font-bold">{p.nama}</h3>
                     <p className="break-words text-sm text-redup">{p.umkm?.nama_usaha} · {p.umkm?.kelurahan}, {p.umkm?.kota}</p>
                     <p className="text-sm text-redup">{LABEL_KATEGORI_PRODUK[p.kategori]} · Tahan {p.masa_simpan_hari} hari</p>
+                    {p.umkm?.terverifikasi_pada && <span className="mr-1 inline-block align-middle"><LencanaTerverifikasi kecil /></span>}
                     {p.merintis && <span className="inline-block rounded-md bg-[#FBE6DA] px-2 py-1 text-xs font-semibold text-[#9A3F14]">Sedang Merintis</span>}
                     <p className="text-xs text-redup">{teksReputasi(p.reputasi,"umkm")}</p>
                     <span className={`inline-block rounded-md px-2 py-1 text-xs font-semibold ${p.cocok ? "bg-sukses-latar text-sukses" : "bg-krem text-redup"}`}>

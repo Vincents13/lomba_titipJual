@@ -96,9 +96,21 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - **Keputusan pemilik:** reputasi dihitung dari **90 hari terakhir**. Jika kurang dari 5 nota yang memenuhi syarat, tampilkan **Belum ada rating**, bukan angka 0.
 - **Setor tepat waktu** memakai tanggal toko menandai bayar, sehingga toko tidak dirugikan jika UMKM lambat mengonfirmasi. Nota yang sedang dalam status pembayaran bermasalah tidak dihitung.
 - Label **Sedang Merintis** diberikan jika minimal dua syarat terpenuhi: usia usaha ≤2 tahun, omzet bulanan ≤Rp25 juta, dan jumlah toko aktif <5. **Toko aktif** adalah toko terdaftar atau toko mandiri dengan pengantaran atau nota dalam 30 hari terakhir. Label berakhir ketika syarat yang terpenuhi kurang dari dua atau setelah 90 hari sejak pertama diberikan. **Keputusan pemilik:** label hanya bisa didapat sekali per akun.
-- Angka batas label, batas lunas otomatis 7 hari, dan radius GPS 200 m disimpan sebagai pengaturan yang dapat diubah admin tanpa mengubah kode.
+- Angka batas label, batas lunas otomatis 7 hari, dan radius GPS 200 m disimpan sebagai pengaturan yang dapat diubah admin tanpa mengubah kode (halaman `/admin/pengaturan`).
 - Juri dapat berganti peran UMKM/toko dan mengikuti transaksi contoh yang sama. Reset terjadwal hanya mencakup data demo. Gunakan data contoh yang jelas ditandai.
 - Tafsiran teknis mode demo (9 Des): juri masuk lewat halaman masuk biasa dengan akun demo yang dicantumkan di berkas pengumpulan (tanpa tombol Coba demo). Akun demo UMKM **Dapur Bu Sri** dan toko **Kedai Dimas** dipasangkan. Di bawah kepala aplikasi tampil bilah **Mode demo** dengan tombol **Lihat sebagai Toko/UMKM** yang memindahkan sesi ke akun pasangan tanpa kata sandi. Tombol ini hanya ada pada akun bertanda demo. Email dan kata sandi akun demo tidak dapat diubah dari aplikasi agar juri lain tidak terkunci.
+
+### Panel admin (pelengkap)
+
+- **Keputusan pemilik (9 Des):**
+  - **Verifikasi akun:** admin memeriksa nomor WhatsApp, alamat, dan **foto KTP**. Hasilnya hanya lencana **Terverifikasi** di profil, hasil cari toko, katalog produk, dan detail kemitraan. Akun yang belum diverifikasi tetap bisa memakai semua fitur.
+  - **Foto KTP:** disimpan di penyimpanan privat yang hanya bisa dibuka pemilik dan admin, lalu **dihapus begitu admin menyetujui atau menolak**. NIK tidak dicatat ulang. Yang tersisa hanya status, tanggal, admin pemeriksa, dan alasan penolakan.
+  - **Laporan:** pengguna yang masuk dapat menekan **Laporkan** di detail toko atau detail kemitraan. Alasannya alamat salah, tutup permanen, data palsu, tidak menepati kesepakatan, atau lainnya (wajib catatan). Terlapor tidak melihat laporan maupun pelapornya. Admin menandai **Ditindaklanjuti** atau **Diabaikan**, dan pelapor mendapat notifikasi.
+  - **Tidak ada akun admin demo.** Admin dibuat lewat SQL; panel admin ditunjukkan di video demo.
+- Tafsiran teknis (9 Des):
+  - Satu permintaan verifikasi menunggu per akun, dan satu laporan terbuka per pasangan pelapor–terlapor. Penolakan verifikasi wajib beralasan, lalu pengguna boleh mengajukan lagi. Admin bisa mencabut lencana dengan alasan.
+  - Contoh: Bu Sri mengunggah KTP. Admin menelepon nomor WA-nya dan mencocokkan nama KTP dengan nama akun, lalu menekan Setujui. Lencana muncul, foto KTP terhapus, dan Bu Sri mendapat notifikasi.
+  - Pengaturan diubah lewat form dengan batas wajar per angka. Contoh: lunas otomatis harus lebih besar dari hari pengingat terakhir, jadi bila pengingat hari ke-3 dan ke-6, lunas otomatis minimal 7 hari. Setiap perubahan admin tercatat di log.
 
 ## Keputusan yang masih terbuka
 

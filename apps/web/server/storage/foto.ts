@@ -6,7 +6,8 @@ type KlienServer = Awaited<ReturnType<typeof buatKlienServer>>;
 // Unggah foto produk dan foto toko ke Supabase Storage atas nama pengguna yang masuk.
 // Kebijakan Storage hanya mengizinkan folder "<id pengguna>/..." (migrasi storage).
 
-export type BucketFoto = "produk" | "toko";
+// "ktp" adalah bucket privat untuk verifikasi akun (dihapus setelah admin memutuskan).
+export type BucketFoto = "produk" | "toko" | "ktp";
 
 const UKURAN_MAKS = 5 * 1024 * 1024;
 
