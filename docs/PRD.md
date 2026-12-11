@@ -56,6 +56,7 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
   - Penolakan toko atas pengajuan membuat kemitraan **Ditolak**. Saat kemitraan aktif, penolakan hanya menolak versi itu. UMKM dapat membatalkan pengajuan yang belum disetujui; penolakan UMKM atas usulan balasan toko sebelum pernah aktif juga membatalkan pengajuan. Keduanya tampil sebagai **Dibatalkan**.
   - Kemitraan aktif boleh diakhiri salah satu pihak hanya bila sisa di rak 0 dan semua nota lunas. Riwayat kontrak, pengantaran, dan nota tetap tersimpan, dan UMKM boleh mengajukan lagi ke toko yang sama.
 - Jatuh tempo diatur di kontrak dengan salah satu pilihan: **bayar saat kunjungan**, **H+X hari** setelah nota terbit, atau **tanggal tetap**.
+  - **Keputusan pemilik (10 Des):** jatuh tempo dihitung dari tanggal nota terbit (tanggal WIB hitung sisa) dan tidak bergeser saat nota direvisi. Hasilnya tidak boleh lebih awal dari tanggal nota dikonfirmasi; bila lebih awal, jatuh tempo menjadi tanggal konfirmasi. Contoh H+7: nota terbit 10 Des dan dikonfirmasi 11 Des jatuh tempo 17 Des; nota terbit 10 Des yang baru dikonfirmasi 20 Des jatuh tempo 20 Des. Bayar saat kunjungan jatuh tempo pada tanggal terbit, dengan batas yang sama. Tanggal tetap memakai kemunculan pertama tanggal itu pada atau setelah tanggal terbit.
 - Harga jual Rp12.000, harga setor Rp9.600, dan modal Rp6.500 menghasilkan bagian toko Rp2.400 serta untung UMKM Rp3.100 per bungkus laku. Persentase bagian toko dapat ditampilkan sebagai informasi turunan.
 
 ### Antar dan hitung
@@ -69,6 +70,9 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - Contoh perubahan harga: 1 Des 30 bungkus (kontrak v1, setor Rp9.600) dan 8 Des 20 bungkus (kontrak v2, setor Rp10.000). Hitung sisa: sisa 12, retur 3, ditarik 0. Sisa 12 dari pengantaran 8 Des. Dari pengantaran 1 Des: retur 3, laku 27 = Rp259.200. Dari pengantaran 8 Des: laku 8 = Rp80.000. Total 35 terjual, nota Rp339.200.
 - Contoh ditarik: pengantaran yang sama, sisa 10, retur 0, ditarik 5. Sisa 10 dari pengantaran 8 Des. Dari pengantaran 1 Des: ditarik 5, laku 25 = Rp240.000. Dari pengantaran 8 Des: laku 10 = Rp100.000. Total 35 terjual, nota Rp340.000.
 - Nilai rupiah disimpan bulat. Nota menyimpan harga yang digunakan per baris sehingga perubahan harga sesudahnya tidak mengubah nota lama.
+- **Keputusan pemilik (10 Des), nomor nota:** nomor nota memakai satu urutan global untuk seluruh aplikasi: NT-0001, NT-0002, dan seterusnya. Nomor diberikan saat nota terbit dan tetap sama walau nota direvisi.
+- **Keputusan pemilik (10 Des), hitung sisa berurutan:** hitung sisa baru ditolak selama nota sebelumnya pada kemitraan yang sama masih menunggu konfirmasi atau disanggah. UMKM menyelesaikan revisi dan konfirmasi nota itu lebih dulu. Mengantar barang (surat titip) tetap boleh.
+- **Keputusan pemilik (10 Des), sisa di rak:** sisa tiap item pengantaran diperbarui saat nota dikonfirmasi, bukan saat nota terbit atau direvisi. Sebelum itu beranda, peringatan kedaluwarsa, dan syarat mengakhiri kemitraan memakai sisa terakhir yang sudah dikonfirmasi. Dengan begitu pengurangan stok dari versi nota yang direvisi tidak terhitung dua kali.
 
 ### Lokasi kunjungan
 
@@ -105,7 +109,7 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 | Sebelum mengerjakan | Konfirmasi yang dibutuhkan |
 | --- | --- |
 | Rumus reputasi | Penyebut tingkat laku. Usulan: terjual ÷ (terjual + retur + ditarik), sedangkan barang yang masih di rak tidak dihitung. Apakah nota yang lewat jatuh tempo dan belum dibayar sama sekali ikut dihitung sebagai tidak tepat waktu? Usulan: ya, agar toko yang tidak membayar tidak terlihat baik. |
-| Jatuh tempo tanggal tetap | Usulan: kontrak memilih tanggal 1–28, dan jatuh tempo adalah kemunculan pertama tanggal itu pada atau setelah nota terbit. Contoh untuk tanggal 25: nota 10 Des jatuh tempo 25 Des, nota 27 Des jatuh tempo 25 Jan. Bila belum dijawab sampai Senin 7 Desember, usulan ini dipakai. |
+| Jatuh tempo tanggal tetap | **Sudah diputuskan (10 Des): usulan dipakai.** Kontrak memilih tanggal 1–28, dan jatuh tempo adalah kemunculan pertama tanggal itu pada atau setelah nota terbit. Contoh untuk tanggal 25: nota 10 Des jatuh tempo 25 Des, nota 27 Des jatuh tempo 25 Jan. Lihat juga keputusan jatuh tempo 10 Des di bagian Temukan dan sepakati. |
 | Desain | Prototipe Figma diterima 8 Desember 2026 dan menjadi acuan tampilan (token warna, tipografi, frame onboarding). |
 
 ## Ketentuan lomba

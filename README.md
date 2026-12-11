@@ -54,6 +54,14 @@ npm run start
 
 Typecheck dan build diharapkan selesai dengan kode keluar 0. Perintah terakhir menyajikan hasil build secara lokal.
 
+Rumus nota bersama (`apps/web/lib/nota`: pembagian hitung sisa ke pengantaran, tagihan, untung, jatuh tempo, status lokasi) diuji dengan Vitest tanpa Supabase:
+
+```powershell
+npm test
+```
+
+Semua tes harus berstatus lulus (`passed`).
+
 ## Supabase lokal saat mulai mengerjakan database
 
 Konfigurasi awal ada di `supabase/config.toml`. Saat mulai tahap database, nyalakan Docker Desktop dan jalankan dari root:
