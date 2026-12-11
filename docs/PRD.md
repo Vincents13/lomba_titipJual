@@ -74,6 +74,8 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - **Keputusan pemilik (10 Des), hitung sisa berurutan:** hitung sisa baru ditolak selama nota sebelumnya pada kemitraan yang sama masih menunggu konfirmasi atau disanggah. UMKM menyelesaikan revisi dan konfirmasi nota itu lebih dulu. Mengantar barang (surat titip) tetap boleh.
 - **Keputusan pemilik (10 Des), sisa di rak:** sisa tiap item pengantaran diperbarui saat nota dikonfirmasi, bukan saat nota terbit atau direvisi. Sebelum itu beranda, peringatan kedaluwarsa, dan syarat mengakhiri kemitraan memakai sisa terakhir yang sudah dikonfirmasi. Dengan begitu pengurangan stok dari versi nota yang direvisi tidak terhitung dua kali.
 - **Keputusan pemilik (11 Des), produk nonaktif:** produk yang dinonaktifkan UMKM tidak bisa dimasukkan ke surat titip baru, walau masih tercantum di kontrak yang berlaku. UMKM perlu mengaktifkannya lagi di Produk saya untuk mengantarnya. Barang dari produk itu yang sudah ada di rak tetap dihitung seperti biasa saat hitung sisa.
+- **Keputusan pemilik (11 Des), isian hitung sisa lengkap:** saat hitung sisa, UMKM wajib mengisi sisa akhir, retur, dan ditarik untuk semua produk yang masih punya barang di rak toko itu. Produk yang tidak punya barang di rak toko itu tidak boleh diisi.
+- **Keputusan pemilik (11 Des), nota Rp0:** nota tetap terbit walau tidak ada barang yang laku (total Rp0). Kunjungan, retur, dan barang ditarik tetap tercatat. Akibatnya saat nota dikonfirmasi diatur bersama alur konfirmasi.
 
 ### Lokasi kunjungan
 
