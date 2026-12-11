@@ -86,6 +86,7 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 ### Konfirmasi dan lunasi
 
 - Status nota: **menunggu konfirmasi**, **belum dibayar**, **dibayar menurut toko**, **lunas**, **terlambat**, dan **pembayaran bermasalah**.
+- **Keputusan pemilik (11 Des), nota Rp0 dikonfirmasi:** nota Rp0 yang dikonfirmasi toko langsung berstatus lunas karena tidak ada uang yang perlu dibayar. Tanggal lunasnya adalah waktu konfirmasi.
 - Hitung sisa menerbitkan nota berstatus menunggu konfirmasi. Toko dapat mengonfirmasi menjadi belum dibayar, atau memilih **Ada yang tidak sesuai** dan mengisi alasan.
 - **Keputusan pemilik:** jika ada selisih, UMKM merevisi hitungan dan toko mengonfirmasi ulang. Nomor nota tetap sama. Alasan, hitungan sebelum/sesudah, waktu, dan pelaku revisi dapat ditelusuri. Tagihan dan pengurangan stok untuk versi lama tidak boleh terhitung dua kali.
 - **Keputusan pemilik:** status lunas ditentukan oleh penerima uang, yaitu UMKM. Toko menekan **Sudah saya bayar** (transfer atau tunai, bukti opsional) sehingga nota menjadi dibayar menurut toko. UMKM lalu menekan **Uang sudah diterima** sehingga nota menjadi lunas, atau **Belum diterima** sehingga nota menjadi pembayaran bermasalah yang diselesaikan lewat chat.
@@ -113,8 +114,8 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 | --- | --- |
 | Rumus reputasi | Penyebut tingkat laku. Usulan: terjual ÷ (terjual + retur + ditarik), sedangkan barang yang masih di rak tidak dihitung. Apakah nota yang lewat jatuh tempo dan belum dibayar sama sekali ikut dihitung sebagai tidak tepat waktu? Usulan: ya, agar toko yang tidak membayar tidak terlihat baik. |
 | Jatuh tempo tanggal tetap | **Sudah diputuskan (10 Des): usulan dipakai.** Kontrak memilih tanggal 1–28, dan jatuh tempo adalah kemunculan pertama tanggal itu pada atau setelah nota terbit. Contoh untuk tanggal 25: nota 10 Des jatuh tempo 25 Des, nota 27 Des jatuh tempo 25 Jan. Lihat juga keputusan jatuh tempo 10 Des di bagian Temukan dan sepakati. |
-| Desain | Prototipe Figma diterima 8 Desember 2026 dan menjadi acuan tampilan (token warna, tipografi, frame onboarding). |
-
+| Desain | Prototipe Figma diterima 8 Desember 2026 dan menjadi acuan tampilan (token warna, tipografi, frame onboarding). | 
+| Nota Rp0 dan reputasi UMKM (11 Des, untuk Gilbert) | Sejak P4a, nota Rp0 yang dikonfirmasi langsung lunas, sehingga ikut dihitung dalam syarat minimal 5 nota reputasi UMKM walau tidak ada barang keluar dari rak. Usulan: hanya hitung nota dengan laku + retur + ditarik > 0. Reputasi toko tidak terpengaruh karena nota Rp0 tidak punya pembayaran. Belum diputuskan; migrasi reputasi milik Gilbert dan tidak diubah. |
 ## Ketentuan lomba
 
 Sumber: Rulebook Web Application Techcomfest 2027 (babak penyisihan).

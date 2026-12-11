@@ -672,6 +672,9 @@ isOneToOne: false
 "hitung_sisa":
 { Args: { "p_akurasi": number,"p_catatan": string,"p_id_permintaan": string,"p_input": Json,"p_kemitraan_id": string,"p_lat": number,"p_lng": number }; Returns: string
                            },
+"konfirmasi_nota":
+{ Args: { "p_nota_id": string,"p_versi": number }; Returns: undefined
+                           },
 "kontrak_berlaku":
 { Args: { "p_kemitraan_id": string,"p_pada"?: string }; Returns: {
               "alasan_tolak": string | null,
@@ -717,6 +720,12 @@ isOneToOne: false
 { Args: { "p_ids": (string)[],"p_peran": string }; Returns: {
               "id": string,"jumlah_nota": number,"persen": number
             }[]
+                           },
+"revisi_hitung_sisa":
+{ Args: { "p_alasan": string,"p_input": Json,"p_nota_id": string,"p_versi": number }; Returns: number
+                           },
+"sanggah_nota":
+{ Args: { "p_alasan": string,"p_nota_id": string,"p_versi": number }; Returns: undefined
                            },
 "setujui_kontrak":
 { Args: { "p_kontrak_id": string }; Returns: undefined
