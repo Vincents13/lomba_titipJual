@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { TautanKembali } from "@/components/kemitraan/rincian-kontrak";
+import { AksiNotaUmkm } from "@/components/nota/aksi-nota-umkm";
+import { RiwayatNota } from "@/components/nota/riwayat-nota";
+import { StrukNota } from "@/components/nota/struk-nota";
+import { TataLetakNota } from "@/components/nota/tata-letak-nota";
+import { Pesan } from "@/components/ui/pesan";
+import { adalahUuid } from "@/lib/kemitraan/skema";
+import { ambilNota } from "@/server/nota/queries";
+
+export const metadata: Metadata = { title: "Nota setoran · TitipJual" };
+
+// Frame 07. HP: struk, aksi di bilah bawah, riwayat. Laptop: struk kiri, aksi dan riwayat kanan.
+export default async function HalamanNotaUmkm({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ terkirim?: string | string[] }>;
+}) {
+  const [{ id }, { terkirim }] = await Promise.all([params, searchParams]);
+  if (!adalahUuid(id)) notFound();
+  const nota = await ambilNota("umkm", id);
+  if (!nota) notFound();
+
+  return (
+    <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10">
+      <TautanKembali href="/umkm/nota">Daftar nota</TautanKembali>
+      <header>
+        <p className="text-[13px] font-bold text-aksen-tua">Rincian transaksi</p>
+        <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">Nota setoran</h1>
+      </header>
+
+      {terkirim === "1" && (
+        <Pesan jenis="sukses">Nota terkirim ke {nota.namaToko} untuk dikonfirmasi.</Pesan>
+      )}
+
+      <TataLetakNota
+        struk={<StrukNota nota={nota} />}
+        aksi={
+          <AksiNotaUmkm
+            notaId={nota.id}
+            status={nota.status}
+            alasanSanggah={nota.alasanSanggah}
+            tandaBayar={nota.tandaBayar}
+            lunasPada={nota.lunasPada}
+            lunasOtomatisHari={nota.lunasOtomatisHari}
+            tautanChat={nota.tokoTerdaftar ? `/umkm/kemitraan/${nota.kemitraanId}` : null}
+          />
+        }
+        riwayat={<RiwayatNota peristiwa={nota.peristiwa} />}
+      />
+    </main>
+  );
+}

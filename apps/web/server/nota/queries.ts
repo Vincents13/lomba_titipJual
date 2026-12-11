@@ -1,0 +1,347 @@
+import "server-only";
+import { keTanggalWib, statusTampil, type StatusLokasi, type StatusNota, type StatusTampilNota } from "@/lib/nota";
+import type { Enums } from "@/lib/supabase/database.types";
+import { wajibPeran } from "@/server/auth/sesi";
+import { buatKlienServer } from "@/server/supabase/server";
+
+// Query nota dipakai bersama UMKM dan toko (P6). RLS membatasi baris ke para pihak nota;
+// fungsi di sini juga memastikan kemitraannya milik pengguna dengan peran yang diminta.
+
+type Peran = "umkm" | "toko";
+
+// Ambil seluruh baris yang diizinkan RLS, bukan hanya 1000 baris pertama.
+async function semua<T>(
+  ambil: (awal: number, akhir: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<T[]> {
+  const hasil: T[] = [];
+  const ukuran = 500;
+  for (let awal = 0; ; awal += ukuran) {
+    const { data, error } = await ambil(awal, awal + ukuran - 1);
+    if (error || !data) throw new Error("Data nota gagal dimuat.");
+    hasil.push(...data);
+    if (data.length < ukuran) return hasil;
+  }
+}
+
+const PILIH_KEMITRAAN =
+  "id, umkm_id, toko_id, umkm:umkm!kemitraan_umkm_id_fkey(nama_usaha), toko:toko!kemitraan_toko_id_fkey(nama), mandiri:toko_mandiri!kemitraan_toko_mandiri_id_fkey(nama)";
+
+type KemitraanNama = {
+  id: string;
+  umkm_id: string;
+  toko_id: string | null;
+  umkm: { nama_usaha: string } | null;
+  toko: { nama: string } | null;
+  mandiri: { nama: string } | null;
+};
+
+function namaToko(k: KemitraanNama): string {
+  return k.toko?.nama ?? k.mandiri?.nama ?? "Toko";
+}
+
+function namaUmkm(k: KemitraanNama): string {
+  return k.umkm?.nama_usaha ?? "UMKM";
+}
+
+// ---------------------------------------------------------------------------
+// Daftar nota
+// ---------------------------------------------------------------------------
+
+export const FILTER_NOTA = ["semua", "menunggu", "belum_dibayar", "lunas", "terlambat"] as const;
+export type FilterNota = (typeof FILTER_NOTA)[number];
+
+export function adalahFilterNota(nilai: unknown): nilai is FilterNota {
+  return typeof nilai === "string" && (FILTER_NOTA as readonly string[]).includes(nilai);
+}
+
+function cocokFilter(s: StatusTampilNota, filter: FilterNota): boolean {
+  switch (filter) {
+    case "semua":
+      return true;
+    case "menunggu":
+      return s === "menunggu_konfirmasi" || s === "disanggah";
+    case "belum_dibayar":
+      return s === "belum_dibayar" || s === "dibayar_menurut_toko" || s === "bermasalah";
+    case "lunas":
+      return s === "lunas";
+    case "terlambat":
+      return s === "terlambat";
+  }
+}
+
+// Status yang menunggu tindakan pengguna, ditaruh paling atas.
+const PERLU_TINDAKAN: Record<Peran, readonly StatusTampilNota[]> = {
+  umkm: ["disanggah", "dibayar_menurut_toko", "bermasalah", "terlambat"],
+  toko: ["menunggu_konfirmasi", "terlambat", "bermasalah", "belum_dibayar"],
+};
+
+export type RingkasNota = {
+  id: string;
+  nomor: string;
+  // Nama pihak lain: toko untuk UMKM, nama usaha untuk toko.
+  namaMitra: string;
+  status: StatusNota;
+  statusTampil: StatusTampilNota;
+  total: number;
+  jatuhTempo: string | null;
+  dihitungPada: string;
+};
+
+export async function daftarNota(
+  peran: Peran,
+  filter: FilterNota,
+): Promise<{ namaSaya: string; hariIni: string; adaNota: boolean; nota: RingkasNota[] }> {
+  const pengguna = await wajibPeran(peran);
+  const db = await buatKlienServer();
+  const hariIni = keTanggalWib(new Date());
+
+  const [mitra, nota, profil] = await Promise.all([
+    semua((a, b) =>
+      db
+        .from("kemitraan")
+        .select(PILIH_KEMITRAAN)
+        .eq(peran === "umkm" ? "umkm_id" : "toko_id", pengguna.id)
+        .order("id")
+        .range(a, b),
+    ),
+    semua((a, b) =>
+      db
+        .from("nota")
+        .select("id, nomor, kemitraan_id, status, total_tagihan, jatuh_tempo, dihitung_pada")
+        .order("dihitung_pada", { ascending: false })
+        .order("id")
+        .range(a, b),
+    ),
+    peran === "umkm"
+      ? db.from("umkm").select("nama:nama_usaha").eq("id", pengguna.id).maybeSingle()
+      : db.from("toko").select("nama").eq("id", pengguna.id).maybeSingle(),
+  ]);
+
+  const mitraMap = new Map(mitra.map((m) => [m.id, m]));
+  const semuaNota = nota.flatMap((n): RingkasNota[] => {
+    const m = mitraMap.get(n.kemitraan_id);
+    if (!m) return [];
+    return [
+      {
+        id: n.id,
+        nomor: n.nomor,
+        namaMitra: peran === "umkm" ? namaToko(m) : namaUmkm(m),
+        status: n.status,
+        statusTampil: statusTampil(n.status, n.jatuh_tempo, hariIni),
+        total: n.total_tagihan,
+        jatuhTempo: n.jatuh_tempo,
+        dihitungPada: n.dihitung_pada,
+      },
+    ];
+  });
+
+  const prioritas = PERLU_TINDAKAN[peran];
+  const terpilih = semuaNota
+    .filter((n) => cocokFilter(n.statusTampil, filter))
+    .sort((x, y) => {
+      const px = prioritas.includes(x.statusTampil) ? 0 : 1;
+      const py = prioritas.includes(y.statusTampil) ? 0 : 1;
+      if (px !== py) return px - py;
+      return y.dihitungPada.localeCompare(x.dihitungPada);
+    });
+
+  return {
+    namaSaya: profil.data?.nama ?? pengguna.nama,
+    hariIni,
+    adaNota: semuaNota.length > 0,
+    nota: terpilih,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Detail nota
+// ---------------------------------------------------------------------------
+
+// Baris struk: nota_baris versi berlaku dijumlahkan per produk dan harga terkunci.
+export type BarisStruk = {
+  produkId: string;
+  nama: string;
+  satuan: string;
+  hargaJual: number;
+  hargaSetor: number;
+  dititip: number;
+  sisa: number;
+  retur: number;
+  ditarik: number;
+  terjual: number;
+  subtotal: number;
+};
+
+export type PeristiwaNota = {
+  id: number;
+  jenis: Enums<"jenis_peristiwa_nota">;
+  versi: number;
+  alasan: string | null;
+  pada: string;
+};
+
+export type TandaBayar = {
+  metode: Enums<"metode_bayar">;
+  ditandaiPada: string;
+  catatan: string | null;
+  // Signed URL bucket bukti-bayar, berlaku 10 menit.
+  buktiUrl: string | null;
+};
+
+export type DetailNota = {
+  id: string;
+  nomor: string;
+  kemitraanId: string;
+  tokoTerdaftar: boolean;
+  namaToko: string;
+  namaUmkm: string;
+  versi: number;
+  status: StatusNota;
+  statusTampil: StatusTampilNota;
+  total: number;
+  dihitungPada: string;
+  jatuhTempo: string | null;
+  dikonfirmasiPada: string | null;
+  lunasPada: string | null;
+  statusLokasi: StatusLokasi | null;
+  catatan: string | null;
+  baris: BarisStruk[];
+  peristiwa: PeristiwaNota[];
+  // Alasan sanggahan terakhir, untuk nota berstatus disanggah.
+  alasanSanggah: string | null;
+  // Tanda bayar toko yang masih menunggu tanggapan UMKM.
+  tandaBayar: TandaBayar | null;
+  lunasOtomatisHari: number;
+};
+
+const MENIT_BUKTI = 10;
+
+// null bila nota tidak ada atau bukan milik pengguna dengan peran itu.
+export async function ambilNota(peran: Peran, id: string): Promise<DetailNota | null> {
+  const pengguna = await wajibPeran(peran);
+  const db = await buatKlienServer();
+
+  const { data: n, error } = await db
+    .from("nota")
+    .select(
+      "id, nomor, kemitraan_id, status, versi_berlaku, total_tagihan, dihitung_pada, jatuh_tempo, dikonfirmasi_pada, lunas_pada, status_lokasi, catatan",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error("Data nota gagal dimuat.");
+  if (!n) return null;
+
+  const { data: m } = await db.from("kemitraan").select(PILIH_KEMITRAAN).eq("id", n.kemitraan_id).maybeSingle();
+  if (!m || (peran === "umkm" ? m.umkm_id : m.toko_id) !== pengguna.id) return null;
+
+  const [versi, peristiwa, pembayaran, pengaturan] = await Promise.all([
+    db.from("nota_versi").select("id").eq("nota_id", n.id).eq("versi", n.versi_berlaku).maybeSingle(),
+    db
+      .from("nota_peristiwa")
+      .select("id, jenis, versi, alasan, dibuat_pada")
+      .eq("nota_id", n.id)
+      .order("dibuat_pada")
+      .order("id"),
+    db
+      .from("pembayaran")
+      .select("metode, ditandai_pada, catatan, bukti_path, status")
+      .eq("nota_id", n.id)
+      .order("ditandai_pada", { ascending: false }),
+    db.from("pengaturan").select("nilai").eq("kunci", "lunas_otomatis_hari").maybeSingle(),
+  ]);
+  if (versi.error || peristiwa.error || pembayaran.error) throw new Error("Data nota gagal dimuat.");
+
+  // Disimpan ke konstanta: penyempitan tipe tidak berlaku di dalam fungsi panah di bawah.
+  const versiId = versi.data?.id;
+  const barisDb = versiId
+    ? await semua((a, b) =>
+        db
+          .from("nota_baris")
+          .select(
+            "produk_id, sisa_awal, sisa_akhir, retur, ditarik, laku, harga_jual, harga_setor, subtotal, produk:produk!nota_baris_produk_id_fkey(nama, satuan)",
+          )
+          .eq("nota_versi_id", versiId)
+          .order("id")
+          .range(a, b),
+      )
+    : [];
+
+  const grup = new Map<string, BarisStruk>();
+  for (const b of barisDb) {
+    const kunci = `${b.produk_id}:${b.harga_jual}:${b.harga_setor}`;
+    const ada = grup.get(kunci);
+    if (ada) {
+      ada.dititip += b.sisa_awal;
+      ada.sisa += b.sisa_akhir;
+      ada.retur += b.retur;
+      ada.ditarik += b.ditarik;
+      ada.terjual += b.laku;
+      ada.subtotal += b.subtotal ?? b.laku * b.harga_setor;
+    } else {
+      grup.set(kunci, {
+        produkId: b.produk_id,
+        nama: b.produk?.nama ?? "Produk",
+        satuan: b.produk?.satuan ?? "unit",
+        hargaJual: b.harga_jual,
+        hargaSetor: b.harga_setor,
+        dititip: b.sisa_awal,
+        sisa: b.sisa_akhir,
+        retur: b.retur,
+        ditarik: b.ditarik,
+        terjual: b.laku,
+        subtotal: b.subtotal ?? b.laku * b.harga_setor,
+      });
+    }
+  }
+
+  const riwayat: PeristiwaNota[] = (peristiwa.data ?? []).map((p) => ({
+    id: p.id,
+    jenis: p.jenis,
+    versi: p.versi,
+    alasan: p.alasan,
+    pada: p.dibuat_pada,
+  }));
+  const sanggahan = riwayat.filter((p) => p.jenis === "disanggah").at(-1);
+
+  let tandaBayar: TandaBayar | null = null;
+  const menunggu = (pembayaran.data ?? []).find((p) => p.status === "menunggu");
+  if (n.status === "dibayar_menurut_toko" && menunggu) {
+    let buktiUrl: string | null = null;
+    if (menunggu.bukti_path) {
+      const { data } = await db.storage.from("bukti-bayar").createSignedUrl(menunggu.bukti_path, MENIT_BUKTI * 60);
+      buktiUrl = data?.signedUrl ?? null;
+    }
+    tandaBayar = {
+      metode: menunggu.metode,
+      ditandaiPada: menunggu.ditandai_pada,
+      catatan: menunggu.catatan,
+      buktiUrl,
+    };
+  }
+
+  const hariOtomatis = Number(pengaturan.data?.nilai);
+
+  return {
+    id: n.id,
+    nomor: n.nomor,
+    kemitraanId: m.id,
+    tokoTerdaftar: m.toko_id !== null,
+    namaToko: namaToko(m),
+    namaUmkm: namaUmkm(m),
+    versi: n.versi_berlaku,
+    status: n.status,
+    statusTampil: statusTampil(n.status, n.jatuh_tempo, keTanggalWib(new Date())),
+    total: n.total_tagihan,
+    dihitungPada: n.dihitung_pada,
+    jatuhTempo: n.jatuh_tempo,
+    dikonfirmasiPada: n.dikonfirmasi_pada,
+    lunasPada: n.lunas_pada,
+    statusLokasi: n.status_lokasi,
+    catatan: n.catatan,
+    baris: [...grup.values()].sort((x, y) => x.nama.localeCompare(y.nama, "id") || x.hargaSetor - y.hargaSetor),
+    peristiwa: riwayat,
+    alasanSanggah: n.status === "disanggah" ? (sanggahan?.alasan ?? null) : null,
+    tandaBayar,
+    lunasOtomatisHari: Number.isInteger(hariOtomatis) && hariOtomatis > 0 ? hariOtomatis : 7,
+  };
+}

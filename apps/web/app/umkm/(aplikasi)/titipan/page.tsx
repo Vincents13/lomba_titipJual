@@ -14,12 +14,9 @@ export const metadata: Metadata = { title: "Titipan · TitipJual" };
 export default async function HalamanTitipan({
   searchParams,
 }: {
-  searchParams: Promise<{ tersimpan?: string | string[]; nota?: string | string[] }>;
+  searchParams: Promise<{ tersimpan?: string | string[] }>;
 }) {
-  const [{ hariIni, toko }, { tersimpan, nota }] = await Promise.all([ambilTitipanUmkm(), searchParams]);
-  // ?nota=<nomor> setelah hitung sisa terkirim. Nama toko dicari dari nota yang menunggu konfirmasi.
-  const nomorNota = typeof nota === "string" && /^NT-\d+$/.test(nota) ? nota : null;
-  const tokoNota = nomorNota ? toko.find((t) => t.nota.some((n) => n.nomor === nomorNota)) : undefined;
+  const [{ hariIni, toko }, { tersimpan }] = await Promise.all([ambilTitipanUmkm(), searchParams]);
 
   return (
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-4 pb-6 lg:px-8 lg:pt-6 lg:pb-10">
@@ -37,11 +34,6 @@ export default async function HalamanTitipan({
       </header>
 
       {tersimpan && <Pesan jenis="sukses">Surat titip tersimpan.</Pesan>}
-      {nomorNota && (
-        <Pesan jenis="sukses">
-          Nota {nomorNota} terkirim ke {tokoNota?.nama ?? "toko"} untuk dikonfirmasi.
-        </Pesan>
-      )}
 
       {toko.length === 0 ? (
         <KeadaanKosong

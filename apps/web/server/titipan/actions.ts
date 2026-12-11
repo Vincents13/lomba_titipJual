@@ -184,6 +184,5 @@ export async function kirimHitungSisa(_sebelumnya: StatusHitungSisa, formData: F
   const { data: notaId, error } = await supabase.rpc("hitung_sisa", args);
   if (error || !notaId) return { pesan: error ? pesanDariDatabase(error) : PESAN_GAGAL };
 
-  const { data: nota } = await supabase.from("nota").select("nomor").eq("id", notaId).maybeSingle();
-  redirect(nota ? `/umkm/titipan?nota=${encodeURIComponent(nota.nomor)}` : "/umkm/titipan");
+  redirect(`/umkm/nota/${notaId}?terkirim=1`);
 }

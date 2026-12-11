@@ -43,17 +43,23 @@ export function KartuTitipan({ toko, hariIni }: { toko: TitipanToko; hariIni: st
 
       {(toko.nota.length > 0 || toko.kedaluwarsaTerdekat) && (
         <div className="flex flex-wrap gap-2 empty:hidden">
-          {toko.nota.map((n) =>
-            n.status === "disanggah" ? (
-              <LencanaStatus key={n.id} jenis="bahaya" ikon="nota">
-                Nota {n.nomor} disanggah
-              </LencanaStatus>
-            ) : (
-              <LencanaStatus key={n.id} jenis="tunggu" ikon="nota">
-                Nota {n.nomor} menunggu konfirmasi
-              </LencanaStatus>
-            ),
-          )}
+          {toko.nota.map((n) => (
+            <Link
+              key={n.id}
+              href={`/umkm/nota/${n.id}`}
+              className="rounded-lg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
+            >
+              {n.status === "disanggah" ? (
+                <LencanaStatus jenis="bahaya" ikon="nota">
+                  Nota {n.nomor} disanggah
+                </LencanaStatus>
+              ) : (
+                <LencanaStatus jenis="tunggu" ikon="nota">
+                  Nota {n.nomor} menunggu konfirmasi
+                </LencanaStatus>
+              )}
+            </Link>
+          ))}
           {toko.kedaluwarsaTerdekat && <LencanaKedaluwarsa tanggal={toko.kedaluwarsaTerdekat} hariIni={hariIni} />}
         </div>
       )}

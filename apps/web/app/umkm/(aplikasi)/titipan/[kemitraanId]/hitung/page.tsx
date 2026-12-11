@@ -36,9 +36,13 @@ export default async function HalamanHitungSisa({ params }: { params: Promise<{ 
         <>
           {kepala}
           <Pesan jenis="info">
+            Nota{" "}
+            <Link href={`/umkm/nota/${data.notaTerbuka.id}`} className="font-bold underline">
+              {data.notaTerbuka.nomor}
+            </Link>{" "}
             {data.notaTerbuka.status === "disanggah"
-              ? `Nota ${data.notaTerbuka.nomor} disanggah toko. Revisi nota itu dulu sebelum menghitung lagi.`
-              : `Nota ${data.notaTerbuka.nomor} masih menunggu konfirmasi toko. Hitung sisa berikutnya bisa dilakukan setelah nota itu dikonfirmasi.`}
+              ? "disanggah toko. Revisi nota itu dulu sebelum menghitung lagi."
+              : "masih menunggu konfirmasi toko. Hitung sisa berikutnya bisa dilakukan setelah nota itu dikonfirmasi."}
           </Pesan>
         </>
       ) : data.produk.length === 0 ? (

@@ -43,6 +43,7 @@ const MENU_UMKM: Menu[] = [
     namaPendek: "Nota",
     href: "/umkm/nota",
     ikon: "nota",
+    tersedia: true,
   },
   {
     nama: "Akun",
