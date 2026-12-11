@@ -655,6 +655,9 @@ isOneToOne: false
 "batalkan_pengajuan":
 { Args: { "p_kemitraan_id": string }; Returns: undefined
                            },
+"belum_diterima":
+{ Args: { "p_alasan"?: string,"p_nota_id": string }; Returns: undefined
+                           },
 "buat_produk":
 { Args: { "p_foto_path"?: string,"p_harga_jual": number,"p_harga_setor_standar": number,"p_kategori": Database["public"]['Enums']["kategori_produk"],"p_masa_simpan_hari": number,"p_modal"?: number,"p_nama": string,"p_no_pirt"?: string,"p_sertifikat_halal"?: string }; Returns: string
                            },
@@ -736,8 +739,14 @@ isOneToOne: false
 "simpan_profil_umkm":
 { Args: { "p_kelurahan": string,"p_kota": string,"p_lama_usaha": Database["public"]['Enums']["lama_usaha"],"p_lat"?: number,"p_lng"?: number,"p_nama_usaha": string,"p_rentang_omzet": Database["public"]['Enums']["rentang_omzet"] }; Returns: undefined
                            },
+"tandai_sudah_bayar":
+{ Args: { "p_bukti_path"?: string,"p_catatan"?: string,"p_metode": Database["public"]['Enums']["metode_bayar"],"p_nota_id": string }; Returns: string
+                           },
 "tolak_kontrak":
 { Args: { "p_alasan"?: string,"p_kontrak_id": string }; Returns: undefined
+                           },
+"uang_sudah_diterima":
+{ Args: { "p_metode"?: Database["public"]['Enums']["metode_bayar"],"p_nota_id": string }; Returns: undefined
                            },
 "ubah_produk":
 { Args: { "p_foto_path"?: string,"p_harga_jual": number,"p_harga_setor_standar": number,"p_id": string,"p_kategori": Database["public"]['Enums']["kategori_produk"],"p_masa_simpan_hari": number,"p_modal"?: number,"p_nama": string,"p_no_pirt"?: string,"p_sertifikat_halal"?: string }; Returns: undefined
