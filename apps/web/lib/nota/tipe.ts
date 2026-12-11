@@ -14,6 +14,7 @@ export type StatusLokasi = Enums<"status_lokasi">;
 // Satu item pengantaran (surat_titip_item) untuk satu produk yang masih ada di rak.
 export interface ItemPengantaran {
   id: string;
+  produkId: string;
   // Waktu antar (ISO 8601), dipakai untuk mengurutkan dari yang tertua.
   diantarPada: string;
   // Sisa item ini di awal periode hitung (sisa terkonfirmasi terakhir).
@@ -32,6 +33,7 @@ export interface InputProduk {
 // Hasil pembagian ke satu item pengantaran. Sama dengan kolom nota_baris.
 export interface BarisNota {
   itemId: string;
+  produkId: string;
   sisaAwal: number;
   retur: number;
   ditarik: number;

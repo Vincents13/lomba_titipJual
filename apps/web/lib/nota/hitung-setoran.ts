@@ -1,6 +1,5 @@
 // Ringkasan uang dari baris nota. Rupiah selalu bilangan bulat.
-import { wajibBulatNonNegatif } from "./bagi-pengantaran";
-import type { BarisNota } from "./tipe";
+import { GalatNota, type BarisNota } from "./tipe";
 
 export interface RingkasanNota {
   terjual: number;
@@ -25,15 +24,23 @@ export interface UntungNota {
   rugiModalRetur: number;
 }
 
-// Baris harus berasal dari satu produk; modalPerProduk adalah modal per satuan produk itu.
-// Untuk nota berisi beberapa produk, panggil per produk lalu jumlahkan.
-export function hitungUntung(baris: readonly BarisNota[], modalPerProduk: number): UntungNota {
-  wajibBulatNonNegatif(modalPerProduk, "Modal");
+// Peta produkId → modal per satuan produk itu (produk_biaya).
+export type ModalPerProduk = Readonly<Record<string, number>>;
+
+// Baris boleh berasal dari beberapa produk; modal tiap baris diambil menurut produkId-nya.
+export function hitungUntung(baris: readonly BarisNota[], modalPerProduk: ModalPerProduk): UntungNota {
   let untungTerjual = 0;
   let rugiModalRetur = 0;
   for (const b of baris) {
-    untungTerjual += b.laku * (b.hargaSetor - modalPerProduk);
-    rugiModalRetur += b.retur * modalPerProduk;
+    const modal = Object.hasOwn(modalPerProduk, b.produkId) ? modalPerProduk[b.produkId] : undefined;
+    if (modal === undefined) {
+      throw new GalatNota(`Modal untuk produk ${b.produkId} belum ada.`);
+    }
+    if (!Number.isInteger(modal) || modal < 0) {
+      throw new GalatNota(`Modal untuk produk ${b.produkId} harus bilangan bulat 0 atau lebih.`);
+    }
+    untungTerjual += b.laku * (b.hargaSetor - modal);
+    rugiModalRetur += b.retur * modal;
   }
   return { untungTerjual, rugiModalRetur };
 }

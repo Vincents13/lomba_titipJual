@@ -44,6 +44,9 @@ export function bagiKePengantaran(
   wajibBulatNonNegatif(input.ditarik, "Ditarik");
 
   for (const item of items) {
+    if (item.produkId !== items[0].produkId) {
+      throw new GalatNota("Semua pengantaran yang dibagi harus untuk produk yang sama.");
+    }
     wajibBulatNonNegatif(item.sisaAwal, "Sisa awal pengantaran");
     wajibHarga(item.hargaJual, "Harga jual");
     wajibHarga(item.hargaSetor, "Harga setor");
@@ -89,6 +92,7 @@ export function bagiKePengantaran(
     const laku = keluar;
     return {
       itemId: item.id,
+      produkId: item.produkId,
       sisaAwal: item.sisaAwal,
       retur,
       ditarik,

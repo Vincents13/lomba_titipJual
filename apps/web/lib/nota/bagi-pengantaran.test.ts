@@ -5,10 +5,10 @@ import { GalatNota, type BarisNota, type ItemPengantaran } from "./tipe";
 
 // Pengantaran contoh PRD (waktu WIB ditulis sebagai ISO dengan offset +07:00).
 const antar1Des: ItemPengantaran = {
-  id: "antar-1des", diantarPada: "2026-12-01T08:00:00+07:00", sisaAwal: 30, hargaJual: 12000, hargaSetor: 9600,
+  id: "antar-1des", produkId: "keripik", diantarPada: "2026-12-01T08:00:00+07:00", sisaAwal: 30, hargaJual: 12000, hargaSetor: 9600,
 };
 const antar8Des: ItemPengantaran = {
-  id: "antar-8des", diantarPada: "2026-12-08T08:00:00+07:00", sisaAwal: 20, hargaJual: 12500, hargaSetor: 10000,
+  id: "antar-8des", produkId: "keripik", diantarPada: "2026-12-08T08:00:00+07:00", sisaAwal: 20, hargaJual: 12500, hargaSetor: 10000,
 };
 
 function seimbang(baris: BarisNota[]) {
@@ -22,14 +22,14 @@ describe("bagiKePengantaran: contoh PRD", () => {
   it("a) 30 bungkus, sisa 8, retur 2 → terjual 20, Rp192.000", () => {
     const baris = bagiKePengantaran([antar1Des], { sisaAkhir: 8, retur: 2, ditarik: 0 });
     expect(baris).toEqual([
-      { itemId: "antar-1des", sisaAwal: 30, retur: 2, ditarik: 0, laku: 20, sisaAkhir: 8, hargaJual: 12000, hargaSetor: 9600, subtotal: 192000 },
+      { itemId: "antar-1des", produkId: "keripik", sisaAwal: 30, retur: 2, ditarik: 0, laku: 20, sisaAkhir: 8, hargaJual: 12000, hargaSetor: 9600, subtotal: 192000 },
     ]);
     expect(ringkasNota(baris)).toEqual({ terjual: 20, totalTagihan: 192000 });
   });
 
   it("b) kunjungan kedua: sisa 8 + isi ulang 10, sisa akhir 5 → sisa dari item baru, terjual 13, Rp124.800", () => {
     const lama = { ...antar1Des, sisaAwal: 8 };
-    const baru: ItemPengantaran = { id: "isi-ulang", diantarPada: "2026-12-04T09:00:00+07:00", sisaAwal: 10, hargaJual: 12000, hargaSetor: 9600 };
+    const baru: ItemPengantaran = { id: "isi-ulang", produkId: "keripik", diantarPada: "2026-12-04T09:00:00+07:00", sisaAwal: 10, hargaJual: 12000, hargaSetor: 9600 };
     const baris = bagiKePengantaran([baru, lama], { sisaAkhir: 5, retur: 0, ditarik: 0 });
     seimbang(baris);
     expect(baris.map((b) => [b.itemId, b.laku, b.sisaAkhir])).toEqual([
@@ -133,5 +133,16 @@ describe("bagiKePengantaran: kasus batas", () => {
     expect(() =>
       bagiKePengantaran([antar1Des, { ...antar8Des, diantarPada: "kemarin" }], { sisaAkhir: 0, retur: 0, ditarik: 0 }),
     ).toThrow("Waktu antar pengantaran tidak valid.");
+  });
+
+  it("menolak pengantaran dari produk yang berbeda", () => {
+    expect(() =>
+      bagiKePengantaran([antar1Des, { ...antar8Des, produkId: "rempeyek" }], { sisaAkhir: 0, retur: 0, ditarik: 0 }),
+    ).toThrow("Semua pengantaran yang dibagi harus untuk produk yang sama.");
+  });
+
+  it("meneruskan produkId ke setiap baris", () => {
+    const baris = bagiKePengantaran([antar1Des, antar8Des], { sisaAkhir: 12, retur: 3, ditarik: 0 });
+    expect(baris.map((b) => b.produkId)).toEqual(["keripik", "keripik"]);
   });
 });
