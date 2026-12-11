@@ -1,9 +1,9 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Kartu } from "@/components/ui/kartu";
 import { BilahAksi } from "@/components/ui/kerangka";
-import { Kolom, keteranganKolom } from "@/components/ui/kolom";
+import { Kolom, Masukan, keteranganKolom } from "@/components/ui/kolom";
 import { gabung, kelasMasukan, kelasTombol } from "@/components/ui/gaya";
 import { Ikon } from "@/components/ui/ikon";
 import { LencanaStatus } from "@/components/ui/lencana-status";
@@ -19,12 +19,28 @@ const formatAngka = new Intl.NumberFormat("id-ID");
 
 type Isian = { sisa: number; retur: number; ditarik: number; tampilDitarik: boolean };
 
+type IsianAwal = { sisa: number; retur: number; ditarik: number };
+
+// Mode "hitung" (bawaan): hitung sisa baru dari halaman titipan, dengan GPS dan catatan.
+// Mode "revisi": versi baru nota yang menunggu konfirmasi atau disanggah. Nilai awal dari
+// isian versi berlaku, tanpa GPS dan catatan, dengan alasan revisi wajib.
 type Props = {
   aksi: (sebelumnya: StatusHitungSisa, formData: FormData) => Promise<StatusHitungSisa>;
-  kemitraanId: string;
   namaToko: string;
   produk: ProdukHitung[];
-};
+} & (
+  | { mode?: "hitung"; kemitraanId: string }
+  | {
+      mode: "revisi";
+      notaId: string;
+      nomor: string;
+      versi: number;
+      isianAwal: Record<string, IsianAwal>;
+      totalSebelumnya: number;
+      // Ditampilkan di bawah kepala, misalnya alasan sanggahan toko.
+      sebelumForm?: ReactNode;
+    }
+);
 
 type Lokasi = { lat: number; lng: number; akurasi: number };
 
@@ -54,16 +70,32 @@ function dititipDari(p: ProdukHitung): number {
   return p.item.reduce((jumlah, i) => jumlah + i.sisaAwal, 0);
 }
 
-export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
+export function FormHitung(props: Props) {
+  const { aksi, namaToko, produk } = props;
+  const revisi = props.mode === "revisi" ? props : null;
   const [status, kirimAksi, sedangKirim] = useActionState(aksi, {});
   const [mengambilLokasi, setMengambilLokasi] = useState(false);
   const [aktif, setAktif] = useState(0);
-  const [dicek, setDicek] = useState<Set<string>>(() => new Set(produk.slice(0, 1).map((p) => p.id)));
-  // Awal: sisa = semua yang dititip, artinya belum ada yang laku.
+  // Revisi: semua produk sudah pernah dihitung, jadi tidak ada tab "Belum dicek".
+  const [dicek, setDicek] = useState<Set<string>>(
+    () => new Set((revisi ? produk : produk.slice(0, 1)).map((p) => p.id)),
+  );
+  // Hitung: sisa = semua yang dititip, artinya belum ada yang laku. Revisi: isian versi berlaku.
   const [isian, setIsian] = useState<Record<string, Isian>>(() =>
-    Object.fromEntries(produk.map((p) => [p.id, { sisa: dititipDari(p), retur: 0, ditarik: 0, tampilDitarik: false }])),
+    Object.fromEntries(
+      produk.map((p) => {
+        const awal = revisi?.isianAwal[p.id];
+        return [
+          p.id,
+          awal
+            ? { ...awal, tampilDitarik: awal.ditarik > 0 }
+            : { sisa: dititipDari(p), retur: 0, ditarik: 0, tampilDitarik: false },
+        ];
+      }),
+    ),
   );
   const [catatan, setCatatan] = useState("");
+  const [alasan, setAlasan] = useState("");
   const sibuk = sedangKirim || mengambilLokasi;
 
   // id_permintaan: pola sama dengan form antar (lihat komentar di form-antar.tsx).
@@ -107,6 +139,15 @@ export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
   const teksTotal = satuHarga !== null
     ? `${formatAngka.format(terjual)} × ${rupiah(satuHarga)} = ${rupiah(totalTagihan)}`
     : rupiah(totalTagihan);
+  // Revisi: tombol aktif hanya bila ada angka yang berubah dari versi berlaku.
+  const samaDenganBerlaku =
+    revisi !== null &&
+    produk.every((x) => {
+      const a = revisi.isianAwal[x.id];
+      const v = isian[x.id];
+      return a !== undefined && a.sisa === v.sisa && a.retur === v.retur && a.ditarik === v.ditarik;
+    });
+  const tanpaAlasan = revisi !== null && alasan.trim() === "";
 
   function ubah(ubahan: Partial<Isian>) {
     setIsian((lama) => ({ ...lama, [p.id]: { ...lama[p.id], ...ubahan } }));
@@ -128,18 +169,28 @@ export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
 
   async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (sibuk || belumDicek > 0 || galat.length > 0) return;
+    if (sibuk || belumDicek > 0 || galat.length > 0 || samaDenganBerlaku || tanpaAlasan) return;
 
     const data = new FormData();
-    data.set("kemitraanId", kemitraanId);
     for (const x of produk) {
       data.append("produk", x.id);
       data.append("sisa_akhir", String(isian[x.id].sisa));
       data.append("retur", String(isian[x.id].retur));
       data.append("ditarik", String(isian[x.id].ditarik));
-      // Total di rak saat form dibuka; server menolak bila rak sudah berubah.
-      data.append("dititip", String(dititipDari(x)));
+      // Total di rak saat form dibuka; server menolak bila rak sudah berubah (mode hitung).
+      if (!revisi) data.append("dititip", String(dititipDari(x)));
     }
+
+    // Revisi: tanpa GPS dan id_permintaan; versi yang dikirim mencegah revisi ganda.
+    if (revisi) {
+      data.set("notaId", revisi.notaId);
+      data.set("versi", String(revisi.versi));
+      data.set("alasan", alasan);
+      startTransition(() => kirimAksi(data));
+      return;
+    }
+
+    if (props.mode !== "revisi") data.set("kemitraanId", props.kemitraanId);
     data.set("catatan", catatan);
     idPermintaan.current ??= crypto.randomUUID();
     data.set("idPermintaan", idPermintaan.current);
@@ -157,7 +208,7 @@ export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
   }
 
   const pesanGalat = [...galat, ...(status.pesan ? [status.pesan] : [])];
-  const nonaktif = sibuk || belumDicek > 0 || galat.length > 0;
+  const nonaktif = sibuk || belumDicek > 0 || galat.length > 0 || samaDenganBerlaku || tanpaAlasan;
 
   const tombol = (
     <>
@@ -169,6 +220,9 @@ export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
       {belumDicek > 0 && (
         <p className="text-center text-[13px] font-medium text-redup">Cek semua produk dulu ({belumDicek} belum)</p>
       )}
+      {samaDenganBerlaku && (
+        <p className="text-center text-[13px] font-medium text-redup">Ubah angka dulu untuk merevisi.</p>
+      )}
       <button type="submit" disabled={nonaktif} aria-busy={sibuk} className={kelasTombol("utama", true)}>
         {sibuk ? (
           <>
@@ -178,7 +232,7 @@ export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
         ) : (
           <>
             <Ikon nama="kirim" />
-            Kirim ke toko untuk konfirmasi
+            {revisi ? "Kirim revisi ke toko" : "Kirim ke toko untuk konfirmasi"}
           </>
         )}
       </button>
@@ -199,12 +253,22 @@ export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
   return (
     <form onSubmit={kirim} noValidate className="grid gap-4 lg:grid-cols-5 lg:items-start lg:gap-6">
       <header className="lg:col-span-5">
-        <p className="text-[13px] font-bold text-aksen-tua">
-          {namaToko}
-          <span className="hidden lg:inline"> · {p.nama}</span>
-        </p>
-        <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">Hitung sisa</h1>
+        {revisi ? (
+          <p className="text-[13px] font-bold text-aksen-tua">
+            {revisi.nomor} · {namaToko}
+          </p>
+        ) : (
+          <p className="text-[13px] font-bold text-aksen-tua">
+            {namaToko}
+            <span className="hidden lg:inline"> · {p.nama}</span>
+          </p>
+        )}
+        <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">
+          {revisi ? "Revisi hitungan" : "Hitung sisa"}
+        </h1>
       </header>
+
+      {revisi?.sebelumForm && <div className="lg:col-span-5">{revisi.sebelumForm}</div>}
 
       <div className="grid gap-4 lg:col-span-3">
         {produk.length > 1 && (
@@ -307,27 +371,49 @@ export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
           <div className="lg:hidden">{rak}</div>
         </div>
 
-        <div className="flex items-start gap-3 rounded-2xl bg-aksen-lembut p-4 text-aksen-lembut-teks">
-          <Ikon nama="pin" className="mt-0.5 shrink-0" />
-          <div>
-            <p className="text-sm font-bold">Lokasi &amp; waktu kunjungan</p>
-            <p className="mt-0.5 text-[13px] leading-[18px]">Tercatat otomatis saat dikirim.</p>
-          </div>
-        </div>
+        {revisi ? (
+          <Kartu className="lg:p-5">
+            <Kolom
+              id="alasan"
+              label="Alasan revisi"
+              wajib
+              petunjuk="Alasan ini dikirim ke toko dan tersimpan di riwayat nota."
+            >
+              <Masukan
+                {...keteranganKolom("alasan", undefined, "Alasan ini dikirim ke toko dan tersimpan di riwayat nota.")}
+                name="alasan"
+                value={alasan}
+                onChange={(e) => setAlasan(e.target.value)}
+                maxLength={500}
+                required
+              />
+            </Kolom>
+          </Kartu>
+        ) : (
+          <>
+            <div className="flex items-start gap-3 rounded-2xl bg-aksen-lembut p-4 text-aksen-lembut-teks">
+              <Ikon nama="pin" className="mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-bold">Lokasi &amp; waktu kunjungan</p>
+                <p className="mt-0.5 text-[13px] leading-[18px]">Tercatat otomatis saat dikirim.</p>
+              </div>
+            </div>
 
-        <Kartu className="lg:p-5">
-          <Kolom id="catatan" label="Catatan kunjungan (opsional)" petunjuk={`${catatan.length}/500`}>
-            <textarea
-              {...keteranganKolom("catatan", undefined, `${catatan.length}/500`)}
-              name="catatan"
-              value={catatan}
-              onChange={(e) => setCatatan(e.target.value)}
-              maxLength={500}
-              rows={3}
-              className={gabung(kelasMasukan, "min-h-24 py-3")}
-            />
-          </Kolom>
-        </Kartu>
+            <Kartu className="lg:p-5">
+              <Kolom id="catatan" label="Catatan kunjungan (opsional)" petunjuk={`${catatan.length}/500`}>
+                <textarea
+                  {...keteranganKolom("catatan", undefined, `${catatan.length}/500`)}
+                  name="catatan"
+                  value={catatan}
+                  onChange={(e) => setCatatan(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  className={gabung(kelasMasukan, "min-h-24 py-3")}
+                />
+              </Kolom>
+            </Kartu>
+          </>
+        )}
       </div>
 
       {/* HP: ringkasan dan tombol menempel di atas navigasi bawah (frame 06). */}
@@ -341,6 +427,9 @@ export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
               </span>
               <span className="text-base font-extrabold tabular-nums">{teksTotal}</span>
             </div>
+            {revisi && (
+              <p className="text-right text-[13px] text-redup tabular-nums">Sebelumnya {rupiah(revisi.totalSebelumnya)}</p>
+            )}
           </div>
           {tombol}
         </BilahAksi>
@@ -356,6 +445,9 @@ export function FormHitung({ aksi, kemitraanId, namaToko, produk }: Props) {
             {formatAngka.format(terjual)} {satuanTotal}
           </p>
           <p className="text-sm font-semibold tabular-nums">{teksTotal}</p>
+          {revisi && (
+            <p className="text-[13px] text-redup tabular-nums">Sebelumnya {rupiah(revisi.totalSebelumnya)}</p>
+          )}
         </Kartu>
         {tombol}
       </div>

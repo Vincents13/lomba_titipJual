@@ -46,15 +46,29 @@ export function AksiNotaUmkm({
     if (terima.berhasil || tolak.berhasil) setLembar(null);
   }, [terima, tolak]);
 
+  const hrefRevisi = `/umkm/nota/${notaId}/revisi`;
+
   if (status === "menunggu_konfirmasi") {
-    return <Pesan jenis="info">Menunggu konfirmasi toko.</Pesan>;
+    return (
+      <div className="grid gap-3">
+        <Pesan jenis="info">Menunggu konfirmasi toko.</Pesan>
+        <Link href={hrefRevisi} className={kelasTombol("garis", true)}>
+          <Ikon nama="pensil" />
+          Ubah hitungan
+        </Link>
+      </div>
+    );
   }
 
   if (status === "disanggah") {
     return (
-      <Pesan jenis="galat">
-        Toko menyanggah hitungan{alasanSanggah ? `: ${alasanSanggah}` : "."}
-      </Pesan>
+      <div className="grid gap-3">
+        <Pesan jenis="galat">Toko menyanggah hitungan{alasanSanggah ? `: ${alasanSanggah}` : "."}</Pesan>
+        <Link href={hrefRevisi} className={kelasTombol("utama", true)}>
+          <Ikon nama="pensil" />
+          Revisi hitungan
+        </Link>
+      </div>
     );
   }
 

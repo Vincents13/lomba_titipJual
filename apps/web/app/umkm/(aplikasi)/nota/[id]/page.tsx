@@ -17,9 +17,9 @@ export default async function HalamanNotaUmkm({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ terkirim?: string | string[] }>;
+  searchParams: Promise<{ terkirim?: string | string[]; direvisi?: string | string[] }>;
 }) {
-  const [{ id }, { terkirim }] = await Promise.all([params, searchParams]);
+  const [{ id }, { terkirim, direvisi }] = await Promise.all([params, searchParams]);
   if (!adalahUuid(id)) notFound();
   const nota = await ambilNota("umkm", id);
   if (!nota) notFound();
@@ -34,6 +34,11 @@ export default async function HalamanNotaUmkm({
 
       {terkirim === "1" && (
         <Pesan jenis="sukses">Nota terkirim ke {nota.namaToko} untuk dikonfirmasi.</Pesan>
+      )}
+      {typeof direvisi === "string" && /^\d{1,4}$/.test(direvisi) && (
+        <Pesan jenis="sukses">
+          Revisi versi {direvisi} terkirim ke {nota.namaToko} untuk dikonfirmasi.
+        </Pesan>
       )}
 
       <TataLetakNota

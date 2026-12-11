@@ -2,6 +2,7 @@ import "server-only";
 import { keTanggalWib, statusTampil, type StatusLokasi, type StatusNota, type StatusTampilNota } from "@/lib/nota";
 import type { Enums } from "@/lib/supabase/database.types";
 import { wajibPeran } from "@/server/auth/sesi";
+import type { ProdukHitung } from "@/server/titipan/queries";
 import { buatKlienServer } from "@/server/supabase/server";
 
 // Query nota dipakai bersama UMKM dan toko (P6). RLS membatasi baris ke para pihak nota;
@@ -343,5 +344,106 @@ export async function ambilNota(peran: Peran, id: string): Promise<DetailNota | 
     alasanSanggah: n.status === "disanggah" ? (sanggahan?.alasan ?? null) : null,
     tandaBayar,
     lunasOtomatisHari: Number.isInteger(hariOtomatis) && hariOtomatis > 0 ? hariOtomatis : 7,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Revisi hitungan (UMKM)
+// ---------------------------------------------------------------------------
+
+export type IsianRevisi = { sisa: number; retur: number; ditarik: number };
+
+export type FormRevisi = {
+  id: string;
+  nomor: string;
+  namaToko: string;
+  versi: number;
+  total: number;
+  alasanSanggah: string | null;
+  // Item versi berlaku per produk (sama dengan item versi 1: revisi tidak mengubah daftar item).
+  produk: ProdukHitung[];
+  // Isian versi berlaku per produk, sebagai nilai awal form.
+  isian: Record<string, IsianRevisi>;
+};
+
+// null: bukan nota milik UMKM ini (404). "tidak_bisa": nota sudah dikonfirmasi atau lunas.
+export async function ambilFormRevisi(id: string): Promise<FormRevisi | "tidak_bisa" | null> {
+  const pengguna = await wajibPeran("umkm");
+  const db = await buatKlienServer();
+
+  const { data: n, error } = await db
+    .from("nota")
+    .select("id, nomor, kemitraan_id, status, versi_berlaku, total_tagihan")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error("Data nota gagal dimuat.");
+  if (!n) return null;
+  const { data: m } = await db.from("kemitraan").select(PILIH_KEMITRAAN).eq("id", n.kemitraan_id).maybeSingle();
+  if (!m || m.umkm_id !== pengguna.id) return null;
+  if (n.status !== "menunggu_konfirmasi" && n.status !== "disanggah") return "tidak_bisa";
+
+  const [versi, sanggahan] = await Promise.all([
+    db.from("nota_versi").select("id").eq("nota_id", n.id).eq("versi", n.versi_berlaku).maybeSingle(),
+    db
+      .from("nota_peristiwa")
+      .select("alasan")
+      .eq("nota_id", n.id)
+      .eq("jenis", "disanggah")
+      .order("dibuat_pada", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  const versiId = versi.data?.id;
+  if (versi.error || sanggahan.error || !versiId) throw new Error("Data nota gagal dimuat.");
+
+  const [baris, input] = await Promise.all([
+    semua((a, b) =>
+      db
+        .from("nota_baris")
+        .select(
+          "surat_titip_item_id, produk_id, sisa_awal, harga_jual, harga_setor, produk:produk!nota_baris_produk_id_fkey(nama, satuan), item:surat_titip_item!nota_baris_surat_titip_item_id_fkey(surat:surat_titip!surat_titip_item_surat_titip_id_fkey(diantar_pada))",
+        )
+        .eq("nota_versi_id", versiId)
+        .order("id")
+        .range(a, b),
+    ),
+    db.from("nota_input").select("produk_id, sisa_akhir, retur, ditarik").eq("nota_versi_id", versiId),
+  ]);
+  if (input.error) throw new Error("Data nota gagal dimuat.");
+
+  const perProduk = new Map<string, ProdukHitung>();
+  for (const b of baris) {
+    const diantarPada = b.item?.surat?.diantar_pada;
+    if (!diantarPada) throw new Error("Data pengantaran nota tidak lengkap.");
+    let p = perProduk.get(b.produk_id);
+    if (!p) {
+      p = { id: b.produk_id, nama: b.produk?.nama ?? "Produk", satuan: b.produk?.satuan ?? "unit", item: [] };
+      perProduk.set(b.produk_id, p);
+    }
+    p.item.push({
+      id: b.surat_titip_item_id,
+      produkId: b.produk_id,
+      diantarPada,
+      sisaAwal: b.sisa_awal,
+      hargaJual: b.harga_jual,
+      hargaSetor: b.harga_setor,
+    });
+  }
+
+  const isian: Record<string, IsianRevisi> = {};
+  for (const i of input.data ?? []) {
+    isian[i.produk_id] = { sisa: i.sisa_akhir, retur: i.retur, ditarik: i.ditarik };
+  }
+
+  return {
+    id: n.id,
+    nomor: n.nomor,
+    namaToko: namaToko(m),
+    versi: n.versi_berlaku,
+    total: n.total_tagihan,
+    alasanSanggah: n.status === "disanggah" ? (sanggahan.data?.alasan ?? null) : null,
+    produk: [...perProduk.values()].sort((x, y) => x.nama.localeCompare(y.nama, "id")),
+    isian,
   };
 }
