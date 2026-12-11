@@ -67,7 +67,7 @@ export default async function CariProdukPage({ searchParams }: { searchParams: P
                     <div className="grid size-24 shrink-0 place-items-center rounded-xl bg-krem text-redup"><Ikon nama="paket" ukuran={30} /></div>}
                   <div className="min-w-0 space-y-1">
                     <h3 className="break-words font-bold">{p.nama}</h3>
-                    <p className="break-words text-sm text-redup">{p.umkm?.nama_usaha} · {p.umkm?.kelurahan}, {p.umkm?.kota}</p>
+                    <p className="break-words text-sm text-redup"><Link href={`/profil/umkm/${p.umkm_id}`} className="font-semibold text-aksen-tua underline underline-offset-2">{p.umkm?.nama_usaha}</Link> · {p.umkm?.kelurahan}, {p.umkm?.kota}</p>
                     <p className="text-sm text-redup">{LABEL_KATEGORI_PRODUK[p.kategori]} · Tahan {p.masa_simpan_hari} hari</p>
                     {p.merintis && <span className="inline-block rounded-md bg-[#FBE6DA] px-2 py-1 text-xs font-semibold text-[#9A3F14]">Sedang Merintis</span>}
                     <p className="text-xs text-redup">{teksReputasi(p.reputasi,"umkm")}</p>
