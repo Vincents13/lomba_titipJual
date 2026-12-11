@@ -1,5 +1,5 @@
 import "server-only";
-import { keTanggalWib } from "@/lib/nota";
+import { keTanggalWib, type ItemPengantaran } from "@/lib/nota";
 import { wajibPeran } from "@/server/auth/sesi";
 import { buatKlienServer } from "@/server/supabase/server";
 
@@ -174,5 +174,100 @@ export async function ambilFormAntar(): Promise<{ hariIni: string; mitra: MitraA
         .sort((x, y) => x.nama.localeCompare(y.nama, "id"));
       return { id: m.id, nama: m.nama, produk };
     }),
+  };
+}
+
+export type ProdukHitung = {
+  id: string;
+  nama: string;
+  satuan: string;
+  // Item pengantaran produk ini yang masih punya barang di rak (sisa terkonfirmasi terakhir).
+  item: ItemPengantaran[];
+};
+
+export type FormHitung = {
+  kemitraanId: string;
+  namaToko: string;
+  notaTerbuka: NotaTerbuka | null;
+  produk: ProdukHitung[];
+};
+
+// Barang di rak satu kemitraan per produk: item surat titip dengan sisa > 0. Dipakai halaman
+// Hitung sisa dan, saat dikirim, oleh kirimHitungSisa untuk menolak hitungan dari halaman basi.
+async function produkDiRak(kemitraanId: string): Promise<ProdukHitung[]> {
+  const db = await buatKlienServer();
+  const item = await semua((a, b) =>
+    db
+      .from("surat_titip_item")
+      .select(
+        "id, produk_id, sisa, harga_jual, harga_setor, produk:produk!surat_titip_item_produk_id_fkey(nama, satuan), surat:surat_titip!surat_titip_item_surat_titip_id_fkey!inner(kemitraan_id, diantar_pada)",
+      )
+      .eq("surat.kemitraan_id", kemitraanId)
+      .gt("sisa", 0)
+      .order("id")
+      .range(a, b),
+  );
+
+  const perProduk = new Map<string, ProdukHitung>();
+  for (const i of item) {
+    if (!i.surat || i.surat.kemitraan_id !== kemitraanId) continue;
+    let p = perProduk.get(i.produk_id);
+    if (!p) {
+      p = { id: i.produk_id, nama: i.produk?.nama ?? "Produk titipan", satuan: i.produk?.satuan ?? "unit", item: [] };
+      perProduk.set(i.produk_id, p);
+    }
+    p.item.push({
+      id: i.id,
+      produkId: i.produk_id,
+      diantarPada: i.surat.diantar_pada,
+      sisaAwal: i.sisa,
+      hargaJual: i.harga_jual,
+      hargaSetor: i.harga_setor,
+    });
+  }
+  return [...perProduk.values()].sort((x, y) => x.nama.localeCompare(y.nama, "id"));
+}
+
+// Total barang di rak per produk (produkId → jumlah) saat ini.
+export async function totalDiRakPerProduk(kemitraanId: string): Promise<Map<string, number>> {
+  const produk = await produkDiRak(kemitraanId);
+  return new Map(produk.map((p) => [p.id, p.item.reduce((jumlah, i) => jumlah + i.sisaAwal, 0)]));
+}
+
+// Halaman Hitung sisa satu kemitraan. null bila kemitraan bukan milik UMKM ini atau tidak aktif.
+export async function ambilFormHitung(kemitraanId: string): Promise<FormHitung | null> {
+  const pengguna = await wajibPeran("umkm");
+  const db = await buatKlienServer();
+
+  const { data: m, error } = await db
+    .from("kemitraan")
+    .select("id, umkm_id, status, toko:toko!kemitraan_toko_id_fkey(nama), mandiri:toko_mandiri!kemitraan_toko_mandiri_id_fkey(nama)")
+    .eq("id", kemitraanId)
+    .maybeSingle();
+  if (error) throw new Error("Data titipan gagal dimuat.");
+  if (!m || m.umkm_id !== pengguna.id || m.status !== "aktif") return null;
+
+  const [produk, nota] = await Promise.all([
+    produkDiRak(kemitraanId),
+    db
+      .from("nota")
+      .select("id, nomor, status")
+      .eq("kemitraan_id", kemitraanId)
+      .in("status", ["menunggu_konfirmasi", "disanggah"])
+      .order("dihitung_pada", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  if (nota.error) throw new Error("Data nota gagal dimuat.");
+
+  const n = nota.data;
+  return {
+    kemitraanId,
+    namaToko: m.toko?.nama ?? m.mandiri?.nama ?? "Toko",
+    notaTerbuka:
+      n && (n.status === "menunggu_konfirmasi" || n.status === "disanggah")
+        ? { id: n.id, nomor: n.nomor, status: n.status }
+        : null,
+    produk,
   };
 }

@@ -1,6 +1,6 @@
 "use server";
 
-// Server Action surat titip. Memeriksa sesi dan peran sendiri, lalu hanya memvalidasi BENTUK
+// Server Action titipan (surat titip dan hitung sisa). Memeriksa sesi dan peran sendiri, lalu hanya memvalidasi BENTUK
 // isian (uuid, bilangan bulat, tanggal). Aturan bisnis (kemitraan aktif, produk di kontrak,
 // produk nonaktif, kedaluwarsa, batas 30 produk, catatan) dijaga public.buat_surat_titip.
 
@@ -10,6 +10,7 @@ import { koordinatDariTeks } from "@/lib/format/angka";
 import type { Database } from "@/lib/supabase/database.types";
 import { wajibPeran } from "@/server/auth/sesi";
 import { buatKlienServer } from "@/server/supabase/server";
+import { totalDiRakPerProduk } from "@/server/titipan/queries";
 
 export type StatusSuratTitip = { pesan?: string };
 
@@ -105,4 +106,84 @@ export async function buatSuratTitip(_sebelumnya: StatusSuratTitip, formData: Fo
   if (error || !data) return { pesan: error ? pesanDariDatabase(error) : PESAN_GAGAL };
 
   redirect(`/umkm/titipan?tersimpan=${data}`);
+}
+
+export type StatusHitungSisa = { pesan?: string };
+
+type ArgsHitungSisa = Database["public"]["Functions"]["hitung_sisa"]["Args"];
+
+// Hitung sisa: satu baris isian per produk di rak. Bentuk isian diperiksa di sini; kelengkapan
+// produk, batas barang di rak, larangan nota terbuka, dan pembagian ke pengantaran dijaga
+// public.hitung_sisa.
+export async function kirimHitungSisa(_sebelumnya: StatusHitungSisa, formData: FormData): Promise<StatusHitungSisa> {
+  await wajibPeran("umkm");
+
+  const kemitraanId = formData.get("kemitraanId");
+  if (!adalahUuid(kemitraanId)) return { pesan: "Kemitraan tidak ditemukan." };
+  const idPermintaan = formData.get("idPermintaan");
+  if (!adalahUuid(idPermintaan)) return { pesan: "Permintaan tidak memiliki kode unik. Muat ulang halaman." };
+
+  const produk = formData.getAll("produk");
+  const sisaAkhir = formData.getAll("sisa_akhir");
+  const retur = formData.getAll("retur");
+  const ditarik = formData.getAll("ditarik");
+  const dititip = formData.getAll("dititip");
+  if (produk.length === 0) return { pesan: "Isi hitungan setiap produk yang ada di rak." };
+  if (
+    sisaAkhir.length !== produk.length ||
+    retur.length !== produk.length ||
+    ditarik.length !== produk.length ||
+    dititip.length !== produk.length
+  ) {
+    return { pesan: "Isi sisa akhir, retur, dan ditarik untuk setiap produk." };
+  }
+
+  const input: Array<{ produk_id: string; sisa_akhir: number; retur: number; ditarik: number }> = [];
+  // Total di rak per produk saat form dibuka, untuk dibandingkan dengan isi rak sekarang.
+  const dititipForm = new Map<string, number>();
+  const terlihat = new Set<string>();
+  for (let i = 0; i < produk.length; i++) {
+    const produkId = produk[i];
+    if (!adalahUuid(produkId)) return { pesan: "Isi hitungan setiap produk yang ada di rak." };
+    if (terlihat.has(produkId)) return { pesan: "Ada produk yang tercantum lebih dari sekali." };
+    terlihat.add(produkId);
+    const s = bilanganBulat(sisaAkhir[i]);
+    const r = bilanganBulat(retur[i]);
+    const d = bilanganBulat(ditarik[i]);
+    const t = bilanganBulat(dititip[i]);
+    if (s === undefined || r === undefined || d === undefined || t === undefined) {
+      return { pesan: "Sisa akhir, retur, dan ditarik harus bilangan bulat 0 atau lebih." };
+    }
+    dititipForm.set(produkId, t);
+    input.push({ produk_id: produkId, sisa_akhir: s, retur: r, ditarik: d });
+  }
+
+  const catatanMentah = formData.get("catatan");
+  const catatan = typeof catatanMentah === "string" && catatanMentah.trim() !== "" ? catatanMentah.trim() : null;
+  const lokasi = bacaLokasi(formData);
+
+  const args: ArgsHitungSisa = {
+    p_kemitraan_id: kemitraanId,
+    p_input: input,
+    p_lat: lokasi?.lat ?? kosong<number>(),
+    p_lng: lokasi?.lng ?? kosong<number>(),
+    p_akurasi: lokasi?.akurasi ?? kosong<number>(),
+    p_catatan: catatan ?? kosong<string>(),
+    p_id_permintaan: idPermintaan,
+  };
+
+  // Cegah hitungan dari halaman basi: bila rak berubah setelah form dibuka (misalnya surat titip
+  // baru dari tab lain), isian lama masih lolos batas database dan barang baru ikut terhitung
+  // laku. Masih ada celah sangat kecil antara pengecekan ini dan RPC (docs/ARSITEKTUR.md).
+  const diRak = await totalDiRakPerProduk(kemitraanId);
+  const rakBerubah =
+    diRak.size !== dititipForm.size || [...dititipForm].some(([id, jumlah]) => diRak.get(id) !== jumlah);
+  if (rakBerubah) return { pesan: "Isi rak berubah sejak halaman ini dibuka. Muat ulang halaman, lalu hitung lagi." };
+
+  const supabase = await buatKlienServer();
+  const { data: notaId, error } = await supabase.rpc("hitung_sisa", args);
+  if (error || !notaId) return { pesan: error ? pesanDariDatabase(error) : PESAN_GAGAL };
+
+  const { data: nota } = await supabase.from("nota").select("nomor").eq("id", notaId).maybeSingle();
+  redirect(nota ? `/umkm/titipan?nota=${encodeURIComponent(nota.nomor)}` : "/umkm/titipan");
 }

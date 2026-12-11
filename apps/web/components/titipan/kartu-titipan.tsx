@@ -78,13 +78,19 @@ export function KartuTitipan({ toko, hariIni }: { toko: TitipanToko; hariIni: st
         </p>
       )}
 
-      <Link
-        href={`/umkm/titipan/antar?mitra=${toko.kemitraanId}`}
-        className={kelasTombol("garis", true, "mt-1")}
-      >
-        <Ikon nama="paket" />
-        Antar barang
-      </Link>
+      <div className={kosong ? "mt-1 grid" : "mt-1 grid grid-cols-2 gap-2"}>
+        {/* Bila ada nota terbuka, tombol tetap ada; halaman hitung yang menjelaskan. */}
+        {!kosong && (
+          <Link href={`/umkm/titipan/${toko.kemitraanId}/hitung`} className={kelasTombol("utama", true)}>
+            <Ikon nama="nota" />
+            Hitung sisa
+          </Link>
+        )}
+        <Link href={`/umkm/titipan/antar?mitra=${toko.kemitraanId}`} className={kelasTombol("garis", true)}>
+          <Ikon nama="paket" />
+          Antar barang
+        </Link>
+      </div>
     </Kartu>
   );
 }
