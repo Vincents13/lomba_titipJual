@@ -73,6 +73,7 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - **Keputusan pemilik (10 Des), nomor nota:** nomor nota memakai satu urutan global untuk seluruh aplikasi: NT-0001, NT-0002, dan seterusnya. Nomor diberikan saat nota terbit dan tetap sama walau nota direvisi.
 - **Keputusan pemilik (10 Des), hitung sisa berurutan:** hitung sisa baru ditolak selama nota sebelumnya pada kemitraan yang sama masih menunggu konfirmasi atau disanggah. UMKM menyelesaikan revisi dan konfirmasi nota itu lebih dulu. Mengantar barang (surat titip) tetap boleh.
 - **Keputusan pemilik (10 Des), sisa di rak:** sisa tiap item pengantaran diperbarui saat nota dikonfirmasi, bukan saat nota terbit atau direvisi. Sebelum itu beranda, peringatan kedaluwarsa, dan syarat mengakhiri kemitraan memakai sisa terakhir yang sudah dikonfirmasi. Dengan begitu pengurangan stok dari versi nota yang direvisi tidak terhitung dua kali.
+- **Keputusan pemilik (11 Des), produk nonaktif:** produk yang dinonaktifkan UMKM tidak bisa dimasukkan ke surat titip baru, walau masih tercantum di kontrak yang berlaku. UMKM perlu mengaktifkannya lagi di Produk saya untuk mengantarnya. Barang dari produk itu yang sudah ada di rak tetap dihitung seperti biasa saat hitung sisa.
 
 ### Lokasi kunjungan
 

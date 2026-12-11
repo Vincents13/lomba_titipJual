@@ -658,6 +658,9 @@ isOneToOne: false
 "buat_produk":
 { Args: { "p_foto_path"?: string,"p_harga_jual": number,"p_harga_setor_standar": number,"p_kategori": Database["public"]['Enums']["kategori_produk"],"p_masa_simpan_hari": number,"p_modal"?: number,"p_nama": string,"p_no_pirt"?: string,"p_sertifikat_halal"?: string }; Returns: string
                            },
+"buat_surat_titip":
+{ Args: { "p_akurasi": number,"p_catatan": string,"p_id_permintaan": string,"p_item": Json,"p_kemitraan_id": string,"p_lat": number,"p_lng": number }; Returns: string
+                           },
 "cari_toko_radius":
 { Args: { "p_radius_km": number }; Returns: {
               "id": string,"jarak_m": number,"lat": number,"lng": number
