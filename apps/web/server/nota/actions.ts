@@ -1,6 +1,6 @@
 "use server";
 
-// Server Action nota. UMKM: pembayaran dan revisi hitungan. Toko: konfirmasi dan sanggah.
+// Server Action nota. UMKM: pembayaran dan revisi hitungan. Toko: konfirmasi, sanggah, dan tandai bayar.
 // Memeriksa sesi dan peran sendiri, lalu hanya memvalidasi BENTUK isian. Aturan (status nota,
 // pihak nota, versi berlaku, nota lunas final, jumlah penuh) dijaga RPC di database.
 
@@ -9,6 +9,8 @@ import { redirect } from "next/navigation";
 import { adalahUuid } from "@/lib/kemitraan/skema";
 import type { Enums } from "@/lib/supabase/database.types";
 import { wajibPeran } from "@/server/auth/sesi";
+import { unggahBukti } from "@/server/storage/bukti";
+import { periksaFoto } from "@/server/storage/foto";
 import { buatKlienServer } from "@/server/supabase/server";
 
 export type StatusAksiNota = { pesan?: string; berhasil?: boolean };
@@ -219,4 +221,53 @@ export async function sanggahNota(_sebelumnya: StatusAksiNota, formData: FormDat
 
   segarkanToko(isian.notaId);
   redirect(`/toko/nota/${isian.notaId}?disanggah=1`);
+}
+
+// ---------------------------------------------------------------------------
+// Toko: tandai sudah dibayar
+// ---------------------------------------------------------------------------
+
+export type StatusBayar = { pesan?: string; galatBukti?: string };
+
+// Bukti hanya untuk transfer dan opsional. Diunggah lebih dulu karena RPC memeriksa bahwa
+// file sudah ada di bucket. Bila RPC lalu gagal, file tertinggal: kebijakan Storage tidak
+// mengizinkan penghapusan (lihat ARSITEKTUR). Untuk mengurangi kasus itu, status nota dicek
+// dulu dan bukti tidak diunggah bila nota jelas tidak bisa ditandai bayar.
+export async function tandaiSudahBayar(_sebelumnya: StatusBayar, formData: FormData): Promise<StatusBayar> {
+  await wajibPeran("toko");
+  const notaId = formData.get("notaId");
+  if (!adalahUuid(notaId)) return { pesan: "Nota tidak ditemukan." };
+  const metode = formData.get("metode");
+  if (!adalahMetode(metode)) return { pesan: "Pilih cara bayar: tunai atau transfer." };
+  const catatanMentah = formData.get("catatan");
+  const catatan = typeof catatanMentah === "string" ? catatanMentah.trim() : "";
+  if (catatan.length > 500) return { pesan: "Catatan paling panjang 500 huruf." };
+
+  const foto = metode === "transfer" ? await periksaFoto(formData.get("bukti")) : ({ status: "kosong" } as const);
+  if (foto.status === "galat") return { galatBukti: foto.galat };
+
+  const supabase = await buatKlienServer();
+  let buktiPath: string | undefined;
+  if (foto.status === "ok") {
+    const { data: n } = await supabase.from("nota").select("status").eq("id", notaId).maybeSingle();
+    if (!n) return { pesan: "Nota tidak ditemukan." };
+    if (n.status === "belum_dibayar" || n.status === "bermasalah") {
+      const jalur = await unggahBukti(supabase, notaId, foto);
+      if (!jalur) return { galatBukti: "Bukti gagal diunggah. Periksa koneksi internet, lalu coba lagi." };
+      buktiPath = jalur;
+    }
+    // Status lain: RPC menolak dengan pesan yang sesuai, tanpa ada file yang tertinggal.
+  }
+
+  const { error } = await supabase.rpc("tandai_sudah_bayar", {
+    p_nota_id: notaId,
+    p_metode: metode,
+    p_bukti_path: buktiPath,
+    p_catatan: catatan === "" ? undefined : catatan,
+  });
+  if (error) return { pesan: pesanDariDatabase(error) };
+
+  // Nota toko dan UMKM, /toko/setoran, /toko, dan /umkm/nota.
+  segarkanToko(notaId);
+  redirect(`/toko/nota/${notaId}?dibayar=1`);
 }

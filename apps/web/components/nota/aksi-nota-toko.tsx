@@ -15,10 +15,15 @@ import { tanggalJam, tanggalPendek } from "@/lib/format/tanggal";
 import { keTanggalWib, tambahHari, type StatusNota, type StatusTampilNota } from "@/lib/nota";
 import { konfirmasiNota, sanggahNota, type StatusAksiNota } from "@/server/nota/actions";
 import type { ProdukSanggah, TandaBayar } from "@/server/nota/queries";
+import { FormBayar } from "./form-bayar";
 import { Lembar } from "./lembar";
+
+const LABEL_METODE = { tunai: "Tunai", transfer: "Transfer" } as const;
 
 type Props = {
   notaId: string;
+  nomor: string;
+  total: number;
   versi: number;
   status: StatusNota;
   statusTampil: StatusTampilNota;
@@ -70,6 +75,8 @@ function TombolKirimSelisih({ nonaktif }: { nonaktif: boolean }) {
 // Panel aksi toko pada detail nota, berbeda per status. Aturan tetap dijaga database.
 export function AksiNotaToko({
   notaId,
+  nomor,
+  total,
   versi,
   status,
   statusTampil,
@@ -84,6 +91,7 @@ export function AksiNotaToko({
   const [konfirmasi, kirimKonfirmasi] = useActionState<StatusAksiNota, FormData>(konfirmasiNota, {});
   const [sanggah, kirimSanggah] = useActionState<StatusAksiNota, FormData>(sanggahNota, {});
   const [lembar, setLembar] = useState(false);
+  const [lembarBayar, setLembarBayar] = useState(false);
   const [sisa, setSisa] = useState<Record<string, number>>(() =>
     Object.fromEntries(produkSanggah.map((p) => [p.produkId, p.sisaUmkm])),
   );
@@ -167,28 +175,65 @@ export function AksiNotaToko({
       ? tanggalPendek(tambahHari(keTanggalWib(tandaBayar.ditandaiPada), lunasOtomatisHari))
       : null;
     return (
-      <Pesan jenis="info">
-        Menunggu UMKM mengecek pembayaran.
-        {tanggalOtomatis && ` Lunas otomatis ${tanggalOtomatis} bila tidak ditanggapi.`}
-      </Pesan>
+      <div className="grid gap-3">
+        <Pesan jenis="info">
+          Menunggu UMKM mengecek pembayaran.
+          {tanggalOtomatis && ` Lunas otomatis ${tanggalOtomatis} bila tidak ditanggapi.`}
+        </Pesan>
+        {tandaBayar && (
+          <div className="grid gap-1.5 rounded-2xl bg-krem p-4 text-sm">
+            <p>
+              {LABEL_METODE[tandaBayar.metode]} · {tanggalJam(tandaBayar.ditandaiPada)}
+            </p>
+            {tandaBayar.catatan && <p className="break-words text-redup">{tandaBayar.catatan}</p>}
+            {tandaBayar.buktiUrl && (
+              <a
+                href={tandaBayar.buktiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 w-fit items-center gap-1.5 font-semibold text-aksen-tua hover:underline"
+              >
+                <Ikon nama="dokumen" ukuran={18} />
+                Lihat bukti
+              </a>
+            )}
+          </div>
+        )}
+      </div>
     );
   }
 
-  if (status === "bermasalah") {
-    return (
-      <Pesan jenis="galat">
-        UMKM belum menerima pembayaran{alasanBelumDiterima ? `: ${alasanBelumDiterima.replace(/[.\s]+$/, "")}` : ""}.{" "}
-        <Link href={tautanChat} className="font-bold underline">
-          Selesaikan lewat chat.
-        </Link>
-      </Pesan>
-    );
-  }
+  // belum_dibayar (termasuk yang tampil terlambat) dan bermasalah: toko bisa menandai bayar.
+  return (
+    <div className="grid gap-3">
+      {status === "bermasalah" && (
+        <Pesan jenis="galat">
+          UMKM belum menerima pembayaran{alasanBelumDiterima ? `: ${alasanBelumDiterima.replace(/[.\s]+$/, "")}` : ""}.{" "}
+          <Link href={tautanChat} className="font-bold underline">
+            Selesaikan lewat chat.
+          </Link>
+        </Pesan>
+      )}
+      {status === "belum_dibayar" && jatuhTempo && (
+        <p className={gabung("text-sm font-semibold", statusTampil === "terlambat" ? "text-bahaya" : "text-tinta")}>
+          Jatuh tempo {tanggalPendek(jatuhTempo)}
+        </p>
+      )}
+      <button type="button" onClick={() => setLembarBayar(true)} className={kelasTombol("utama", true)}>
+        <Ikon nama="centang" />
+        Tandai sudah dibayar
+      </button>
 
-  // belum_dibayar (termasuk yang tampil terlambat). Tombol bayar menyusul di P6b.
-  return jatuhTempo ? (
-    <p className={gabung("text-sm font-semibold", statusTampil === "terlambat" ? "text-bahaya" : "text-tinta")}>
-      Jatuh tempo {tanggalPendek(jatuhTempo)}
-    </p>
-  ) : null;
+      <Lembar terbuka={lembarBayar} onTutup={() => setLembarBayar(false)} judul={`Bayar nota ${nomor}`}>
+        <FormBayar
+          notaId={notaId}
+          nomor={nomor}
+          total={total}
+          statusTampil={statusTampil}
+          alasanBelumDiterima={alasanBelumDiterima}
+          denganKepalaKecil={false}
+        />
+      </Lembar>
+    </div>
+  );
 }

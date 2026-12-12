@@ -98,6 +98,9 @@ export async function daftarNota(
   adaNota: boolean;
   // Nota yang sudah dikonfirmasi tetapi belum lunas (kepala halaman Setoran toko).
   belumLunas: { jumlah: number; total: number };
+  // Nota yang bisa ditandai bayar toko (belum dibayar, terlambat, bermasalah), paling mendesak
+  // dulu: terlambat, bermasalah, lalu jatuh tempo terdekat. Tidak terpengaruh filter.
+  perluDibayar: RingkasNota[];
   nota: RingkasNota[];
 }> {
   const pengguna = await wajibPeran(peran);
@@ -166,6 +169,13 @@ export async function daftarNota(
       jumlah: terkonfirmasiBelumLunas.length,
       total: terkonfirmasiBelumLunas.reduce((jumlah, n) => jumlah + n.total, 0),
     },
+    perluDibayar: semuaNota
+      .filter((n) => n.status === "belum_dibayar" || n.status === "bermasalah")
+      .sort((x, y) => {
+        const urut = (n: RingkasNota) => (n.statusTampil === "terlambat" ? 0 : n.statusTampil === "bermasalah" ? 1 : 2);
+        if (urut(x) !== urut(y)) return urut(x) - urut(y);
+        return (x.jatuhTempo ?? "9999-12-31").localeCompare(y.jatuhTempo ?? "9999-12-31");
+      }),
     nota: terpilih,
   };
 }

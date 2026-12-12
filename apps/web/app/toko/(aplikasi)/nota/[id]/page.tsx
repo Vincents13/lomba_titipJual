@@ -18,9 +18,9 @@ export default async function HalamanNotaToko({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ dikonfirmasi?: string | string[]; disanggah?: string | string[] }>;
+  searchParams: Promise<{ dikonfirmasi?: string | string[]; disanggah?: string | string[]; dibayar?: string | string[] }>;
 }) {
-  const [{ id }, { dikonfirmasi, disanggah }] = await Promise.all([params, searchParams]);
+  const [{ id }, { dikonfirmasi, disanggah, dibayar }] = await Promise.all([params, searchParams]);
   if (!adalahUuid(id)) notFound();
   const nota = await ambilNota("toko", id);
   if (!nota) notFound();
@@ -39,12 +39,15 @@ export default async function HalamanNotaToko({
         <Pesan jenis="sukses">Nota dikonfirmasi. Jatuh tempo {tanggalPendek(nota.jatuhTempo)}.</Pesan>
       )}
       {disanggah === "1" && <Pesan jenis="sukses">Selisih terkirim ke UMKM.</Pesan>}
+      {dibayar === "1" && <Pesan jenis="sukses">Pembayaran ditandai. UMKM akan mengecek uangnya.</Pesan>}
 
       <TataLetakNota
         struk={<StrukNota nota={nota} peran="toko" />}
         aksi={
           <AksiNotaToko
             notaId={nota.id}
+            nomor={nota.nomor}
+            total={nota.total}
             versi={nota.versi}
             status={nota.status}
             statusTampil={nota.statusTampil}
