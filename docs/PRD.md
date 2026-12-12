@@ -56,6 +56,7 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
   - Penolakan toko atas pengajuan membuat kemitraan **Ditolak**. Saat kemitraan aktif, penolakan hanya menolak versi itu. UMKM dapat membatalkan pengajuan yang belum disetujui; penolakan UMKM atas usulan balasan toko sebelum pernah aktif juga membatalkan pengajuan. Keduanya tampil sebagai **Dibatalkan**.
   - Kemitraan aktif boleh diakhiri salah satu pihak hanya bila sisa di rak 0 dan semua nota lunas. Riwayat kontrak, pengantaran, dan nota tetap tersimpan, dan UMKM boleh mengajukan lagi ke toko yang sama.
 - Jatuh tempo diatur di kontrak dengan salah satu pilihan: **bayar saat kunjungan**, **H+X hari** setelah nota terbit, atau **tanggal tetap**.
+  - **Keputusan pemilik (10 Des):** jatuh tempo dihitung dari tanggal nota terbit (tanggal WIB hitung sisa) dan tidak bergeser saat nota direvisi. Hasilnya tidak boleh lebih awal dari tanggal nota dikonfirmasi; bila lebih awal, jatuh tempo menjadi tanggal konfirmasi. Contoh H+7: nota terbit 10 Des dan dikonfirmasi 11 Des jatuh tempo 17 Des; nota terbit 10 Des yang baru dikonfirmasi 20 Des jatuh tempo 20 Des. Bayar saat kunjungan jatuh tempo pada tanggal terbit, dengan batas yang sama. Tanggal tetap memakai kemunculan pertama tanggal itu pada atau setelah tanggal terbit.
 - Harga jual Rp12.000, harga setor Rp9.600, dan modal Rp6.500 menghasilkan bagian toko Rp2.400 serta untung UMKM Rp3.100 per bungkus laku. Persentase bagian toko dapat ditampilkan sebagai informasi turunan.
 
 ### Antar dan hitung
@@ -69,26 +70,40 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - Contoh perubahan harga: 1 Des 30 bungkus (kontrak v1, setor Rp9.600) dan 8 Des 20 bungkus (kontrak v2, setor Rp10.000). Hitung sisa: sisa 12, retur 3, ditarik 0. Sisa 12 dari pengantaran 8 Des. Dari pengantaran 1 Des: retur 3, laku 27 = Rp259.200. Dari pengantaran 8 Des: laku 8 = Rp80.000. Total 35 terjual, nota Rp339.200.
 - Contoh ditarik: pengantaran yang sama, sisa 10, retur 0, ditarik 5. Sisa 10 dari pengantaran 8 Des. Dari pengantaran 1 Des: ditarik 5, laku 25 = Rp240.000. Dari pengantaran 8 Des: laku 10 = Rp100.000. Total 35 terjual, nota Rp340.000.
 - Nilai rupiah disimpan bulat. Nota menyimpan harga yang digunakan per baris sehingga perubahan harga sesudahnya tidak mengubah nota lama.
+- **Keputusan pemilik (10 Des), nomor nota:** nomor nota memakai satu urutan global untuk seluruh aplikasi: NT-0001, NT-0002, dan seterusnya. Nomor diberikan saat nota terbit dan tetap sama walau nota direvisi.
+- **Keputusan pemilik (10 Des), hitung sisa berurutan:** hitung sisa baru ditolak selama nota sebelumnya pada kemitraan yang sama masih menunggu konfirmasi atau disanggah. UMKM menyelesaikan revisi dan konfirmasi nota itu lebih dulu. Mengantar barang (surat titip) tetap boleh.
+- **Keputusan pemilik (10 Des), sisa di rak:** sisa tiap item pengantaran diperbarui saat nota dikonfirmasi, bukan saat nota terbit atau direvisi. Sebelum itu beranda, peringatan kedaluwarsa, dan syarat mengakhiri kemitraan memakai sisa terakhir yang sudah dikonfirmasi. Dengan begitu pengurangan stok dari versi nota yang direvisi tidak terhitung dua kali.
+- **Keputusan pemilik (11 Des), produk nonaktif:** produk yang dinonaktifkan UMKM tidak bisa dimasukkan ke surat titip baru, walau masih tercantum di kontrak yang berlaku. UMKM perlu mengaktifkannya lagi di Produk saya untuk mengantarnya. Barang dari produk itu yang sudah ada di rak tetap dihitung seperti biasa saat hitung sisa.
+- **Keputusan pemilik (11 Des), isian hitung sisa lengkap:** saat hitung sisa, UMKM wajib mengisi sisa akhir, retur, dan ditarik untuk semua produk yang masih punya barang di rak toko itu. Produk yang tidak punya barang di rak toko itu tidak boleh diisi.
+- **Keputusan pemilik (11 Des), nota Rp0:** nota tetap terbit walau tidak ada barang yang laku (total Rp0). Kunjungan, retur, dan barang ditarik tetap tercatat. Akibatnya saat nota dikonfirmasi diatur bersama alur konfirmasi.
 
 ### Lokasi kunjungan
 
 - **Keputusan pemilik:** surat titip dan hitung sisa tetap tersimpan walau GPS gagal atau izin lokasi ditolak. Lokasi hanya bukti pendukung. Nota sah karena dikonfirmasi toko.
 - **Keputusan pemilik, mengikuti dokumen tim:** setiap kunjungan diberi status lokasi **Sesuai lokasi** jika jarak ke pin toko ≤200 m dengan akurasi GPS ≤100 m, **Di luar area** jika lebih dari 200 m dari pin toko, dan **Lokasi tidak tersedia** jika GPS gagal atau izin ditolak. Batas 200 m dapat diubah melalui pengaturan.
 - Tafsiran teknis untuk kasus yang tidak tertulis di dokumen tim: posisi dengan akurasi lebih buruk dari 100 m diberi status Lokasi tidak tersedia agar kunjungan tidak salah ditandai Di luar area. Toko mandiri yang belum punya pin tetap menyimpan posisi kunjungan tanpa status.
+- **Keputusan pemilik (12 Des), verifikasi lokasi toko:** toko terdaftar mendapat lencana **Lokasi terverifikasi** bila sejak pin toko terakhir diubah ada minimal 3 kunjungan berstatus Sesuai lokasi (surat titip atau hitung sisa, dari UMKM mana pun) yang terjadi di minimal 2 tanggal WIB berbeda. Kunjungan Di luar area dan Lokasi tidak tersedia tidak dihitung. Mengubah pin mencabut verifikasi, dan hitungan mulai lagi dari kunjungan sesudah pin baru. Toko mandiri tidak diverifikasi. Angka 3 dan 2 dapat diubah melalui pengaturan.
 
 ### Konfirmasi dan lunasi
 
 - Status nota: **menunggu konfirmasi**, **belum dibayar**, **dibayar menurut toko**, **lunas**, **terlambat**, dan **pembayaran bermasalah**.
+- **Keputusan pemilik (11 Des), nota Rp0 dikonfirmasi:** nota Rp0 yang dikonfirmasi toko langsung berstatus lunas karena tidak ada uang yang perlu dibayar. Tanggal lunasnya adalah waktu konfirmasi.
 - Hitung sisa menerbitkan nota berstatus menunggu konfirmasi. Toko dapat mengonfirmasi menjadi belum dibayar, atau memilih **Ada yang tidak sesuai** dan mengisi alasan.
 - **Keputusan pemilik:** jika ada selisih, UMKM merevisi hitungan dan toko mengonfirmasi ulang. Nomor nota tetap sama. Alasan, hitungan sebelum/sesudah, waktu, dan pelaku revisi dapat ditelusuri. Tagihan dan pengurangan stok untuk versi lama tidak boleh terhitung dua kali.
 - **Keputusan pemilik:** status lunas ditentukan oleh penerima uang, yaitu UMKM. Toko menekan **Sudah saya bayar** (transfer atau tunai, bukti opsional) sehingga nota menjadi dibayar menurut toko. UMKM lalu menekan **Uang sudah diterima** sehingga nota menjadi lunas, atau **Belum diterima** sehingga nota menjadi pembayaran bermasalah yang diselesaikan lewat chat.
 - **Keputusan pemilik:** UMKM boleh langsung menekan **Uang sudah diterima** dari status belum dibayar, terlambat, atau pembayaran bermasalah, misalnya saat toko membayar tunai ketika kunjungan. Dalam kasus itu, tanggal bayar adalah tanggal UMKM menandai.
+- **Keputusan pemilik (11 Des), pembayaran:** pembayaran selalu penuh sebesar total tagihan nota; tidak ada bayar sebagian. Alasan saat UMKM menekan **Belum diterima** boleh dikosongkan (paling panjang 500 huruf).
 - **Keputusan pemilik:** jika UMKM tidak merespons 7 hari setelah toko menandai bayar, nota otomatis lunas. Job harian mengirim pengingat kepada UMKM pada hari ke-3 dan ke-6. Sebelum hari ke-7, UMKM masih dapat menekan Belum diterima. Nota yang sudah lunas, baik manual maupun otomatis, bersifat final. Batas 7 hari dapat diubah melalui pengaturan.
 - Nota terkonfirmasi yang melewati jatuh tempo dan belum ditandai bayar tampil terlambat.
+- **Keputusan pemilik (11 Des), nota bermasalah lewat jatuh tempo:** nota berstatus pembayaran bermasalah tidak tampil terlambat dan tidak memicu notifikasi Setoran terlambat, karena kedua pihak sudah diberi tahu saat nota menjadi bermasalah dan penyelesaiannya lewat chat. Job harian tidak diubah.
 - **Keputusan pemilik (9 Des):** sehari sebelum jatuh tempo, toko menerima pengingat setoran. Sehari setelah jatuh tempo, bila nota masih belum ditandai bayar, toko dan UMKM menerima notifikasi **Setoran terlambat**. Masing-masing dikirim sekali per nota. Toko mandiri tidak menerima notifikasi karena tidak punya akun.
 - **Keputusan pemilik (9 Des):** dua hari sebelum tanggal kedaluwarsa, UMKM dan toko menerima peringatan untuk barang yang masih di rak, misalnya "8 Keripik Tempe kedaluwarsa 20 Des". Satu notifikasi per pengantaran dan dikirim sekali. Batas 1 dan 2 hari disimpan sebagai pengaturan.
 - Tafsiran teknis lunas otomatis: hari dihitung menurut tanggal WIB sejak pembayaran terakhir yang masih menunggu. Bila UMKM menekan Belum diterima lalu toko menandai bayar lagi, hitungan mulai dari awal. Bila job sempat terlewat beberapa hari, hanya pengingat terbaru yang dikirim.
 - Toko mandiri dapat memeriksa, menyetujui, menyanggah, dan menandai sudah membayar untuk satu nota lewat tautan tanpa login. Alur lunasnya sama dengan toko terdaftar. Membuka pratinjau tautan saja tidak mengubah status. Transaksi melalui tautan dikecualikan dari reputasi publik.
+- **Keputusan pemilik (12 Des):** aksi lewat tautan tanpa login (konfirmasi, sanggah, tandai sudah bayar) hanya untuk nota toko mandiri. Nota toko terdaftar yang dibuka lewat tautan hanya bisa dilihat; untuk menanggapi, toko masuk ke akunnya. Ini mencegah UMKM yang memegang tautan mengonfirmasi notanya sendiri.
+- **Keputusan pemilik (12 Des):** klaim profil hanya mencatat bahwa toko mandiri itu kini punya akun toko dan memberi tahu UMKM. Kemitraan dan nota lama tetap tercatat sebagai toko mandiri dan tidak dipindah ke akun toko.
+- **Keputusan pemilik (12 Des):** menandai sudah bayar lewat tautan tidak memakai bukti; toko mandiri hanya memilih cara bayar dan boleh menulis catatan.
+  - Tafsiran teknis: satu tautan aktif per nota (membuat tautan baru mencabut yang lama), berlaku 30 hari dari pengaturan atau sampai nota lunas, dan berhenti berlaku setelah 10 aksi gagal. Semua alasan tautan tidak berlaku memakai pesan yang sama: "Tautan tidak berlaku. Minta tautan baru ke UMKM."
 
 ### Nilai dan demo
 
@@ -117,8 +132,9 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 | Sebelum mengerjakan | Konfirmasi yang dibutuhkan |
 | --- | --- |
 | Rumus reputasi | Penyebut tingkat laku. Usulan: terjual ÷ (terjual + retur + ditarik), sedangkan barang yang masih di rak tidak dihitung. Apakah nota yang lewat jatuh tempo dan belum dibayar sama sekali ikut dihitung sebagai tidak tepat waktu? Usulan: ya, agar toko yang tidak membayar tidak terlihat baik. |
-| Jatuh tempo tanggal tetap | Usulan: kontrak memilih tanggal 1–28, dan jatuh tempo adalah kemunculan pertama tanggal itu pada atau setelah nota terbit. Contoh untuk tanggal 25: nota 10 Des jatuh tempo 25 Des, nota 27 Des jatuh tempo 25 Jan. Bila belum dijawab sampai Senin 7 Desember, usulan ini dipakai. |
-| Desain | Prototipe Figma diterima 8 Desember 2026 dan menjadi acuan tampilan (token warna, tipografi, frame onboarding). |
+| Jatuh tempo tanggal tetap | **Sudah diputuskan (10 Des): usulan dipakai.** Kontrak memilih tanggal 1–28, dan jatuh tempo adalah kemunculan pertama tanggal itu pada atau setelah nota terbit. Contoh untuk tanggal 25: nota 10 Des jatuh tempo 25 Des, nota 27 Des jatuh tempo 25 Jan. Lihat juga keputusan jatuh tempo 10 Des di bagian Temukan dan sepakati. |
+| Desain | Prototipe Figma diterima 8 Desember 2026 dan menjadi acuan tampilan (token warna, tipografi, frame onboarding). | 
+| Nota Rp0 dan reputasi UMKM (11 Des, untuk Gilbert) | Sejak P4a, nota Rp0 yang dikonfirmasi langsung lunas, sehingga ikut dihitung dalam syarat minimal 5 nota reputasi UMKM walau tidak ada barang keluar dari rak. Usulan: hanya hitung nota dengan laku + retur + ditarik > 0. Reputasi toko tidak terpengaruh karena nota Rp0 tidak punya pembayaran. Belum diputuskan; migrasi reputasi milik Gilbert dan tidak diubah. |
 
 ## Ketentuan lomba
 

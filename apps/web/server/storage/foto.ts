@@ -21,7 +21,7 @@ function jenisDariIsi(awal: Uint8Array): "jpg" | "png" | "webp" | null {
   return null;
 }
 
-const TIPE_KONTEN = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
+export const TIPE_KONTEN = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
 
 export type HasilPeriksaFoto =
   | { status: "kosong" }

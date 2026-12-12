@@ -20,6 +20,7 @@ Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan 
   Pakai akun yang didaftarkan khusus untuk admin dan berhenti di layar pilih peran; setelah ditandai admin, akun itu langsung masuk ke `/admin`.
 - **Mode demo:** akun demo Dapur Bu Sri (UMKM) dan Kedai Dimas (toko) dibuat oleh `supabase/seed.sql` (email dan kata sandi ada di file itu). Akun demo menampilkan bilah **Mode demo** dengan tombol pindah ke akun pasangan tanpa keluar-masuk. Membutuhkan `SUPABASE_SECRET_KEY` di `apps/web/.env`. Reset terjadwal data demo menyusul setelah alur nota.
 - **Toko mandiri (UMKM):** `/umkm/toko-mandiri` untuk mencatat toko langganan tanpa akun beserta kesepakatan harga setor dan jatuh tempo. Kesepakatan langsung berlaku, bisa diubah menjadi versi baru, dan hanya terlihat oleh UMKM pembuatnya.
+- **Titipan dan surat titip (UMKM):** `/umkm/titipan` menampilkan barang di rak per toko langganan, peringatan kedaluwarsa, dan nota yang menunggu konfirmasi atau disanggah. `/umkm/titipan/antar` membuat surat titip dari produk di kesepakatan yang berlaku; lokasi dicatat bila GPS tersedia. `/umkm/titipan/<kemitraanId>/hitung` menghitung sisa per produk dan mengirim nota ke toko untuk dikonfirmasi. `/umkm/nota` menampilkan daftar nota dengan filter status, dan `/umkm/nota/<id>` menampilkan struk, riwayat, serta aksi Uang sudah diterima / Belum diterima. Toko melihat daftar di `/toko/setoran` dan mengonfirmasi atau menyanggah hitungan di `/toko/nota/<id>`; toko menandai sudah dibayar (tunai atau transfer dengan bukti opsional) dari bagian Perlu dibayar di `/toko/setoran` atau dari detail nota. `/toko/titipan` menampilkan barang di rak toko per UMKM dan produk, dengan peringatan kedaluwarsa.
 - **Profil menerima titipan (toko):** `/toko/profil` berisi saklar menerima titipan yang tersimpan langsung, kategori, kapasitas, komisi, jadwal setor, jam buka, tipe pengunjung, aturan retur, dan deskripsi.
 - **Token desain:** warna, font, dan komponen dasar (`components/ui/`) dari design system Figma. Aksen berganti terakota/teal lewat `data-peran`.
 
@@ -59,6 +60,14 @@ npm run start
 ```
 
 Typecheck dan build diharapkan selesai dengan kode keluar 0. Perintah terakhir menyajikan hasil build secara lokal.
+
+Rumus nota bersama (`apps/web/lib/nota`: pembagian hitung sisa ke pengantaran, tagihan, untung, jatuh tempo, status lokasi) diuji dengan Vitest tanpa Supabase:
+
+```powershell
+npm test
+```
+
+Semua tes harus berstatus lulus (`passed`).
 
 ## Supabase lokal saat mulai mengerjakan database
 

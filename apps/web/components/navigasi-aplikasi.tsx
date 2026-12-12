@@ -36,12 +36,14 @@ const MENU_UMKM: Menu[] = [
     namaPendek: "Titipan",
     href: "/umkm/titipan",
     ikon: "paket",
+    tersedia: true,
   },
   {
     nama: "Nota",
     namaPendek: "Nota",
     href: "/umkm/nota",
     ikon: "nota",
+    tersedia: true,
   },
   {
     nama: "Akun",
@@ -72,12 +74,14 @@ const MENU_TOKO: Menu[] = [
     namaPendek: "Titipan",
     href: "/toko/titipan",
     ikon: "paket",
+    tersedia: true,
   },
   {
     nama: "Setoran",
     namaPendek: "Setoran",
     href: "/toko/setoran",
     ikon: "nota",
+    tersedia: true,
   },
   {
     nama: "Akun",
