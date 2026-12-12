@@ -84,6 +84,11 @@ begin
   values (v_kemitraan, v_toko, 'Siap Bu Sri, raknya di dekat kasir ya. Antar Senin pagi bisa?');
 
   perform set_config('request.jwt.claims', '', true);
+
+  -- Akun demo langsung terverifikasi agar lencana tampil tanpa mengunggah KTP.
+  update public.umkm set terverifikasi_pada = now() where id = v_umkm;
+  update public.toko set terverifikasi_pada = now() where id = v_toko;
+
   raise notice 'Akun demo dibuat: demo.umkm@titipjual.test dan demo.toko@titipjual.test.';
 end
 $seed$;

@@ -190,6 +190,12 @@ const JALUR = {
       <path d="M5 12h14" />
     </>
   ),
+  kirim: (
+    <>
+      <path d="M21 3 3 10.5l7.5 3L13.5 21z" />
+      <path d="M21 3 10.5 13.5" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type NamaIkon = keyof typeof JALUR;

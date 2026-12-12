@@ -6,7 +6,8 @@ type KlienServer = Awaited<ReturnType<typeof buatKlienServer>>;
 // Unggah foto produk dan foto toko ke Supabase Storage atas nama pengguna yang masuk.
 // Kebijakan Storage hanya mengizinkan folder "<id pengguna>/..." (migrasi storage).
 
-export type BucketFoto = "produk" | "toko";
+// "ktp" adalah bucket privat untuk verifikasi akun (dihapus setelah admin memutuskan).
+export type BucketFoto = "produk" | "toko" | "ktp";
 
 const UKURAN_MAKS = 5 * 1024 * 1024;
 
@@ -20,7 +21,7 @@ function jenisDariIsi(awal: Uint8Array): "jpg" | "png" | "webp" | null {
   return null;
 }
 
-const TIPE_KONTEN = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
+export const TIPE_KONTEN = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
 
 export type HasilPeriksaFoto =
   | { status: "kosong" }

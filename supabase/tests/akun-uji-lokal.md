@@ -6,7 +6,7 @@ Email `@contoh.test` tidak pernah terkirim keluar; buka di Mailpit.
 
 | Email | Kata sandi | Peran | Kondisi |
 | --- | --- | --- | --- |
-| uji.umkm1@contoh.test | titipjual456 | UMKM | Onboarding lengkap (Dapur Uji, produk Keripik Tempe dengan foto). Sandi sudah diganti lewat alur lupa sandi. |
+| uji.umkm1@contoh.test | titipjual456 | UMKM | Onboarding lengkap (Dapur Uji, produk Keripik Tempe dengan foto). Sandi sudah diganti lewat alur lupa sandi. Terverifikasi lewat panel admin (9 Des, foto KTP contoh buatan). |
 | uji.toko1@contoh.test | titipjual123 | Toko | Onboarding lengkap (Kedai Uji Sore, Gubeng, ada pin). |
 | uji.umkm2@contoh.test | titipjual123 | UMKM | Onboarding lengkap lewat layar HP (Dapur Uji HP, produk Rempeyek Kacang tanpa foto). |
 
@@ -18,3 +18,7 @@ Dibuat otomatis oleh `npx supabase db reset`. Kata sandi ada di `supabase/seed.s
 | --- | --- | --- |
 | UMKM | demo.umkm@titipjual.test | Dapur Bu Sri |
 | Toko | demo.toko@titipjual.test | Kedai Dimas |
+
+## Akun admin
+
+`admin@titipjual.test` dibuat pemilik lewat `/daftar`, lalu ditandai admin dengan SQL (lihat README). Kata sandinya tidak dicatat di sini.

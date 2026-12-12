@@ -12,8 +12,15 @@ Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan 
 - **Kemitraan dan kontrak berversi:** UMKM mengajukan titip dengan harga per produk, jatuh tempo, dan aturan retur. Toko maupun UMKM bisa menyetujui, menolak, atau mengusulkan versi baru, dan kemitraan bisa dibatalkan atau diakhiri sesuai aturan PRD. Daftar dan detail tersedia di `/umkm/kemitraan` dan `/toko/pengajuan`. Chat di halaman detail tersambung Realtime: pesan pihak lain muncul tanpa memuat ulang, dan penerima mendapat notifikasi.
 - **Notifikasi:** lonceng di kepala aplikasi menampilkan jumlah belum dibaca dan bertambah langsung lewat Realtime. `/umkm/notifikasi` dan `/toko/notifikasi` berisi daftar notifikasi; membuka satu notifikasi menandainya dibaca lalu membawa ke halamannya, dan ada tombol **Tandai semua dibaca**.
 - **Job harian (pg_cron, 07.00 WIB):** pengingat setoran H-1 ke toko, notifikasi terlambat H+1 ke toko dan UMKM, pengingat hari ke-3 dan ke-6 lalu lunas otomatis hari ke-7 setelah toko menandai bayar, peringatan kedaluwarsa 2 hari sebelumnya, dan perawatan label Sedang Merintis. Diuji dengan tanggal simulasi di `supabase/tests/database/007_job_harian.test.sql`; halaman nota dan RPC bayar masih di jalur nota.
+- **Panel admin** (`/admin`): verifikasi akun dengan nomor WA, alamat, dan foto KTP (foto dihapus setelah diputuskan) yang menghasilkan lencana **Terverifikasi**; laporan profil dari tombol **Laporkan**; pengaturan angka bisnis dengan validasi; log tindakan admin. Pengguna mengajukan verifikasi dari **Akun → Verifikasi akun**. Akun admin dibuat lewat SQL:
+  ```sql
+  update public.profiles set is_admin = true
+   where id = (select id from auth.users where email = '<email akun admin>');
+  ```
+  Pakai akun yang didaftarkan khusus untuk admin dan berhenti di layar pilih peran; setelah ditandai admin, akun itu langsung masuk ke `/admin`.
 - **Mode demo:** akun demo Dapur Bu Sri (UMKM) dan Kedai Dimas (toko) dibuat oleh `supabase/seed.sql` (email dan kata sandi ada di file itu). Akun demo menampilkan bilah **Mode demo** dengan tombol pindah ke akun pasangan tanpa keluar-masuk. Membutuhkan `SUPABASE_SECRET_KEY` di `apps/web/.env`. Reset terjadwal data demo menyusul setelah alur nota.
 - **Toko mandiri (UMKM):** `/umkm/toko-mandiri` untuk mencatat toko langganan tanpa akun beserta kesepakatan harga setor dan jatuh tempo. Kesepakatan langsung berlaku, bisa diubah menjadi versi baru, dan hanya terlihat oleh UMKM pembuatnya.
+- **Titipan dan surat titip (UMKM):** `/umkm/titipan` menampilkan barang di rak per toko langganan, peringatan kedaluwarsa, dan nota yang menunggu konfirmasi atau disanggah. `/umkm/titipan/antar` membuat surat titip dari produk di kesepakatan yang berlaku; lokasi dicatat bila GPS tersedia. `/umkm/titipan/<kemitraanId>/hitung` menghitung sisa per produk dan mengirim nota ke toko untuk dikonfirmasi. `/umkm/nota` menampilkan daftar nota dengan filter status, dan `/umkm/nota/<id>` menampilkan struk, riwayat, serta aksi Uang sudah diterima / Belum diterima. Toko melihat daftar di `/toko/setoran` dan mengonfirmasi atau menyanggah hitungan di `/toko/nota/<id>`; toko menandai sudah dibayar (tunai atau transfer dengan bukti opsional) dari bagian Perlu dibayar di `/toko/setoran` atau dari detail nota. `/toko/titipan` menampilkan barang di rak toko per UMKM dan produk, dengan peringatan kedaluwarsa.
 - **Profil menerima titipan (toko):** `/toko/profil` berisi saklar menerima titipan yang tersimpan langsung, kategori, kapasitas, komisi, jadwal setor, jam buka, tipe pengunjung, aturan retur, dan deskripsi.
 - **Token desain:** warna, font, dan komponen dasar (`components/ui/`) dari design system Figma. Aksen berganti terakota/teal lewat `data-peran`.
 
@@ -23,11 +30,11 @@ Bagian awal dari Vincent sebelumnya belum pernah dijalankan. Migrasi, tes databa
 
 ## Landing publik
 
-Halaman `/` menampilkan cara kerja, ilustrasi contoh, manfaat kedua peran, dan simulasi harga jual/harga setor/modal tanpa login. Pendaftaran tetap satu tombol dengan pemilihan peran setelah daftar. Mode demo berganti peran belum terintegrasi.
+Halaman `/` menampilkan cara kerja, ilustrasi contoh, manfaat kedua peran, dan simulasi harga jual/harga setor/modal tanpa login. Pendaftaran tetap satu tombol dengan pemilihan peran setelah daftar. Sesuai keputusan pemilik, landing tidak memakai tombol Coba demo; juri masuk dengan akun demo.
 
 ## Beranda UMKM dan toko
 
-Beranda membaca kemitraan, stok tersisa per pengantaran, nota, dan jumlah notifikasi belum dibaca melalui klien bersesi dan RLS. Total setoran hanya mencakup nota terkonfirmasi yang belum lunas; prioritas kunjungan adalah saran dari kedaluwarsa dan jatuh tempo (zona WIB), bukan jadwal tersimpan. Aksi stok dan pembayaran menunggu integrasi route tim.
+Beranda membaca kemitraan, stok tersisa per pengantaran, nota, dan jumlah notifikasi belum dibaca melalui klien bersesi dan RLS. Total setoran hanya mencakup nota terkonfirmasi yang belum lunas; prioritas kunjungan adalah saran dari kedaluwarsa dan jatuh tempo (zona WIB), bukan jadwal tersimpan. Setiap baris tersambung ke halaman tindakannya: nota ke `/umkm/nota/<id>` atau `/toko/nota/<id>`, titipan hampir kedaluwarsa ke hitung sisa (UMKM) atau Titipan di rak (toko), dan kartu uang ke daftar nota/setoran. Bagian **Mulai aktivitas** berisi Antar barang dan Hitung sisa (UMKM) atau Titipan di rak dan Setoran (toko).
 
 ## Peta lokal
 
@@ -53,6 +60,14 @@ npm run start
 ```
 
 Typecheck dan build diharapkan selesai dengan kode keluar 0. Perintah terakhir menyajikan hasil build secara lokal.
+
+Rumus nota bersama (`apps/web/lib/nota`: pembagian hitung sisa ke pengantaran, tagihan, untung, jatuh tempo, status lokasi) diuji dengan Vitest tanpa Supabase:
+
+```powershell
+npm test
+```
+
+Semua tes harus berstatus lulus (`passed`).
 
 ## Supabase lokal saat mulai mengerjakan database
 
@@ -116,3 +131,8 @@ Halaman `/umkm/akun/produk` membaca katalog dan modal milik UMKM. Tambah produk 
 
 ### Tahap 7 — label dan reputasi
 Label aktif memakai batas pengaturan, riwayat satu kali per akun, serta pemicu perubahan profil/pengantaran/nota. Migrasi memberi label pada akun lokal yang sudah memenuhi syarat. `rawat_label_merintis()` hanya untuk service_role; jadwalkan bersama job harian tim agar perubahan akibat waktu/pengaturan juga diproses. Label kedaluwarsa langsung tidak tampil. Katalog toko memiliki filter Sedang Merintis. Reputasi agregat 90 hari, minimal 5 nota; usulan penyebut laku dan nota terlambat belum dibayar masih menunggu konfirmasi tim (PRD). Integrasi peristiwa nota dan pembayaran perlu diuji bersama modul Matthew.
+
+
+### Tahap 10D.2 — Profil publik dan pengajuan
+
+Profil publik `/profil/umkm/[id]` dan `/profil/toko/[id]` dapat dibuka tanpa login, memakai RLS dan kolom katalog publik saja. Katalog UMKM hanya memuat produk aktif, dengan pagination 24 produk; modal, omzet, kontak akun, dan pin privat tidak dibaca. Tautan tersedia pada Akun kedua peran, katalog toko, dan detail toko. Detail toko menautkan pengajuan ke route kemitraan Vincent jika menerima titipan. Harga dan kontrak tetap diproses modul kemitraan. Tidak ada migrasi baru. Uji kedua profil dengan dan tanpa sesi, ID tidak valid, produk nonaktif, dan saklar penerimaan toko.

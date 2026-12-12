@@ -145,16 +145,68 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"nota": {
+                },"laporan": {
                   Row: {
-                    "akurasi_m": number | null,"dibuat_oleh": string,"dibuat_pada": string,"dihitung_pada": string,"dikonfirmasi_pada": string | null,"diubah_pada": string,"id": string,"id_permintaan": string,"jatuh_tempo": string | null,"kemitraan_id": string,"kontrak_id": string,"lokasi": unknown,"lunas_pada": string | null,"nomor": string,"status": Database["public"]['Enums']["status_nota"],"status_lokasi": Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan": number,"versi_berlaku": number
+                    "alasan": Database["public"]['Enums']["alasan_laporan"],"catatan": string | null,"catatan_admin": string | null,"dibuat_pada": string,"ditangani_oleh": string | null,"ditangani_pada": string | null,"id": string,"pelapor_id": string,"status": Database["public"]['Enums']["status_laporan"],"terlapor_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "akurasi_m"?: number | null,"dibuat_oleh": string,"dibuat_pada"?: string,"dihitung_pada"?: string,"dikonfirmasi_pada"?: string | null,"diubah_pada"?: string,"id"?: string,"id_permintaan": string,"jatuh_tempo"?: string | null,"kemitraan_id": string,"kontrak_id": string,"lokasi"?: unknown,"lunas_pada"?: string | null,"nomor": string,"status"?: Database["public"]['Enums']["status_nota"],"status_lokasi"?: Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan"?: number,"versi_berlaku"?: number
+                    "alasan": Database["public"]['Enums']["alasan_laporan"],"catatan"?: string | null,"catatan_admin"?: string | null,"dibuat_pada"?: string,"ditangani_oleh"?: string | null,"ditangani_pada"?: string | null,"id"?: string,"pelapor_id": string,"status"?: Database["public"]['Enums']["status_laporan"],"terlapor_id": string
                   }
                   Update: {
-                    "akurasi_m"?: number | null,"dibuat_oleh"?: string,"dibuat_pada"?: string,"dihitung_pada"?: string,"dikonfirmasi_pada"?: string | null,"diubah_pada"?: string,"id"?: string,"id_permintaan"?: string,"jatuh_tempo"?: string | null,"kemitraan_id"?: string,"kontrak_id"?: string,"lokasi"?: unknown,"lunas_pada"?: string | null,"nomor"?: string,"status"?: Database["public"]['Enums']["status_nota"],"status_lokasi"?: Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan"?: number,"versi_berlaku"?: number
+                    "alasan"?: Database["public"]['Enums']["alasan_laporan"],"catatan"?: string | null,"catatan_admin"?: string | null,"dibuat_pada"?: string,"ditangani_oleh"?: string | null,"ditangani_pada"?: string | null,"id"?: string,"pelapor_id"?: string,"status"?: Database["public"]['Enums']["status_laporan"],"terlapor_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "laporan_ditangani_oleh_fkey"
+      columns: ["ditangani_oleh"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "laporan_pelapor_id_fkey"
+      columns: ["pelapor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "laporan_terlapor_id_fkey"
+      columns: ["terlapor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"log_admin": {
+                  Row: {
+                    "admin_id": string | null,"aksi": string,"dibuat_pada": string,"id": number,"rincian": NonNullable<Json>,"sasaran": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_id"?: string | null,"aksi": string,"dibuat_pada"?: string,"id"?: never,"rincian"?: NonNullable<Json>,"sasaran"?: string | null
+                  }
+                  Update: {
+                    "admin_id"?: string | null,"aksi"?: string,"dibuat_pada"?: string,"id"?: never,"rincian"?: NonNullable<Json>,"sasaran"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "log_admin_admin_id_fkey"
+      columns: ["admin_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"nota": {
+                  Row: {
+                    "akurasi_m": number | null,"catatan": string | null,"dibuat_oleh": string,"dibuat_pada": string,"dihitung_pada": string,"dikonfirmasi_pada": string | null,"diubah_pada": string,"id": string,"id_permintaan": string,"jatuh_tempo": string | null,"kemitraan_id": string,"kontrak_id": string,"lokasi": unknown,"lunas_pada": string | null,"nomor": string,"status": Database["public"]['Enums']["status_nota"],"status_lokasi": Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan": number,"versi_berlaku": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "akurasi_m"?: number | null,"catatan"?: string | null,"dibuat_oleh": string,"dibuat_pada"?: string,"dihitung_pada"?: string,"dikonfirmasi_pada"?: string | null,"diubah_pada"?: string,"id"?: string,"id_permintaan": string,"jatuh_tempo"?: string | null,"kemitraan_id": string,"kontrak_id": string,"lokasi"?: unknown,"lunas_pada"?: string | null,"nomor": string,"status"?: Database["public"]['Enums']["status_nota"],"status_lokasi"?: Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan"?: number,"versi_berlaku"?: number
+                  }
+                  Update: {
+                    "akurasi_m"?: number | null,"catatan"?: string | null,"dibuat_oleh"?: string,"dibuat_pada"?: string,"dihitung_pada"?: string,"dikonfirmasi_pada"?: string | null,"diubah_pada"?: string,"id"?: string,"id_permintaan"?: string,"jatuh_tempo"?: string | null,"kemitraan_id"?: string,"kontrak_id"?: string,"lokasi"?: unknown,"lunas_pada"?: string | null,"nomor"?: string,"status"?: Database["public"]['Enums']["status_nota"],"status_lokasi"?: Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan"?: number,"versi_berlaku"?: number
                   }
                   Relationships: [
                     {
@@ -361,17 +413,23 @@ isOneToOne: false
                   ]
                 },"pengaturan": {
                   Row: {
-                    "diubah_pada": string,"keterangan": string,"kunci": string,"nilai": NonNullable<Json>
+                    "diubah_oleh": string | null,"diubah_pada": string,"keterangan": string,"kunci": string,"nilai": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "diubah_pada"?: string,"keterangan": string,"kunci": string,"nilai": NonNullable<Json>
+                    "diubah_oleh"?: string | null,"diubah_pada"?: string,"keterangan": string,"kunci": string,"nilai": NonNullable<Json>
                   }
                   Update: {
-                    "diubah_pada"?: string,"keterangan"?: string,"kunci"?: string,"nilai"?: NonNullable<Json>
+                    "diubah_oleh"?: string | null,"diubah_pada"?: string,"keterangan"?: string,"kunci"?: string,"nilai"?: NonNullable<Json>
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "pengaturan_diubah_oleh_fkey"
+      columns: ["diubah_oleh"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"pesan": {
                   Row: {
@@ -519,14 +577,14 @@ isOneToOne: false
                   ]
                 },"toko": {
                   Row: {
-                    "alamat": string,"aturan_retur": string | null,"deskripsi": string | null,"dibuat_pada": string,"diubah_pada": string,"foto_depan_path": string | null,"id": string,"jadwal_setor": Database["public"]['Enums']["jadwal_setor"] | null,"jam_buka": string | null,"jenis": Database["public"]['Enums']["jenis_toko"],"kapasitas_rak": Database["public"]['Enums']["kapasitas_rak"] | null,"kategori_diterima": (Database["public"]['Enums']["kategori_produk"])[],"kelurahan": string | null,"komisi_persen": number | null,"kota": string,"lokasi": unknown,"lokasi_terverifikasi": boolean,"menerima_titipan": boolean,"nama": string,"tipe_pengunjung": (string)[]
+                    "alamat": string,"aturan_retur": string | null,"deskripsi": string | null,"dibuat_pada": string,"diubah_pada": string,"foto_depan_path": string | null,"id": string,"jadwal_setor": Database["public"]['Enums']["jadwal_setor"] | null,"jam_buka": string | null,"jenis": Database["public"]['Enums']["jenis_toko"],"kapasitas_rak": Database["public"]['Enums']["kapasitas_rak"] | null,"kategori_diterima": (Database["public"]['Enums']["kategori_produk"])[],"kelurahan": string | null,"komisi_persen": number | null,"kota": string,"lokasi": unknown,"lokasi_diubah_pada": string,"lokasi_terverifikasi": boolean,"menerima_titipan": boolean,"nama": string,"terverifikasi_pada": string | null,"tipe_pengunjung": (string)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "alamat": string,"aturan_retur"?: string | null,"deskripsi"?: string | null,"dibuat_pada"?: string,"diubah_pada"?: string,"foto_depan_path"?: string | null,"id"?: string,"jadwal_setor"?: Database["public"]['Enums']["jadwal_setor"] | null,"jam_buka"?: string | null,"jenis": Database["public"]['Enums']["jenis_toko"],"kapasitas_rak"?: Database["public"]['Enums']["kapasitas_rak"] | null,"kategori_diterima"?: (Database["public"]['Enums']["kategori_produk"])[],"kelurahan"?: string | null,"komisi_persen"?: number | null,"kota": string,"lokasi": unknown,"lokasi_terverifikasi"?: boolean,"menerima_titipan"?: boolean,"nama": string,"tipe_pengunjung"?: (string)[]
+                    "alamat": string,"aturan_retur"?: string | null,"deskripsi"?: string | null,"dibuat_pada"?: string,"diubah_pada"?: string,"foto_depan_path"?: string | null,"id"?: string,"jadwal_setor"?: Database["public"]['Enums']["jadwal_setor"] | null,"jam_buka"?: string | null,"jenis": Database["public"]['Enums']["jenis_toko"],"kapasitas_rak"?: Database["public"]['Enums']["kapasitas_rak"] | null,"kategori_diterima"?: (Database["public"]['Enums']["kategori_produk"])[],"kelurahan"?: string | null,"komisi_persen"?: number | null,"kota": string,"lokasi": unknown,"lokasi_diubah_pada"?: string,"lokasi_terverifikasi"?: boolean,"menerima_titipan"?: boolean,"nama": string,"terverifikasi_pada"?: string | null,"tipe_pengunjung"?: (string)[]
                   }
                   Update: {
-                    "alamat"?: string,"aturan_retur"?: string | null,"deskripsi"?: string | null,"dibuat_pada"?: string,"diubah_pada"?: string,"foto_depan_path"?: string | null,"id"?: string,"jadwal_setor"?: Database["public"]['Enums']["jadwal_setor"] | null,"jam_buka"?: string | null,"jenis"?: Database["public"]['Enums']["jenis_toko"],"kapasitas_rak"?: Database["public"]['Enums']["kapasitas_rak"] | null,"kategori_diterima"?: (Database["public"]['Enums']["kategori_produk"])[],"kelurahan"?: string | null,"komisi_persen"?: number | null,"kota"?: string,"lokasi"?: unknown,"lokasi_terverifikasi"?: boolean,"menerima_titipan"?: boolean,"nama"?: string,"tipe_pengunjung"?: (string)[]
+                    "alamat"?: string,"aturan_retur"?: string | null,"deskripsi"?: string | null,"dibuat_pada"?: string,"diubah_pada"?: string,"foto_depan_path"?: string | null,"id"?: string,"jadwal_setor"?: Database["public"]['Enums']["jadwal_setor"] | null,"jam_buka"?: string | null,"jenis"?: Database["public"]['Enums']["jenis_toko"],"kapasitas_rak"?: Database["public"]['Enums']["kapasitas_rak"] | null,"kategori_diterima"?: (Database["public"]['Enums']["kategori_produk"])[],"kelurahan"?: string | null,"komisi_persen"?: number | null,"kota"?: string,"lokasi"?: unknown,"lokasi_diubah_pada"?: string,"lokasi_terverifikasi"?: boolean,"menerima_titipan"?: boolean,"nama"?: string,"terverifikasi_pada"?: string | null,"tipe_pengunjung"?: (string)[]
                   }
                   Relationships: [
                     {
@@ -565,14 +623,14 @@ isOneToOne: false
                   ]
                 },"umkm": {
                   Row: {
-                    "deskripsi": string | null,"dibuat_pada": string,"diubah_pada": string,"foto_path": string | null,"id": string,"kecamatan": string | null,"kelurahan": string,"kota": string,"lama_usaha": Database["public"]['Enums']["lama_usaha"],"nama_usaha": string
+                    "deskripsi": string | null,"dibuat_pada": string,"diubah_pada": string,"foto_path": string | null,"id": string,"kecamatan": string | null,"kelurahan": string,"kota": string,"lama_usaha": Database["public"]['Enums']["lama_usaha"],"nama_usaha": string,"terverifikasi_pada": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "deskripsi"?: string | null,"dibuat_pada"?: string,"diubah_pada"?: string,"foto_path"?: string | null,"id"?: string,"kecamatan"?: string | null,"kelurahan": string,"kota": string,"lama_usaha": Database["public"]['Enums']["lama_usaha"],"nama_usaha": string
+                    "deskripsi"?: string | null,"dibuat_pada"?: string,"diubah_pada"?: string,"foto_path"?: string | null,"id"?: string,"kecamatan"?: string | null,"kelurahan": string,"kota": string,"lama_usaha": Database["public"]['Enums']["lama_usaha"],"nama_usaha": string,"terverifikasi_pada"?: string | null
                   }
                   Update: {
-                    "deskripsi"?: string | null,"dibuat_pada"?: string,"diubah_pada"?: string,"foto_path"?: string | null,"id"?: string,"kecamatan"?: string | null,"kelurahan"?: string,"kota"?: string,"lama_usaha"?: Database["public"]['Enums']["lama_usaha"],"nama_usaha"?: string
+                    "deskripsi"?: string | null,"dibuat_pada"?: string,"diubah_pada"?: string,"foto_path"?: string | null,"id"?: string,"kecamatan"?: string | null,"kelurahan"?: string,"kota"?: string,"lama_usaha"?: Database["public"]['Enums']["lama_usaha"],"nama_usaha"?: string,"terverifikasi_pada"?: string | null
                   }
                   Relationships: [
                     {
@@ -600,6 +658,32 @@ isOneToOne: true
       columns: ["umkm_id"]
 isOneToOne: true
       referencedRelation: "umkm"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"verifikasi_akun": {
+                  Row: {
+                    "alamat": string,"alasan_tolak": string | null,"diajukan_pada": string,"diputuskan_oleh": string | null,"diputuskan_pada": string | null,"id": string,"ktp_path": string | null,"no_wa": string,"pengguna_id": string,"status": Database["public"]['Enums']["status_verifikasi"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alamat": string,"alasan_tolak"?: string | null,"diajukan_pada"?: string,"diputuskan_oleh"?: string | null,"diputuskan_pada"?: string | null,"id"?: string,"ktp_path"?: string | null,"no_wa": string,"pengguna_id": string,"status"?: Database["public"]['Enums']["status_verifikasi"]
+                  }
+                  Update: {
+                    "alamat"?: string,"alasan_tolak"?: string | null,"diajukan_pada"?: string,"diputuskan_oleh"?: string | null,"diputuskan_pada"?: string | null,"id"?: string,"ktp_path"?: string | null,"no_wa"?: string,"pengguna_id"?: string,"status"?: Database["public"]['Enums']["status_verifikasi"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "verifikasi_akun_diputuskan_oleh_fkey"
+      columns: ["diputuskan_oleh"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "verifikasi_akun_pengguna_id_fkey"
+      columns: ["pengguna_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -644,6 +728,9 @@ isOneToOne: false
             "ajukan_kemitraan":
 { Args: { "p_aturan_retur"?: string,"p_catatan"?: string,"p_item": Json,"p_jatuh_tempo_hari"?: number,"p_jatuh_tempo_tanggal"?: number,"p_jenis_jatuh_tempo": Database["public"]['Enums']["jenis_jatuh_tempo"],"p_pesan"?: string,"p_toko_id": string }; Returns: string
                            },
+"ajukan_verifikasi":
+{ Args: { "p_ktp_path": string }; Returns: string
+                           },
 "akhiri_kemitraan":
 { Args: { "p_kemitraan_id": string }; Returns: undefined
                            },
@@ -655,8 +742,20 @@ isOneToOne: false
 "batalkan_pengajuan":
 { Args: { "p_kemitraan_id": string }; Returns: undefined
                            },
+"belum_diterima":
+{ Args: { "p_alasan"?: string,"p_nota_id": string }; Returns: undefined
+                           },
 "buat_produk":
 { Args: { "p_foto_path"?: string,"p_harga_jual": number,"p_harga_setor_standar": number,"p_kategori": Database["public"]['Enums']["kategori_produk"],"p_masa_simpan_hari": number,"p_modal"?: number,"p_nama": string,"p_no_pirt"?: string,"p_sertifikat_halal"?: string }; Returns: string
+                           },
+"buat_surat_titip":
+{ Args: { "p_akurasi": number,"p_catatan": string,"p_id_permintaan": string,"p_item": Json,"p_kemitraan_id": string,"p_lat": number,"p_lng": number }; Returns: string
+                           },
+"buat_tautan_nota":
+{ Args: { "p_nota_id": string }; Returns: string
+                           },
+"cabut_verifikasi":
+{ Args: { "p_alasan": string,"p_pengguna_id": string }; Returns: undefined
                            },
 "cari_toko_radius":
 { Args: { "p_radius_km": number }; Returns: {
@@ -665,6 +764,18 @@ isOneToOne: false
                            },
 "catat_toko_mandiri":
 { Args: { "p_alamat"?: string,"p_aturan_retur"?: string,"p_catatan"?: string,"p_catatan_toko"?: string,"p_item": Json,"p_jatuh_tempo_hari"?: number,"p_jatuh_tempo_tanggal"?: number,"p_jenis_jatuh_tempo": Database["public"]['Enums']["jenis_jatuh_tempo"],"p_lat"?: number,"p_lng"?: number,"p_nama": string,"p_nama_pemilik"?: string,"p_no_wa"?: string }; Returns: string
+                           },
+"hitung_sisa":
+{ Args: { "p_akurasi": number,"p_catatan": string,"p_id_permintaan": string,"p_input": Json,"p_kemitraan_id": string,"p_lat": number,"p_lng": number }; Returns: string
+                           },
+"klaim_toko_mandiri":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"konfirmasi_lewat_tautan":
+{ Args: { "p_token": string,"p_versi": number }; Returns: Json
+                           },
+"konfirmasi_nota":
+{ Args: { "p_nota_id": string,"p_versi": number }; Returns: undefined
                            },
 "kontrak_berlaku":
 { Args: { "p_kemitraan_id": string,"p_pada"?: string }; Returns: {
@@ -696,6 +807,12 @@ isOneToOne: false
               "berlaku_sampai": string,"mulai_pada": string,"umkm_id": string
             }[]
                            },
+"laporkan_profil":
+{ Args: { "p_alasan": Database["public"]['Enums']["alasan_laporan"],"p_catatan"?: string,"p_terlapor_id": string }; Returns: string
+                           },
+"lihat_tautan_nota":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "lokasi_cari_saya":
 { Args: Record<PropertyKey, never>; Returns: {
               "lat": number,"lng": number
@@ -704,6 +821,9 @@ isOneToOne: false
 "pilih_peran":
 { Args: { "p_peran": Database["public"]['Enums']["peran_pengguna"] }; Returns: undefined
                            },
+"putuskan_verifikasi":
+{ Args: { "p_alasan"?: string,"p_id": string,"p_setuju": boolean }; Returns: string
+                           },
 "rawat_label_merintis":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -711,6 +831,15 @@ isOneToOne: false
 { Args: { "p_ids": (string)[],"p_peran": string }; Returns: {
               "id": string,"jumlah_nota": number,"persen": number
             }[]
+                           },
+"revisi_hitung_sisa":
+{ Args: { "p_alasan": string,"p_input": Json,"p_nota_id": string,"p_versi": number }; Returns: number
+                           },
+"sanggah_lewat_tautan":
+{ Args: { "p_alasan": string,"p_token": string,"p_versi": number }; Returns: Json
+                           },
+"sanggah_nota":
+{ Args: { "p_alasan": string,"p_nota_id": string,"p_versi": number }; Returns: undefined
                            },
 "setujui_kontrak":
 { Args: { "p_kontrak_id": string }; Returns: undefined
@@ -721,8 +850,23 @@ isOneToOne: false
 "simpan_profil_umkm":
 { Args: { "p_kelurahan": string,"p_kota": string,"p_lama_usaha": Database["public"]['Enums']["lama_usaha"],"p_lat"?: number,"p_lng"?: number,"p_nama_usaha": string,"p_rentang_omzet": Database["public"]['Enums']["rentang_omzet"] }; Returns: undefined
                            },
+"tandai_bayar_lewat_tautan":
+{ Args: { "p_catatan"?: string,"p_metode": Database["public"]['Enums']["metode_bayar"],"p_token": string }; Returns: Json
+                           },
+"tandai_sudah_bayar":
+{ Args: { "p_bukti_path"?: string,"p_catatan"?: string,"p_metode": Database["public"]['Enums']["metode_bayar"],"p_nota_id": string }; Returns: string
+                           },
+"tangani_laporan":
+{ Args: { "p_catatan"?: string,"p_id": string,"p_status": Database["public"]['Enums']["status_laporan"] }; Returns: undefined
+                           },
 "tolak_kontrak":
 { Args: { "p_alasan"?: string,"p_kontrak_id": string }; Returns: undefined
+                           },
+"uang_sudah_diterima":
+{ Args: { "p_metode"?: Database["public"]['Enums']["metode_bayar"],"p_nota_id": string }; Returns: undefined
+                           },
+"ubah_pengaturan":
+{ Args: { "p_kunci": string,"p_nilai": Json }; Returns: undefined
                            },
 "ubah_produk":
 { Args: { "p_foto_path"?: string,"p_harga_jual": number,"p_harga_setor_standar": number,"p_id": string,"p_kategori": Database["public"]['Enums']["kategori_produk"],"p_masa_simpan_hari": number,"p_modal"?: number,"p_nama": string,"p_no_pirt"?: string,"p_sertifikat_halal"?: string }; Returns: undefined
@@ -735,7 +879,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "jadwal_setor": "harian"|"mingguan"|"dua_mingguan","jenis_jatuh_tempo": "saat_kunjungan"|"h_plus"|"tanggal_tetap","jenis_peristiwa_nota": "terbit"|"dikonfirmasi"|"disanggah"|"direvisi"|"ditandai_bayar"|"uang_diterima"|"belum_diterima"|"lunas_otomatis","jenis_toko": "kafe"|"kantin"|"koperasi"|"oleh_oleh"|"warung"|"minimarket"|"lainnya","kapasitas_rak": "kurang_30"|"30_50"|"lebih_50","kategori_produk": "camilan"|"kue_basah"|"kue_kering"|"minuman"|"makanan_berat"|"lainnya","lama_usaha": "kurang_1_tahun"|"1_2_tahun"|"lebih_2_tahun","metode_bayar": "transfer"|"tunai","peran_pengguna": "umkm"|"toko","rentang_omzet": "kurang_5_juta"|"5_25_juta"|"lebih_25_juta","status_kemitraan": "diajukan"|"aktif"|"ditolak"|"berakhir","status_lokasi": "sesuai"|"di_luar_area"|"tidak_tersedia","status_nota": "menunggu_konfirmasi"|"disanggah"|"belum_dibayar"|"dibayar_menurut_toko"|"bermasalah"|"lunas","status_pembayaran": "menunggu"|"diterima"|"ditolak"
+            "alasan_laporan": "alamat_salah"|"tutup_permanen"|"data_palsu"|"perilaku_buruk"|"lainnya","jadwal_setor": "harian"|"mingguan"|"dua_mingguan","jenis_jatuh_tempo": "saat_kunjungan"|"h_plus"|"tanggal_tetap","jenis_peristiwa_nota": "terbit"|"dikonfirmasi"|"disanggah"|"direvisi"|"ditandai_bayar"|"uang_diterima"|"belum_diterima"|"lunas_otomatis","jenis_toko": "kafe"|"kantin"|"koperasi"|"oleh_oleh"|"warung"|"minimarket"|"lainnya","kapasitas_rak": "kurang_30"|"30_50"|"lebih_50","kategori_produk": "camilan"|"kue_basah"|"kue_kering"|"minuman"|"makanan_berat"|"lainnya","lama_usaha": "kurang_1_tahun"|"1_2_tahun"|"lebih_2_tahun","metode_bayar": "transfer"|"tunai","peran_pengguna": "umkm"|"toko","rentang_omzet": "kurang_5_juta"|"5_25_juta"|"lebih_25_juta","status_kemitraan": "diajukan"|"aktif"|"ditolak"|"berakhir","status_laporan": "baru"|"ditindaklanjuti"|"diabaikan","status_lokasi": "sesuai"|"di_luar_area"|"tidak_tersedia","status_nota": "menunggu_konfirmasi"|"disanggah"|"belum_dibayar"|"dibayar_menurut_toko"|"bermasalah"|"lunas","status_pembayaran": "menunggu"|"diterima"|"ditolak","status_verifikasi": "menunggu"|"disetujui"|"ditolak"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -855,7 +999,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "jadwal_setor": ["harian", "mingguan", "dua_mingguan"],"jenis_jatuh_tempo": ["saat_kunjungan", "h_plus", "tanggal_tetap"],"jenis_peristiwa_nota": ["terbit", "dikonfirmasi", "disanggah", "direvisi", "ditandai_bayar", "uang_diterima", "belum_diterima", "lunas_otomatis"],"jenis_toko": ["kafe", "kantin", "koperasi", "oleh_oleh", "warung", "minimarket", "lainnya"],"kapasitas_rak": ["kurang_30", "30_50", "lebih_50"],"kategori_produk": ["camilan", "kue_basah", "kue_kering", "minuman", "makanan_berat", "lainnya"],"lama_usaha": ["kurang_1_tahun", "1_2_tahun", "lebih_2_tahun"],"metode_bayar": ["transfer", "tunai"],"peran_pengguna": ["umkm", "toko"],"rentang_omzet": ["kurang_5_juta", "5_25_juta", "lebih_25_juta"],"status_kemitraan": ["diajukan", "aktif", "ditolak", "berakhir"],"status_lokasi": ["sesuai", "di_luar_area", "tidak_tersedia"],"status_nota": ["menunggu_konfirmasi", "disanggah", "belum_dibayar", "dibayar_menurut_toko", "bermasalah", "lunas"],"status_pembayaran": ["menunggu", "diterima", "ditolak"]
+            "alasan_laporan": ["alamat_salah", "tutup_permanen", "data_palsu", "perilaku_buruk", "lainnya"],"jadwal_setor": ["harian", "mingguan", "dua_mingguan"],"jenis_jatuh_tempo": ["saat_kunjungan", "h_plus", "tanggal_tetap"],"jenis_peristiwa_nota": ["terbit", "dikonfirmasi", "disanggah", "direvisi", "ditandai_bayar", "uang_diterima", "belum_diterima", "lunas_otomatis"],"jenis_toko": ["kafe", "kantin", "koperasi", "oleh_oleh", "warung", "minimarket", "lainnya"],"kapasitas_rak": ["kurang_30", "30_50", "lebih_50"],"kategori_produk": ["camilan", "kue_basah", "kue_kering", "minuman", "makanan_berat", "lainnya"],"lama_usaha": ["kurang_1_tahun", "1_2_tahun", "lebih_2_tahun"],"metode_bayar": ["transfer", "tunai"],"peran_pengguna": ["umkm", "toko"],"rentang_omzet": ["kurang_5_juta", "5_25_juta", "lebih_25_juta"],"status_kemitraan": ["diajukan", "aktif", "ditolak", "berakhir"],"status_laporan": ["baru", "ditindaklanjuti", "diabaikan"],"status_lokasi": ["sesuai", "di_luar_area", "tidak_tersedia"],"status_nota": ["menunggu_konfirmasi", "disanggah", "belum_dibayar", "dibayar_menurut_toko", "bermasalah", "lunas"],"status_pembayaran": ["menunggu", "diterima", "ditolak"],"status_verifikasi": ["menunggu", "disetujui", "ditolak"]
           }
         }
 } as const

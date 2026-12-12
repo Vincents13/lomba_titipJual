@@ -100,7 +100,8 @@ export function PilihFoto({ nama, judul, keterangan, galat }: Props) {
   }
 
   return (
-    <div className="grid gap-1.5">
+    // grid-cols-1 (minmax(0,1fr)) agar teks keterangan yang dipotong "…" tidak melebarkan kartu.
+    <div className="grid grid-cols-1 gap-1.5">
       <label
         htmlFor={id}
         className={gabung(

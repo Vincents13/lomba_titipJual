@@ -7,7 +7,7 @@ import { perbaruiSesi } from "@/server/supabase/proxy";
 // Pemeriksaan peran ada di layout (server/auth/sesi.ts) dan hak akses data dijaga RLS.
 // Setiap Server Action tetap memeriksa sesi sendiri, jangan mengandalkan proxy.
 
-const AREA_LOGIN = ["/umkm", "/toko", "/pilih-peran", "/atur-sandi"];
+const AREA_LOGIN = ["/umkm", "/toko", "/admin", "/pilih-peran", "/atur-sandi"];
 
 function butuhLogin(pathname: string) {
   return AREA_LOGIN.some((awalan) => pathname === awalan || pathname.startsWith(`${awalan}/`));

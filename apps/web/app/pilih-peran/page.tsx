@@ -21,6 +21,7 @@ const KARTU: Array<{ peran: Peran; ikon: NamaIkon; judul: string; keterangan: st
 export default async function HalamanPilihPeran() {
   const pengguna = await wajibMasuk("/pilih-peran");
   if (pengguna.peran) redirect(berandaUntuk(pengguna.peran));
+  if (pengguna.isAdmin) redirect("/admin");
 
   return (
     <KerangkaLangkah
