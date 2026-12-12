@@ -20,9 +20,15 @@ export default async function HalamanDaftarNota({
 
   return (
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-4 pb-6 lg:px-8 lg:pt-6 lg:pb-10">
-      <header>
-        <p className="text-[13px] font-bold text-aksen-tua">Setoran {namaSaya}</p>
-        <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">Daftar nota</h1>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[13px] font-bold text-aksen-tua">Setoran {namaSaya}</p>
+          <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">Daftar nota</h1>
+        </div>
+        <Link href="/umkm/mitra" className={kelasTombol("garis")}>
+          <Ikon nama="toko" ukuran={18} />
+          Mitra saya
+        </Link>
       </header>
 
       {!adaNota ? (

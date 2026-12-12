@@ -25,12 +25,18 @@ export default async function HalamanTitipan({
           <h1 className="text-2xl leading-8 font-bold tracking-[-0.3px]">Titipan</h1>
           <p className="mt-1 text-sm text-redup">Barang yang sedang ada di rak toko</p>
         </div>
-        {toko.length > 0 && (
-          <Link href="/umkm/titipan/antar" className={kelasTombol("utama", false, "w-full sm:w-auto")}>
-            <Ikon nama="plus" />
-            Antar barang
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <Link href="/umkm/mitra" className={kelasTombol("garis")}>
+            <Ikon nama="toko" ukuran={18} />
+            Mitra saya
           </Link>
-        )}
+          {toko.length > 0 && (
+            <Link href="/umkm/titipan/antar" className={kelasTombol("utama", false, "flex-1 sm:flex-none")}>
+              <Ikon nama="plus" />
+              Antar barang
+            </Link>
+          )}
+        </div>
       </header>
 
       {tersimpan && <Pesan jenis="sukses">Surat titip tersimpan.</Pesan>}
