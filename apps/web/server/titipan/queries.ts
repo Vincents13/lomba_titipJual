@@ -116,6 +116,86 @@ export async function ambilTitipanUmkm(): Promise<{ hariIni: string; toko: Titip
   return { hariIni: keTanggalWib(new Date()), toko };
 }
 
+// ---------------------------------------------------------------------------
+// Titipan di rak (toko)
+// ---------------------------------------------------------------------------
+
+export type TitipanRakToko = {
+  kemitraanId: string;
+  namaUmkm: string;
+  produkId: string;
+  namaProduk: string;
+  satuan: string;
+  // Jumlah sisa item surat titip: hitungan terakhir yang dikonfirmasi, ditambah antaran sesudahnya.
+  sisa: number;
+  kedaluwarsaTerdekat: string;
+};
+
+// Halaman Titipan di rak toko: item surat titip dengan sisa > 0 dari kemitraan aktif milik
+// toko ini, dikelompokkan per kemitraan + produk, kedaluwarsa terdekat dulu.
+export async function ambilTitipanToko(): Promise<{ hariIni: string; titipan: TitipanRakToko[]; jumlahMitra: number }> {
+  const pengguna = await wajibPeran("toko");
+  const db = await buatKlienServer();
+  const [mitra, item] = await Promise.all([
+    semua((a, b) =>
+      db
+        .from("kemitraan")
+        .select("id, umkm:umkm!kemitraan_umkm_id_fkey(nama_usaha)")
+        .eq("toko_id", pengguna.id)
+        .eq("status", "aktif")
+        .order("id")
+        .range(a, b),
+    ),
+    semua((a, b) =>
+      db
+        .from("surat_titip_item")
+        .select(
+          "produk_id, sisa, kedaluwarsa, produk:produk!surat_titip_item_produk_id_fkey(nama, satuan), surat:surat_titip!surat_titip_item_surat_titip_id_fkey(kemitraan_id)",
+        )
+        .gt("sisa", 0)
+        .order("id")
+        .range(a, b),
+    ),
+  ]);
+
+  const namaUmkm = new Map(mitra.map((m) => [m.id, m.umkm?.nama_usaha ?? "UMKM"]));
+  const grup = new Map<string, TitipanRakToko>();
+  for (const i of item) {
+    const kemitraanId = i.surat?.kemitraan_id;
+    const nama = kemitraanId ? namaUmkm.get(kemitraanId) : undefined;
+    // Item dari kemitraan yang tidak aktif atau bukan milik toko ini dilewati.
+    if (!kemitraanId || nama === undefined) continue;
+    const kunci = `${kemitraanId}:${i.produk_id}`;
+    const ada = grup.get(kunci);
+    if (ada) {
+      ada.sisa += i.sisa;
+      if (i.kedaluwarsa < ada.kedaluwarsaTerdekat) ada.kedaluwarsaTerdekat = i.kedaluwarsa;
+    } else {
+      grup.set(kunci, {
+        kemitraanId,
+        namaUmkm: nama,
+        produkId: i.produk_id,
+        namaProduk: i.produk?.nama ?? "Produk titipan",
+        satuan: i.produk?.satuan ?? "unit",
+        sisa: i.sisa,
+        kedaluwarsaTerdekat: i.kedaluwarsa,
+      });
+    }
+  }
+
+  const titipan = [...grup.values()].sort(
+    (x, y) =>
+      x.kedaluwarsaTerdekat.localeCompare(y.kedaluwarsaTerdekat) ||
+      x.namaUmkm.localeCompare(y.namaUmkm, "id") ||
+      x.namaProduk.localeCompare(y.namaProduk, "id"),
+  );
+  return {
+    hariIni: keTanggalWib(new Date()),
+    titipan,
+    jumlahMitra: new Set(titipan.map((t) => t.kemitraanId)).size,
+  };
+}
+
 export type ProdukKontrak = {
   id: string;
   nama: string;

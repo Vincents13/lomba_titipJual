@@ -74,6 +74,7 @@ const MENU_TOKO: Menu[] = [
     namaPendek: "Titipan",
     href: "/toko/titipan",
     ikon: "paket",
+    tersedia: true,
   },
   {
     nama: "Setoran",
