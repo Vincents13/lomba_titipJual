@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { keTanggalWib, statusTampil, type StatusLokasi, type StatusNota, type StatusTampilNota } from "@/lib/nota";
 import type { Enums } from "@/lib/supabase/database.types";
 import { wajibPeran } from "@/server/auth/sesi";
@@ -258,8 +259,9 @@ export type DetailNota = {
 
 const MENIT_BUKTI = 10;
 
-// null bila nota tidak ada atau bukan milik pengguna dengan peran itu.
-export async function ambilNota(peran: Peran, id: string): Promise<DetailNota | null> {
+// null bila nota tidak ada atau bukan milik pengguna dengan peran itu. Di-cache per permintaan
+// (lihat ambilNota) karena generateMetadata dan halaman sama-sama membacanya.
+async function bacaNota(peran: Peran, id: string): Promise<DetailNota | null> {
   const pengguna = await wajibPeran(peran);
   const db = await buatKlienServer();
 
@@ -437,6 +439,8 @@ export type FormRevisi = {
   // Isian versi berlaku per produk, sebagai nilai awal form.
   isian: Record<string, IsianRevisi>;
 };
+
+export const ambilNota = cache(bacaNota);
 
 // null: bukan nota milik UMKM ini (404). "tidak_bisa": nota sudah dikonfirmasi atau lunas.
 export async function ambilFormRevisi(id: string): Promise<FormRevisi | "tidak_bisa" | null> {

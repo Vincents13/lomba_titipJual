@@ -50,7 +50,7 @@ export function StrukNota({ nota, peran }: { nota: DataStruk; peran: PeranNota }
   const banyakProduk = nota.baris.length > 1;
 
   return (
-    <Kartu className="grid gap-4 lg:p-6">
+    <Kartu className="grid gap-4 lg:p-6 print:bg-white print:px-0 print:text-black print:shadow-none print:**:text-black">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[13px] text-redup">Nota setoran</p>
@@ -76,7 +76,10 @@ export function StrukNota({ nota, peran }: { nota: DataStruk; peran: PeranNota }
       {nota.baris.map((b) => {
         const komisi = bagianToko(b.hargaJual, b.hargaSetor);
         return (
-          <section key={`${b.produkId}:${b.hargaJual}:${b.hargaSetor}`} className="grid gap-2 border-t border-garis pt-3">
+          <section
+            key={`${b.produkId}:${b.hargaJual}:${b.hargaSetor}`}
+            className="grid gap-2 border-t border-garis pt-3 print:break-inside-avoid"
+          >
             {banyakProduk && <h2 className="text-base font-bold">{b.nama}</h2>}
             <dl className="grid gap-1.5 text-sm">
               <Baris label="Dititip">
@@ -113,12 +116,12 @@ export function StrukNota({ nota, peran }: { nota: DataStruk; peran: PeranNota }
         );
       })}
 
-      <div className="border-t-2 border-tinta pt-2">
+      <div className="border-t-2 border-tinta pt-2 print:break-inside-avoid">
         <p className="text-sm text-redup">Total setoran</p>
         <p className="text-[32px] leading-10 font-extrabold tabular-nums">{rupiah(nota.total)}</p>
       </div>
 
-      <div className="grid gap-1.5 text-sm">
+      <div className="grid gap-1.5 text-sm print:break-inside-avoid">
         <LencanaNota status={nota.statusTampil} peran={peran} />
         {/* jatuh_tempo hanya terisi saat toko mengonfirmasi. */}
         {nota.jatuhTempo && (

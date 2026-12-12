@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AksiNotaTautan } from "@/components/nota/aksi-nota-tautan";
 import type { ProdukSelisih } from "@/components/nota/panel-konfirmasi";
 import { StrukNota } from "@/components/nota/struk-nota";
+import { KakiCetak, KopCetak, TombolCetak } from "@/components/nota/tombol-cetak";
 import { kelasTombol } from "@/components/ui/gaya";
 import { Ikon } from "@/components/ui/ikon";
 import { KerangkaTautan, TautanTidakBerlaku } from "@/components/nota/kerangka-tautan";
@@ -27,7 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
   const nota = await lihatTautan(token);
   return {
-    title: nota ? `Nota ${nota.nomor} · TitipJual` : "Tautan tidak berlaku · TitipJual",
+    // Judul dokumen menjadi nama file bawaan saat disimpan sebagai PDF.
+    title: nota ? `Nota ${nota.nomor} · ${nota.namaToko} · TitipJual` : "Tautan tidak berlaku · TitipJual",
     robots: { index: false, follow: false },
   };
 }
@@ -58,7 +60,8 @@ export default async function HalamanNotaTautan({ params, searchParams }: Props)
         <TautanTidakBerlaku />
       ) : (
         <>
-          <header>
+          <KopCetak />
+          <header className="print:hidden">
             <p className="text-[13px] font-bold text-aksen-tua">Dari {nota.namaUmkm}</p>
             <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">
               {nota.status === "menunggu_konfirmasi" ? "Konfirmasi hitung sisa" : "Nota setoran"}
@@ -66,13 +69,16 @@ export default async function HalamanNotaTautan({ params, searchParams }: Props)
           </header>
 
           {typeof berhasil === "string" && PESAN_BERHASIL[berhasil] && (
-            <Pesan jenis="sukses">{PESAN_BERHASIL[berhasil]}</Pesan>
+            <Pesan jenis="sukses" className="print:hidden">
+              {PESAN_BERHASIL[berhasil]}
+            </Pesan>
           )}
 
           <StrukNota nota={nota} peran="toko" />
+          <TombolCetak />
 
           {nota.tokoTerdaftar ? (
-            <div className="grid gap-3">
+            <div className="grid gap-3 print:hidden">
               <Pesan jenis="info">Nota ini untuk {nota.namaToko}, yang punya akun TitipJual.</Pesan>
               <Link href="/masuk?lanjut=/toko/setoran" className={kelasTombol("utama", true)}>
                 <Ikon nama="akun" />
@@ -80,7 +86,7 @@ export default async function HalamanNotaTautan({ params, searchParams }: Props)
               </Link>
             </div>
           ) : (
-            <div className="grid gap-3">
+            <div className="grid gap-3 print:hidden">
               <AksiNotaTautan
                 token={token}
                 nomor={nota.nomor}
@@ -107,6 +113,7 @@ export default async function HalamanNotaTautan({ params, searchParams }: Props)
               )}
             </div>
           )}
+          <KakiCetak />
         </>
       )}
     </KerangkaTautan>

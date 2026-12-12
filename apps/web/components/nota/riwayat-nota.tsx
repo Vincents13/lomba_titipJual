@@ -29,7 +29,7 @@ const DENGAN_ALASAN = new Set<PeristiwaNota["jenis"]>(["disanggah", "direvisi", 
 // Riwayat nota urut waktu. Tidak bergantung peran: dipakai UMKM dan toko.
 export function RiwayatNota({ peristiwa }: { peristiwa: PeristiwaNota[] }) {
   return (
-    <Kartu className="grid gap-3 lg:p-5">
+    <Kartu className="grid gap-3 lg:p-5 print:bg-white print:px-0 print:text-black print:shadow-none print:**:text-black">
       <h2 className="text-base font-bold">Riwayat</h2>
       <ol className="grid gap-3">
         {peristiwa.map((p, i) => (
