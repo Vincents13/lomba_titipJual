@@ -6,6 +6,7 @@ import { Kartu } from "@/components/ui/kartu";
 import { gabung } from "@/components/ui/gaya";
 import { KeadaanKosong } from "@/components/ui/keadaan-kosong";
 import { rupiah } from "@/lib/format/angka";
+import { tandaiSudahBayar } from "@/server/nota/actions";
 import { adalahFilterNota, ambilNota, daftarNota } from "@/server/nota/queries";
 
 export const metadata: Metadata = { title: "Setoran · TitipJual" };
@@ -75,7 +76,8 @@ export default async function HalamanSetoranToko({
               {/* key: form baru (metode, foto, catatan, galat kosong) setiap kali nota terpilih berganti. */}
               <FormBayar
                 key={detailBayar.id}
-                notaId={detailBayar.id}
+                aksi={tandaiSudahBayar}
+                isian={{ notaId: detailBayar.id }}
                 nomor={detailBayar.nomor}
                 total={detailBayar.total}
                 statusTampil={detailBayar.statusTampil}

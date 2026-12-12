@@ -271,3 +271,18 @@ export async function tandaiSudahBayar(_sebelumnya: StatusBayar, formData: FormD
   segarkanToko(notaId);
   redirect(`/toko/nota/${notaId}?dibayar=1`);
 }
+
+// ---------------------------------------------------------------------------
+// UMKM: buat tautan nota WA
+// ---------------------------------------------------------------------------
+
+// Dipanggil langsung dari tombol Bagikan/Salin (bukan form). Token mentah hanya dikembalikan
+// di respons ini; tidak ditulis ke log, URL halaman UMKM, atau revalidatePath.
+export async function buatTautanNota(notaId: string): Promise<{ token?: string; pesan?: string }> {
+  await wajibPeran("umkm");
+  if (!adalahUuid(notaId)) return { pesan: "Nota tidak ditemukan." };
+  const supabase = await buatKlienServer();
+  const { data, error } = await supabase.rpc("buat_tautan_nota", { p_nota_id: notaId });
+  if (error || !data) return { pesan: error ? pesanDariDatabase(error) : PESAN_GAGAL };
+  return { token: data };
+}

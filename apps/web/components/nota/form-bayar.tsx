@@ -8,11 +8,13 @@ import { PilihFoto } from "@/components/ui/pilih-foto";
 import { Pesan } from "@/components/ui/pesan";
 import { rupiah } from "@/lib/format/angka";
 import type { StatusTampilNota } from "@/lib/nota";
-import { tandaiSudahBayar, type StatusBayar } from "@/server/nota/actions";
+import type { StatusBayar } from "@/server/nota/actions";
 import { LencanaNota } from "./lencana-nota";
 
 type Props = {
-  notaId: string;
+  aksi: (sebelumnya: StatusBayar, formData: FormData) => Promise<StatusBayar>;
+  // Isian tersembunyi, misalnya { notaId } untuk toko berakun atau { token } untuk halaman tautan.
+  isian: Record<string, string>;
   nomor: string;
   total: number;
   statusTampil: StatusTampilNota;
@@ -20,13 +22,25 @@ type Props = {
   alasanBelumDiterima: string | null;
   // false di dalam Lembar, yang sudah berjudul "Bayar nota <nomor>".
   denganKepalaKecil?: boolean;
+  // false di halaman tautan: tandai bayar tanpa login tidak memakai bukti (keputusan 12 Des).
+  denganBukti?: boolean;
 };
 
-// Form tandai sudah dibayar (frame 04). Dipakai di Kartu halaman Setoran dan di Lembar
-// detail nota. Dikirim lewat onSubmit + startTransition (bukan <form action>) supaya form
-// tidak direset React saat server menolak: metode, foto, dan catatan tetap terisi.
-export function FormBayar({ notaId, nomor, total, statusTampil, alasanBelumDiterima, denganKepalaKecil = true }: Props) {
-  const [status, kirimAksi, sedangKirim] = useActionState<StatusBayar, FormData>(tandaiSudahBayar, {});
+// Form tandai sudah dibayar (frame 04). Dipakai di Kartu halaman Setoran, di Lembar detail
+// nota toko, dan di halaman tautan toko mandiri (tanpa bukti). Dikirim lewat onSubmit +
+// startTransition (bukan <form action>) supaya form tidak direset React saat server menolak:
+// metode, foto, dan catatan tetap terisi.
+export function FormBayar({
+  aksi,
+  isian,
+  nomor,
+  total,
+  statusTampil,
+  alasanBelumDiterima,
+  denganKepalaKecil = true,
+  denganBukti = true,
+}: Props) {
+  const [status, kirimAksi, sedangKirim] = useActionState<StatusBayar, FormData>(aksi, {});
   const [metode, setMetode] = useState<"transfer" | "tunai">("transfer");
   const idCatatan = useId();
 
@@ -39,7 +53,9 @@ export function FormBayar({ notaId, nomor, total, statusTampil, alasanBelumDiter
 
   return (
     <form onSubmit={kirim} noValidate className="grid gap-4">
-      <input type="hidden" name="notaId" value={notaId} />
+      {Object.entries(isian).map(([nama, nilai]) => (
+        <input key={nama} type="hidden" name={nama} value={nilai} />
+      ))}
       <div className="grid gap-1">
         {denganKepalaKecil && <p className="text-[13px] font-bold text-aksen-tua">Bayar nota {nomor}</p>}
         <p className="text-[32px] leading-10 font-extrabold tabular-nums">{rupiah(total)}</p>
@@ -78,7 +94,7 @@ export function FormBayar({ notaId, nomor, total, statusTampil, alasanBelumDiter
       </div>
 
       {/* Tunai: input file dilepas dari form sehingga tidak ikut terkirim. */}
-      {metode === "transfer" && (
+      {denganBukti && metode === "transfer" && (
         <PilihFoto nama="bukti" judul="Unggah bukti transfer" keterangan="Opsional · JPG atau PNG" galat={status.galatBukti} />
       )}
 

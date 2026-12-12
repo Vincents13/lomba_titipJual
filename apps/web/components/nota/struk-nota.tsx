@@ -27,8 +27,26 @@ function Baris({ label, children, tebal }: { label: string; children: ReactNode;
   );
 }
 
-// Struk nota setoran (frame 07). Tidak bergantung peran: dipakai UMKM dan toko.
-export function StrukNota({ nota, peran }: { nota: DetailNota; peran: PeranNota }) {
+// Bagian DetailNota yang ditampilkan struk. Halaman tautan publik membangunnya dari
+// lihat_tautan_nota (tanpa lokasi, catatan, dan waktu lunas).
+export type DataStruk = Pick<
+  DetailNota,
+  | "nomor"
+  | "dihitungPada"
+  | "versi"
+  | "namaToko"
+  | "namaUmkm"
+  | "baris"
+  | "total"
+  | "statusTampil"
+  | "jatuhTempo"
+  | "lunasPada"
+  | "statusLokasi"
+  | "catatan"
+>;
+
+// Struk nota setoran (frame 07). Tidak bergantung peran: dipakai UMKM, toko, dan halaman tautan.
+export function StrukNota({ nota, peran }: { nota: DataStruk; peran: PeranNota }) {
   const banyakProduk = nota.baris.length > 1;
 
   return (
@@ -102,7 +120,8 @@ export function StrukNota({ nota, peran }: { nota: DetailNota; peran: PeranNota 
 
       <div className="grid gap-1.5 text-sm">
         <LencanaNota status={nota.statusTampil} peran={peran} />
-        {nota.dikonfirmasiPada && nota.jatuhTempo && (
+        {/* jatuh_tempo hanya terisi saat toko mengonfirmasi. */}
+        {nota.jatuhTempo && (
           <p className="text-redup">Jatuh tempo {tanggalPendek(nota.jatuhTempo)}</p>
         )}
         {nota.lunasPada && <p className="text-redup">Lunas {tanggalJam(nota.lunasPada)}</p>}

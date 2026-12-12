@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TautanKembali } from "@/components/kemitraan/rincian-kontrak";
 import { AksiNotaUmkm } from "@/components/nota/aksi-nota-umkm";
+import { BagikanTautan } from "@/components/nota/bagikan-tautan";
 import { RiwayatNota } from "@/components/nota/riwayat-nota";
 import { StrukNota } from "@/components/nota/struk-nota";
 import { TataLetakNota } from "@/components/nota/tata-letak-nota";
 import { Pesan } from "@/components/ui/pesan";
 import { adalahUuid } from "@/lib/kemitraan/skema";
 import { ambilNota } from "@/server/nota/queries";
+import { ambilInfoBagikan } from "@/server/tautan/queries";
 
 export const metadata: Metadata = { title: "Nota setoran · TitipJual" };
 
@@ -23,6 +25,8 @@ export default async function HalamanNotaUmkm({
   if (!adalahUuid(id)) notFound();
   const nota = await ambilNota("umkm", id);
   if (!nota) notFound();
+  // Bagikan tautan untuk semua status kecuali lunas. Kepemilikan diperiksa lagi di dalamnya.
+  const bagikan = nota.status === "lunas" ? null : await ambilInfoBagikan(nota.id);
 
   return (
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10">
@@ -55,6 +59,20 @@ export default async function HalamanNotaUmkm({
           />
         }
         riwayat={<RiwayatNota peristiwa={nota.peristiwa} />}
+        tambahan={
+          bagikan && (
+            <BagikanTautan
+              notaId={nota.id}
+              nomor={nota.nomor}
+              total={nota.total}
+              namaToko={nota.namaToko}
+              namaUmkm={nota.namaUmkm}
+              tokoTerdaftar={bagikan.tokoTerdaftar}
+              noWa={bagikan.noWa}
+              tautanAktif={bagikan.tautanAktif}
+            />
+          )
+        }
       />
     </main>
   );
