@@ -5,8 +5,8 @@ import type { ProdukSelisih } from "@/components/nota/panel-konfirmasi";
 import { StrukNota } from "@/components/nota/struk-nota";
 import { kelasTombol } from "@/components/ui/gaya";
 import { Ikon } from "@/components/ui/ikon";
-import { KeadaanKosong } from "@/components/ui/keadaan-kosong";
-import { Logo } from "@/components/ui/logo";
+import { KerangkaTautan, TautanTidakBerlaku } from "@/components/nota/kerangka-tautan";
+import { Kartu } from "@/components/ui/kartu";
 import { Pesan } from "@/components/ui/pesan";
 import { lihatTautan, type NotaTautan } from "@/server/tautan/queries";
 
@@ -53,55 +53,62 @@ export default async function HalamanNotaTautan({ params, searchParams }: Props)
   const nota = await lihatTautan(token);
 
   return (
-    <div data-peran="toko" className="min-h-dvh bg-krem">
-      <main className="mx-auto grid w-full max-w-[560px] gap-4 px-4 pt-5 pb-10">
-        <Logo />
-        {!nota ? (
-          <KeadaanKosong
-            ikon="nota"
-            judul="Tautan tidak berlaku"
-            deskripsi="Minta tautan baru ke UMKM yang mengirim nota ini."
-          />
-        ) : (
-          <>
-            <header>
-              <p className="text-[13px] font-bold text-aksen-tua">Dari {nota.namaUmkm}</p>
-              <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">
-                {nota.status === "menunggu_konfirmasi" ? "Konfirmasi hitung sisa" : "Nota setoran"}
-              </h1>
-            </header>
+    <KerangkaTautan>
+      {!nota ? (
+        <TautanTidakBerlaku />
+      ) : (
+        <>
+          <header>
+            <p className="text-[13px] font-bold text-aksen-tua">Dari {nota.namaUmkm}</p>
+            <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">
+              {nota.status === "menunggu_konfirmasi" ? "Konfirmasi hitung sisa" : "Nota setoran"}
+            </h1>
+          </header>
 
-            {typeof berhasil === "string" && PESAN_BERHASIL[berhasil] && (
-              <Pesan jenis="sukses">{PESAN_BERHASIL[berhasil]}</Pesan>
-            )}
+          {typeof berhasil === "string" && PESAN_BERHASIL[berhasil] && (
+            <Pesan jenis="sukses">{PESAN_BERHASIL[berhasil]}</Pesan>
+          )}
 
-            <StrukNota nota={nota} peran="toko" />
+          <StrukNota nota={nota} peran="toko" />
 
-            {nota.tokoTerdaftar ? (
-              <div className="grid gap-3">
-                <Pesan jenis="info">Nota ini untuk {nota.namaToko}, yang punya akun TitipJual.</Pesan>
-                <Link href="/masuk?lanjut=/toko/setoran" className={kelasTombol("utama", true)}>
-                  <Ikon nama="akun" />
-                  Masuk untuk menanggapi
-                </Link>
-              </div>
-            ) : (
-              <div className="grid gap-3">
-                <AksiNotaTautan
-                  token={token}
-                  nomor={nota.nomor}
-                  total={nota.total}
-                  versi={nota.versi}
-                  status={nota.status}
-                  statusTampil={nota.statusTampil}
-                  produk={produkSelisih(nota)}
-                />
-                {/* TODO P7c: tawaran klaim profil untuk toko mandiri yang belum diklaim (nota.sudahDiklaim false). */}
-              </div>
-            )}
-          </>
-        )}
-      </main>
-    </div>
+          {nota.tokoTerdaftar ? (
+            <div className="grid gap-3">
+              <Pesan jenis="info">Nota ini untuk {nota.namaToko}, yang punya akun TitipJual.</Pesan>
+              <Link href="/masuk?lanjut=/toko/setoran" className={kelasTombol("utama", true)}>
+                <Ikon nama="akun" />
+                Masuk untuk menanggapi
+              </Link>
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              <AksiNotaTautan
+                token={token}
+                nomor={nota.nomor}
+                total={nota.total}
+                versi={nota.versi}
+                status={nota.status}
+                statusTampil={nota.statusTampil}
+                produk={produkSelisih(nota)}
+              />
+              {!nota.sudahDiklaim && (
+                <Kartu className="grid gap-1.5 lg:p-5">
+                  <h2 className="text-base font-bold">Punya toko sendiri?</h2>
+                  <p className="text-sm text-redup">
+                    Klaim profil {nota.namaToko} di TitipJual untuk menerima titipan dari UMKM lain.
+                  </p>
+                  <Link
+                    href={`/n/${token}/klaim`}
+                    className={kelasTombol("teks", false, "justify-self-start")}
+                  >
+                    Klaim profil
+                    <Ikon nama="panahKanan" ukuran={18} />
+                  </Link>
+                </Kartu>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </KerangkaTautan>
   );
 }

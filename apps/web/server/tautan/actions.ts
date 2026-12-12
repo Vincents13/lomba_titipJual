@@ -1,14 +1,15 @@
 "use server";
 
-// Server Action halaman tautan nota /n/[token] (tanpa login, hanya toko mandiri). Hanya
-// memvalidasi bentuk isian; token, status, versi, dan jenis toko dijaga fungsi database.
-// Token tidak pernah ditulis ke log.
+// Server Action halaman tautan nota /n/[token] (aksi tanpa login, hanya toko mandiri) dan
+// klaim profil /n/[token]/klaim (akun toko yang masuk). Hanya memvalidasi bentuk isian; token,
+// status, versi, jenis toko, dan hak klaim dijaga fungsi database. Token tidak ditulis ke log.
 
 import { redirect } from "next/navigation";
 import type { Enums } from "@/lib/supabase/database.types";
 import type { StatusAksiNota, StatusBayar } from "@/server/nota/actions";
 import { adalahToken, lihatTautan } from "@/server/tautan/queries";
 import { konfirmasiLewatTautanRpc, sanggahLewatTautanRpc, tandaiBayarLewatTautanRpc } from "@/server/tautan/rpc";
+import { buatKlienServer } from "@/server/supabase/server";
 
 const PESAN_TAUTAN = "Tautan tidak berlaku. Minta tautan baru ke UMKM.";
 
@@ -99,4 +100,19 @@ export async function tandaiBayarLewatTautan(_sebelumnya: StatusBayar, formData:
   const hasil = await tandaiBayarLewatTautanRpc(token, metode, catatan === "" ? undefined : catatan);
   if (!hasil.ok) return { pesan: hasil.pesan };
   redirect(`/n/${token}?berhasil=bayar`);
+}
+
+// Klaim profil toko mandiri oleh akun toko yang sedang masuk. Memakai klien server pengguna
+// (bukan admin): klaim_toko_mandiri memeriksa sendiri peran toko, profil toko, dan tautan.
+export async function klaimTokoMandiri(_sebelumnya: StatusAksiNota, formData: FormData): Promise<StatusAksiNota> {
+  const token = formData.get("token");
+  if (!adalahToken(token)) return { pesan: PESAN_TAUTAN };
+  const supabase = await buatKlienServer();
+  const { error } = await supabase.rpc("klaim_toko_mandiri", { p_token: token });
+  if (error) {
+    if (error.code === "P0001" || error.code === "22023") return { pesan: error.message };
+    if (error.code === "42501") return { pesan: "Kamu tidak punya akses untuk melakukan ini." };
+    return { pesan: "Gagal menyimpan. Periksa koneksi internet, lalu coba lagi." };
+  }
+  redirect(`/n/${token}/klaim?berhasil=1`);
 }

@@ -158,3 +158,18 @@ export async function ambilInfoBagikan(notaId: string): Promise<InfoBagikan | nu
       : null,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Klaim profil toko mandiri
+// ---------------------------------------------------------------------------
+
+// Apakah toko mandiri ini diklaim oleh pengguna tertentu. Id toko pengklaim hanya dibandingkan
+// di server dan tidak pernah dikirim ke browser. Dipanggil setelah lihatTautan berhasil.
+export async function diklaimOleh(tokoMandiriId: string, penggunaId: string): Promise<boolean> {
+  const { data } = await buatKlienAdmin()
+    .from("toko_mandiri")
+    .select("diklaim_toko_id")
+    .eq("id", tokoMandiriId)
+    .maybeSingle();
+  return data?.diklaim_toko_id === penggunaId;
+}
