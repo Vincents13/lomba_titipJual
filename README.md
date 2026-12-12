@@ -122,3 +122,8 @@ Halaman `/umkm/akun/produk` membaca katalog dan modal milik UMKM. Tambah produk 
 
 ### Tahap 7 — label dan reputasi
 Label aktif memakai batas pengaturan, riwayat satu kali per akun, serta pemicu perubahan profil/pengantaran/nota. Migrasi memberi label pada akun lokal yang sudah memenuhi syarat. `rawat_label_merintis()` hanya untuk service_role; jadwalkan bersama job harian tim agar perubahan akibat waktu/pengaturan juga diproses. Label kedaluwarsa langsung tidak tampil. Katalog toko memiliki filter Sedang Merintis. Reputasi agregat 90 hari, minimal 5 nota; usulan penyebut laku dan nota terlambat belum dibayar masih menunggu konfirmasi tim (PRD). Integrasi peristiwa nota dan pembayaran perlu diuji bersama modul Matthew.
+
+
+### Tahap 10D.2 — Profil publik dan pengajuan
+
+Profil publik `/profil/umkm/[id]` dan `/profil/toko/[id]` dapat dibuka tanpa login, memakai RLS dan kolom katalog publik saja. Katalog UMKM hanya memuat produk aktif, dengan pagination 24 produk; modal, omzet, kontak akun, dan pin privat tidak dibaca. Tautan tersedia pada Akun kedua peran, katalog toko, dan detail toko. Detail toko menautkan pengajuan ke route kemitraan Vincent jika menerima titipan. Harga dan kontrak tetap diproses modul kemitraan. Tidak ada migrasi baru. Uji kedua profil dengan dan tanpa sesi, ID tidak valid, produk nonaktif, dan saklar penerimaan toko.

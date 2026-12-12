@@ -92,6 +92,12 @@ export function NavigasiAplikasi({ peran }: { peran: Peran }) {
   const pathname = usePathname();
   const menu = peran === "umkm" ? MENU_UMKM : MENU_TOKO;
 
+  const menuTambahan: Menu[] = peran === "umkm"
+    ? [{ nama: "Kemitraan", namaPendek: "Mitra", href: "/umkm/kemitraan", ikon: "dokumen", tersedia: true },
+       { nama: "Toko mandiri", namaPendek: "Mandiri", href: "/umkm/toko-mandiri", ikon: "toko", tersedia: true }]
+    : [{ nama: "Pengajuan", namaPendek: "Pengajuan", href: "/toko/pengajuan", ikon: "dokumen", tersedia: true },
+       { nama: "Aturan titipan", namaPendek: "Aturan", href: "/toko/profil", ikon: "toko", tersedia: true }];
+
   function aktif(href: string) {
     if (href === `/${peran}`) {
       return pathname === href;
@@ -149,13 +155,15 @@ export function NavigasiAplikasi({ peran }: { peran: Peran }) {
   return (
     <>
       {/* Sidebar untuk laptop dan desktop */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-garis bg-white p-4 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col overflow-y-auto border-r border-garis bg-white p-4 lg:flex">
         <Link href={`/${peran}`} className="mb-8 px-2 py-2">
           <Logo kecil />
         </Link>
 
         <nav className="flex flex-col gap-2" aria-label="Navigasi utama">
           {menu.map((item) => renderMenu(item, false))}
+          <div className="my-1 border-t border-garis" />
+          {menuTambahan.map((item) => renderMenu(item, false))}
         </nav>
 
         <div className="mt-auto border-t border-garis px-3 pt-4">

@@ -37,6 +37,7 @@ export default async function AkunUmkm() {
     <Link href="/umkm/kemitraan"><Kartu className="flex min-h-16 items-center gap-3"><Ikon nama="dokumen" className="text-aksen"/><div className="flex-1"><h2 className="font-bold">Kemitraan</h2><p className="text-sm text-redup">Ajukan titip ke toko, kontrak, dan chat</p></div><Ikon nama="chevronKanan"/></Kartu></Link>
     <Link href="/umkm/toko-mandiri"><Kartu className="flex min-h-16 items-center gap-3"><Ikon nama="toko" className="text-aksen"/><div className="flex-1"><h2 className="font-bold">Toko mandiri</h2><p className="text-sm text-redup">Toko langganan tanpa akun dan kesepakatannya</p></div><Ikon nama="chevronKanan"/></Kartu></Link>
     <Link href="/umkm/akun/verifikasi" className="flex min-h-16 items-center gap-3 rounded-2xl bg-white p-4 shadow-halus"><Ikon nama="lencana" className="text-aksen" /><span className="flex-1"><span className="block font-bold">Verifikasi akun</span><span className="block text-sm text-redup">{teksVerifikasi}</span></span><Ikon nama="chevronKanan" /></Link>
+    <Link href={`/profil/umkm/${pengguna.id}`} className="block rounded-2xl bg-white p-4 font-bold text-aksen-tua">Lihat profil publik →</Link>
     <Link href="/umkm/akun/profil" className="block rounded-2xl bg-white p-4 font-bold text-aksen-tua">Ubah profil usaha →</Link>
     <form action={keluar}><button className="min-h-12 text-sm font-bold text-bahaya">Keluar</button></form>
   </main>;

@@ -32,6 +32,7 @@ export default async function AkunToko() {
         <p className="text-sm text-redup">{LABEL_JENIS_TOKO[toko.jenis]} · {toko.alamat}, {toko.kota}</p>
       </section>
     <Link href="/toko/pengajuan" className="flex min-h-16 items-center gap-3 rounded-2xl bg-white p-4 shadow-halus"><Ikon nama="dokumen" className="text-aksen" /><span className="flex-1"><span className="block font-bold">Pengajuan titip dan kontrak</span><span className="block text-sm text-redup">Jawab pengajuan UMKM, kontrak, dan chat</span></span><Ikon nama="chevronKanan" /></Link>
+    <Link href={`/profil/toko/${pengguna.id}`} className="block rounded-2xl bg-white p-4 font-bold text-aksen-tua">Lihat profil publik →</Link>
     <Link href="/toko/akun/profil" className="block rounded-2xl bg-white p-4 font-bold text-aksen-tua">Ubah profil toko →</Link>
       {/* Aturan titipan diatur di satu tempat: /toko/profil (saklar, kategori, jam buka, pengunjung, retur). */}
       <Link href="/toko/profil" className="flex min-h-16 items-center gap-3 rounded-2xl bg-white p-4 shadow-halus"><Ikon nama="toko" className="text-aksen" /><span className="flex-1"><span className="block font-bold">Aturan menerima titipan</span><span className="block text-sm text-redup">{toko.menerima_titipan ? "Sedang menerima titipan baru" : "Sedang tidak menerima titipan baru"} · kategori, jam buka, pengunjung, retur</span></span><Ikon nama="chevronKanan" /></Link>
