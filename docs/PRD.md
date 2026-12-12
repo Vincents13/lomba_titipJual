@@ -82,6 +82,7 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - **Keputusan pemilik:** surat titip dan hitung sisa tetap tersimpan walau GPS gagal atau izin lokasi ditolak. Lokasi hanya bukti pendukung. Nota sah karena dikonfirmasi toko.
 - **Keputusan pemilik, mengikuti dokumen tim:** setiap kunjungan diberi status lokasi **Sesuai lokasi** jika jarak ke pin toko ≤200 m dengan akurasi GPS ≤100 m, **Di luar area** jika lebih dari 200 m dari pin toko, dan **Lokasi tidak tersedia** jika GPS gagal atau izin ditolak. Batas 200 m dapat diubah melalui pengaturan.
 - Tafsiran teknis untuk kasus yang tidak tertulis di dokumen tim: posisi dengan akurasi lebih buruk dari 100 m diberi status Lokasi tidak tersedia agar kunjungan tidak salah ditandai Di luar area. Toko mandiri yang belum punya pin tetap menyimpan posisi kunjungan tanpa status.
+- **Keputusan pemilik (12 Des), verifikasi lokasi toko:** toko terdaftar mendapat lencana **Lokasi terverifikasi** bila sejak pin toko terakhir diubah ada minimal 3 kunjungan berstatus Sesuai lokasi (surat titip atau hitung sisa, dari UMKM mana pun) yang terjadi di minimal 2 tanggal WIB berbeda. Kunjungan Di luar area dan Lokasi tidak tersedia tidak dihitung. Mengubah pin mencabut verifikasi, dan hitungan mulai lagi dari kunjungan sesudah pin baru. Toko mandiri tidak diverifikasi. Angka 3 dan 2 dapat diubah melalui pengaturan.
 
 ### Konfirmasi dan lunasi
 

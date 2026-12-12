@@ -12,7 +12,8 @@
 -- Token: 24 byte acak dalam hex (48 huruf). Hanya extensions.digest(token, 'sha256') yang
 -- disimpan di nota_tautan.token_hash; token mentah dikembalikan sekali ke UMKM dan tidak pernah
 -- disimpan. Tautan tidak berlaku bila dicabut, kedaluwarsa, sudah 10 kali gagal, atau notanya
--- lunas (job lunas otomatis tidak mencabut tautan, jadi status nota diperiksa langsung).
+-- lunas. Semua jalur lunas, termasuk job lunas otomatis (20261209120000_job_harian.sql), sudah
+-- mencabut tautan; pemeriksaan status lunas di tautan_berlaku adalah pengaman kedua.
 --
 -- Lihat dan aksi tanpa login hanya dapat dipanggil service_role: pemegang tautan tidak punya
 -- sesi, jadi server Next.js memanggilnya dengan kunci rahasia setelah membaca token dari URL.
