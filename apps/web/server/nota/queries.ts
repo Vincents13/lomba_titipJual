@@ -8,7 +8,8 @@ import { buatKlienServer } from "@/server/supabase/server";
 // Query nota dipakai bersama UMKM dan toko (P6). RLS membatasi baris ke para pihak nota;
 // fungsi di sini juga memastikan kemitraannya milik pengguna dengan peran yang diminta.
 
-type Peran = "umkm" | "toko";
+export type PeranNota = "umkm" | "toko";
+type Peran = PeranNota;
 
 // Ambil seluruh baris yang diizinkan RLS, bukan hanya 1000 baris pertama.
 async function semua<T>(
@@ -91,7 +92,14 @@ export type RingkasNota = {
 export async function daftarNota(
   peran: Peran,
   filter: FilterNota,
-): Promise<{ namaSaya: string; hariIni: string; adaNota: boolean; nota: RingkasNota[] }> {
+): Promise<{
+  namaSaya: string;
+  hariIni: string;
+  adaNota: boolean;
+  // Nota yang sudah dikonfirmasi tetapi belum lunas (kepala halaman Setoran toko).
+  belumLunas: { jumlah: number; total: number };
+  nota: RingkasNota[];
+}> {
   const pengguna = await wajibPeran(peran);
   const db = await buatKlienServer();
   const hariIni = keTanggalWib(new Date());
@@ -146,10 +154,18 @@ export async function daftarNota(
       return y.dihitungPada.localeCompare(x.dihitungPada);
     });
 
+  const terkonfirmasiBelumLunas = semuaNota.filter(
+    (n) => n.status === "belum_dibayar" || n.status === "dibayar_menurut_toko" || n.status === "bermasalah",
+  );
+
   return {
     namaSaya: profil.data?.nama ?? pengguna.nama,
     hariIni,
     adaNota: semuaNota.length > 0,
+    belumLunas: {
+      jumlah: terkonfirmasiBelumLunas.length,
+      total: terkonfirmasiBelumLunas.reduce((jumlah, n) => jumlah + n.total, 0),
+    },
     nota: terpilih,
   };
 }
@@ -189,6 +205,17 @@ export type TandaBayar = {
   buktiUrl: string | null;
 };
 
+// Data lembar "Ada yang tidak sesuai" (toko): per produk di nota versi berlaku.
+export type ProdukSanggah = {
+  produkId: string;
+  nama: string;
+  satuan: string;
+  // Total sisa_awal semua item produk ini di nota (batas atas stepper).
+  dititip: number;
+  // Sisa akhir menurut UMKM di versi berlaku (nilai awal stepper).
+  sisaUmkm: number;
+};
+
 export type DetailNota = {
   id: string;
   nomor: string;
@@ -213,6 +240,10 @@ export type DetailNota = {
   // Tanda bayar toko yang masih menunggu tanggapan UMKM.
   tandaBayar: TandaBayar | null;
   lunasOtomatisHari: number;
+  // Alasan "Belum diterima" terakhir, untuk nota berstatus bermasalah.
+  alasanBelumDiterima: string | null;
+  // Hanya diisi untuk toko saat nota menunggu konfirmasi; selain itu kosong.
+  produkSanggah: ProdukSanggah[];
 };
 
 const MENIT_BUKTI = 10;
@@ -321,6 +352,35 @@ export async function ambilNota(peran: Peran, id: string): Promise<DetailNota | 
   }
 
   const hariOtomatis = Number(pengaturan.data?.nilai);
+  const belumDiterima = riwayat.filter((p) => p.jenis === "belum_diterima").at(-1);
+
+  // Lembar sanggah toko: sisa akhir versi UMKM dari nota_input, batas dari total dititip.
+  let produkSanggah: ProdukSanggah[] = [];
+  if (peran === "toko" && n.status === "menunggu_konfirmasi" && versiId) {
+    const { data: input, error: galatInput } = await db
+      .from("nota_input")
+      .select("produk_id, sisa_akhir")
+      .eq("nota_versi_id", versiId);
+    if (galatInput) throw new Error("Data nota gagal dimuat.");
+    const perProduk = new Map<string, ProdukSanggah>();
+    for (const b of barisDb) {
+      const ada = perProduk.get(b.produk_id);
+      if (ada) ada.dititip += b.sisa_awal;
+      else
+        perProduk.set(b.produk_id, {
+          produkId: b.produk_id,
+          nama: b.produk?.nama ?? "Produk",
+          satuan: b.produk?.satuan ?? "unit",
+          dititip: b.sisa_awal,
+          sisaUmkm: 0,
+        });
+    }
+    for (const i of input ?? []) {
+      const p = perProduk.get(i.produk_id);
+      if (p) p.sisaUmkm = i.sisa_akhir;
+    }
+    produkSanggah = [...perProduk.values()].sort((x, y) => x.nama.localeCompare(y.nama, "id"));
+  }
 
   return {
     id: n.id,
@@ -344,6 +404,8 @@ export async function ambilNota(peran: Peran, id: string): Promise<DetailNota | 
     alasanSanggah: n.status === "disanggah" ? (sanggahan?.alasan ?? null) : null,
     tandaBayar,
     lunasOtomatisHari: Number.isInteger(hariOtomatis) && hariOtomatis > 0 ? hariOtomatis : 7,
+    alasanBelumDiterima: n.status === "bermasalah" ? (belumDiterima?.alasan ?? null) : null,
+    produkSanggah,
   };
 }
 

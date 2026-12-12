@@ -1,8 +1,8 @@
 "use server";
 
-// Server Action nota milik UMKM (pembayaran dan revisi hitungan). Memeriksa sesi dan peran sendiri, lalu hanya
-// memvalidasi BENTUK isian. Aturan (status nota, pihak nota, nota lunas final, jumlah penuh)
-// dijaga public.uang_sudah_diterima, public.belum_diterima, dan public.revisi_hitung_sisa.
+// Server Action nota. UMKM: pembayaran dan revisi hitungan. Toko: konfirmasi dan sanggah.
+// Memeriksa sesi dan peran sendiri, lalu hanya memvalidasi BENTUK isian. Aturan (status nota,
+// pihak nota, versi berlaku, nota lunas final, jumlah penuh) dijaga RPC di database.
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -122,4 +122,101 @@ export async function revisiHitungan(_sebelumnya: StatusAksiNota, formData: Form
 
   segarkan(notaId);
   redirect(`/umkm/nota/${notaId}?direvisi=${versiBaru}`);
+}
+
+// ---------------------------------------------------------------------------
+// Toko: konfirmasi dan sanggah
+// ---------------------------------------------------------------------------
+
+function segarkanToko(notaId: string) {
+  revalidatePath(`/toko/nota/${notaId}`);
+  revalidatePath("/toko/setoran");
+  revalidatePath("/toko");
+  segarkan(notaId);
+}
+
+function bacaNotaVersi(formData: FormData): { notaId: string; versi: number } | { pesan: string } {
+  const notaId = formData.get("notaId");
+  if (!adalahUuid(notaId)) return { pesan: "Nota tidak ditemukan." };
+  const versi = bilanganBulat(formData.get("versi"));
+  if (versi === undefined || versi < 1) return { pesan: "Versi nota tidak valid. Muat ulang halaman." };
+  return { notaId, versi };
+}
+
+export async function konfirmasiNota(_sebelumnya: StatusAksiNota, formData: FormData): Promise<StatusAksiNota> {
+  await wajibPeran("toko");
+  const isian = bacaNotaVersi(formData);
+  if ("pesan" in isian) return isian;
+
+  const supabase = await buatKlienServer();
+  const { error } = await supabase.rpc("konfirmasi_nota", { p_nota_id: isian.notaId, p_versi: isian.versi });
+  if (error) return { pesan: pesanDariDatabase(error) };
+
+  segarkanToko(isian.notaId);
+  redirect(`/toko/nota/${isian.notaId}?dikonfirmasi=1`);
+}
+
+// Sanggah dari lembar "Ada yang tidak sesuai". Database hanya menyimpan satu teks alasan, jadi
+// alasan dirangkai di sini dari sisa menurut toko per produk dan catatan. Nama produk dan sisa
+// versi UMKM dibaca dari nota_input versi yang dilihat toko, bukan dari isian browser.
+export async function sanggahNota(_sebelumnya: StatusAksiNota, formData: FormData): Promise<StatusAksiNota> {
+  await wajibPeran("toko");
+  const isian = bacaNotaVersi(formData);
+  if ("pesan" in isian) return isian;
+
+  const catatanMentah = formData.get("catatan");
+  const catatan = typeof catatanMentah === "string" ? catatanMentah.trim() : "";
+  if (catatan.length > 500) return { pesan: "Catatan terlalu panjang." };
+
+  const produk = formData.getAll("produk");
+  const sisa = formData.getAll("sisa");
+  if (sisa.length !== produk.length) return { pesan: "Isi sisa di rak untuk setiap produk." };
+  const menurutToko = new Map<string, number>();
+  for (let i = 0; i < produk.length; i++) {
+    const produkId = produk[i];
+    const nilai = bilanganBulat(sisa[i]);
+    if (!adalahUuid(produkId) || nilai === undefined) {
+      return { pesan: "Sisa di rak harus bilangan bulat 0 atau lebih." };
+    }
+    if (menurutToko.has(produkId)) return { pesan: "Ada produk yang tercantum lebih dari sekali." };
+    menurutToko.set(produkId, nilai);
+  }
+
+  const supabase = await buatKlienServer();
+  const { data: versi } = await supabase
+    .from("nota_versi")
+    .select("id")
+    .eq("nota_id", isian.notaId)
+    .eq("versi", isian.versi)
+    .maybeSingle();
+  if (!versi) return { pesan: "Nota tidak ditemukan." };
+  const { data: input, error: galatInput } = await supabase
+    .from("nota_input")
+    .select("sisa_akhir, produk:produk!nota_input_produk_id_fkey(id, nama)")
+    .eq("nota_versi_id", versi.id);
+  if (galatInput || !input) return { pesan: PESAN_GAGAL };
+
+  const kalimat: string[] = [];
+  for (const i of [...input].sort((x, y) => (x.produk?.nama ?? "").localeCompare(y.produk?.nama ?? "", "id"))) {
+    const toko = i.produk ? menurutToko.get(i.produk.id) : undefined;
+    if (toko !== undefined && toko !== i.sisa_akhir) {
+      kalimat.push(`${i.produk?.nama ?? "Produk"}: sisa di rak menurut toko ${toko}, versi UMKM ${i.sisa_akhir}.`);
+    }
+  }
+  // Titik di akhir catatan dibuang agar tidak menjadi "..".
+  const catatanBersih = catatan.replace(/[.\s]+$/, "");
+  if (catatanBersih) kalimat.push(`Catatan: ${catatanBersih}.`);
+  if (kalimat.length === 0) return { pesan: "Ubah sisa di rak atau tulis catatan dulu." };
+  const alasan = kalimat.join(" ");
+  if (alasan.length > 500) return { pesan: "Catatan terlalu panjang." };
+
+  const { error } = await supabase.rpc("sanggah_nota", {
+    p_nota_id: isian.notaId,
+    p_versi: isian.versi,
+    p_alasan: alasan,
+  });
+  if (error) return { pesan: pesanDariDatabase(error) };
+
+  segarkanToko(isian.notaId);
+  redirect(`/toko/nota/${isian.notaId}?disanggah=1`);
 }

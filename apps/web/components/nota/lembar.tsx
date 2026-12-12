@@ -9,11 +9,14 @@ import { Ikon } from "@/components/ui/ikon";
 export function Lembar({
   terbuka,
   onTutup,
+  kecil,
   judul,
   children,
 }: {
   terbuka: boolean;
   onTutup: () => void;
+  // Label kecil di atas judul, opsional.
+  kecil?: string;
   judul: string;
   children: ReactNode;
 }) {
@@ -40,9 +43,12 @@ export function Lembar({
     >
       <div className="grid gap-4 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 id={idJudul} className="text-lg font-bold">
-            {judul}
-          </h2>
+          <div>
+            {kecil && <p className="text-[13px] font-bold text-aksen-tua">{kecil}</p>}
+            <h2 id={idJudul} className="text-lg font-bold">
+              {judul}
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onTutup}

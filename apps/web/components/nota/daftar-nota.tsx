@@ -4,16 +4,25 @@ import { Ikon } from "@/components/ui/ikon";
 import { rupiah } from "@/lib/format/angka";
 import { tanggalPendek } from "@/lib/format/tanggal";
 import { tambahHari } from "@/lib/nota";
-import type { FilterNota, RingkasNota } from "@/server/nota/queries";
+import type { FilterNota, PeranNota, RingkasNota } from "@/server/nota/queries";
 import { LencanaNota } from "./lencana-nota";
 
-export const CHIP_FILTER: Array<{ nilai: FilterNota; label: string }> = [
-  { nilai: "semua", label: "Semua" },
-  { nilai: "menunggu", label: "Menunggu konfirmasi" },
-  { nilai: "belum_dibayar", label: "Belum dibayar" },
-  { nilai: "lunas", label: "Lunas" },
-  { nilai: "terlambat", label: "Terlambat" },
-];
+export const CHIP_FILTER: Record<PeranNota, Array<{ nilai: FilterNota; label: string }>> = {
+  umkm: [
+    { nilai: "semua", label: "Semua" },
+    { nilai: "menunggu", label: "Menunggu konfirmasi" },
+    { nilai: "belum_dibayar", label: "Belum dibayar" },
+    { nilai: "lunas", label: "Lunas" },
+    { nilai: "terlambat", label: "Terlambat" },
+  ],
+  toko: [
+    { nilai: "semua", label: "Semua" },
+    { nilai: "menunggu", label: "Perlu dikonfirmasi" },
+    { nilai: "belum_dibayar", label: "Belum dibayar" },
+    { nilai: "lunas", label: "Lunas" },
+    { nilai: "terlambat", label: "Terlambat" },
+  ],
+};
 
 // "hari ini", "besok", atau tanggal pendek.
 export function teksJatuhTempo(jatuhTempo: string, hariIni: string): string {
@@ -22,10 +31,10 @@ export function teksJatuhTempo(jatuhTempo: string, hariIni: string): string {
   return tanggalPendek(jatuhTempo);
 }
 
-export function ChipFilterNota({ dasar, aktif }: { dasar: string; aktif: FilterNota }) {
+export function ChipFilterNota({ dasar, aktif, peran }: { dasar: string; aktif: FilterNota; peran: PeranNota }) {
   return (
     <nav aria-label="Saring nota" className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
-      {CHIP_FILTER.map((c) => {
+      {CHIP_FILTER[peran].map((c) => {
         const dipilih = c.nilai === aktif;
         return (
           <Link
@@ -48,16 +57,26 @@ export function ChipFilterNota({ dasar, aktif }: { dasar: string; aktif: FilterN
   );
 }
 
-// Daftar nota (frame 08). HP: baris bertumpuk. Laptop: kolom toko, nomor, jatuh tempo,
-// status, dan total sejajar. Tidak bergantung peran; `dasar` adalah jalur detail nota.
-export function DaftarNota({ nota, hariIni, dasar }: { nota: RingkasNota[]; hariIni: string; dasar: string }) {
+// Daftar nota (frame 08). HP: baris bertumpuk. Laptop: kolom pihak lain, nomor, jatuh tempo,
+// status, dan total sejajar. `peran` hanya menentukan label; `dasar` adalah jalur detail nota.
+export function DaftarNota({
+  nota,
+  hariIni,
+  dasar,
+  peran,
+}: {
+  nota: RingkasNota[];
+  hariIni: string;
+  dasar: string;
+  peran: PeranNota;
+}) {
   return (
     <div className="overflow-hidden rounded-2xl bg-white shadow-halus">
       <div
         className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] gap-4 border-b border-garis px-5 py-3 text-[13px] font-semibold text-redup lg:grid"
         aria-hidden="true"
       >
-        <span>Toko</span>
+        <span>{peran === "umkm" ? "Toko" : "UMKM"}</span>
         <span>Nomor</span>
         <span>Jatuh tempo</span>
         <span>Status</span>
@@ -83,14 +102,14 @@ export function DaftarNota({ nota, hariIni, dasar }: { nota: RingkasNota[]; hari
                       {jatuhTempo && ` · Jatuh tempo ${jatuhTempo}`}
                     </span>
                     <span className="lg:hidden">
-                      <LencanaNota status={n.statusTampil} />
+                      <LencanaNota status={n.statusTampil} peran={peran} />
                     </span>
                   </span>
                 </span>
                 <span className="hidden text-sm lg:block">{n.nomor}</span>
                 <span className="hidden text-sm text-redup lg:block">{jatuhTempo ?? "—"}</span>
                 <span className="hidden lg:block">
-                  <LencanaNota status={n.statusTampil} />
+                  <LencanaNota status={n.statusTampil} peran={peran} />
                 </span>
                 <span className="shrink-0 text-right text-[15px] font-bold tabular-nums">{rupiah(n.total)}</span>
               </Link>

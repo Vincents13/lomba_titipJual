@@ -5,7 +5,7 @@ import { rupiah } from "@/lib/format/angka";
 import { tanggalJam, tanggalPendek } from "@/lib/format/tanggal";
 import { bagianToko } from "@/lib/kemitraan/format";
 import type { StatusLokasi } from "@/lib/nota";
-import type { DetailNota } from "@/server/nota/queries";
+import type { DetailNota, PeranNota } from "@/server/nota/queries";
 import { LencanaNota } from "./lencana-nota";
 
 const formatAngka = new Intl.NumberFormat("id-ID");
@@ -28,7 +28,7 @@ function Baris({ label, children, tebal }: { label: string; children: ReactNode;
 }
 
 // Struk nota setoran (frame 07). Tidak bergantung peran: dipakai UMKM dan toko.
-export function StrukNota({ nota }: { nota: DetailNota }) {
+export function StrukNota({ nota, peran }: { nota: DetailNota; peran: PeranNota }) {
   const banyakProduk = nota.baris.length > 1;
 
   return (
@@ -101,7 +101,7 @@ export function StrukNota({ nota }: { nota: DetailNota }) {
       </div>
 
       <div className="grid gap-1.5 text-sm">
-        <LencanaNota status={nota.statusTampil} />
+        <LencanaNota status={nota.statusTampil} peran={peran} />
         {nota.dikonfirmasiPada && nota.jatuhTempo && (
           <p className="text-redup">Jatuh tempo {tanggalPendek(nota.jatuhTempo)}</p>
         )}

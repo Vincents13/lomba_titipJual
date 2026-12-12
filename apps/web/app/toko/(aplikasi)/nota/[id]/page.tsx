@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { TautanKembali } from "@/components/kemitraan/rincian-kontrak";
+import { AksiNotaToko } from "@/components/nota/aksi-nota-toko";
+import { RiwayatNota } from "@/components/nota/riwayat-nota";
+import { StrukNota } from "@/components/nota/struk-nota";
+import { TataLetakNota } from "@/components/nota/tata-letak-nota";
+import { Pesan } from "@/components/ui/pesan";
+import { tanggalPendek } from "@/lib/format/tanggal";
+import { adalahUuid } from "@/lib/kemitraan/skema";
+import { ambilNota } from "@/server/nota/queries";
+
+export const metadata: Metadata = { title: "Nota setoran · TitipJual" };
+
+// Frame 03. Tata letak sama dengan detail nota UMKM: struk kiri, aksi dan riwayat kanan.
+export default async function HalamanNotaToko({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ dikonfirmasi?: string | string[]; disanggah?: string | string[] }>;
+}) {
+  const [{ id }, { dikonfirmasi, disanggah }] = await Promise.all([params, searchParams]);
+  if (!adalahUuid(id)) notFound();
+  const nota = await ambilNota("toko", id);
+  if (!nota) notFound();
+
+  return (
+    <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10">
+      <TautanKembali href="/toko/setoran">Setoran</TautanKembali>
+      <header>
+        <p className="text-[13px] font-bold text-aksen-tua">Dari {nota.namaUmkm}</p>
+        <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">
+          {nota.status === "menunggu_konfirmasi" ? "Konfirmasi hitung sisa" : "Nota setoran"}
+        </h1>
+      </header>
+
+      {dikonfirmasi === "1" && nota.jatuhTempo && (
+        <Pesan jenis="sukses">Nota dikonfirmasi. Jatuh tempo {tanggalPendek(nota.jatuhTempo)}.</Pesan>
+      )}
+      {disanggah === "1" && <Pesan jenis="sukses">Selisih terkirim ke UMKM.</Pesan>}
+
+      <TataLetakNota
+        struk={<StrukNota nota={nota} peran="toko" />}
+        aksi={
+          <AksiNotaToko
+            notaId={nota.id}
+            versi={nota.versi}
+            status={nota.status}
+            statusTampil={nota.statusTampil}
+            jatuhTempo={nota.jatuhTempo}
+            tandaBayar={nota.tandaBayar}
+            lunasOtomatisHari={nota.lunasOtomatisHari}
+            lunasPada={nota.lunasPada}
+            alasanBelumDiterima={nota.alasanBelumDiterima}
+            tautanChat={`/toko/pengajuan/${nota.kemitraanId}`}
+            produkSanggah={nota.produkSanggah}
+          />
+        }
+        riwayat={<RiwayatNota peristiwa={nota.peristiwa} />}
+      />
+    </main>
+  );
+}

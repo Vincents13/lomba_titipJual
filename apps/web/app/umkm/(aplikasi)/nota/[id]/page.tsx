@@ -42,7 +42,7 @@ export default async function HalamanNotaUmkm({
       )}
 
       <TataLetakNota
-        struk={<StrukNota nota={nota} />}
+        struk={<StrukNota nota={nota} peran="umkm" />}
         aksi={
           <AksiNotaUmkm
             notaId={nota.id}

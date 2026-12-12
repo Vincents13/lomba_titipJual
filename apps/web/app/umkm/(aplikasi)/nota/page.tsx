@@ -39,13 +39,13 @@ export default async function HalamanDaftarNota({
         />
       ) : (
         <>
-          <ChipFilterNota dasar="/umkm/nota" aktif={filter} />
+          <ChipFilterNota dasar="/umkm/nota" aktif={filter} peran="umkm" />
           {nota.length === 0 ? (
             <p className="rounded-2xl bg-white px-4 py-8 text-center text-sm text-redup shadow-halus">
               Tidak ada nota dengan status ini.
             </p>
           ) : (
-            <DaftarNota nota={nota} hariIni={hariIni} dasar="/umkm/nota" />
+            <DaftarNota nota={nota} hariIni={hariIni} dasar="/umkm/nota" peran="umkm" />
           )}
         </>
       )}
