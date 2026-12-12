@@ -664,6 +664,9 @@ isOneToOne: false
 "buat_surat_titip":
 { Args: { "p_akurasi": number,"p_catatan": string,"p_id_permintaan": string,"p_item": Json,"p_kemitraan_id": string,"p_lat": number,"p_lng": number }; Returns: string
                            },
+"buat_tautan_nota":
+{ Args: { "p_nota_id": string }; Returns: string
+                           },
 "cari_toko_radius":
 { Args: { "p_radius_km": number }; Returns: {
               "id": string,"jarak_m": number,"lat": number,"lng": number
@@ -674,6 +677,12 @@ isOneToOne: false
                            },
 "hitung_sisa":
 { Args: { "p_akurasi": number,"p_catatan": string,"p_id_permintaan": string,"p_input": Json,"p_kemitraan_id": string,"p_lat": number,"p_lng": number }; Returns: string
+                           },
+"klaim_toko_mandiri":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"konfirmasi_lewat_tautan":
+{ Args: { "p_token": string,"p_versi": number }; Returns: Json
                            },
 "konfirmasi_nota":
 { Args: { "p_nota_id": string,"p_versi": number }; Returns: undefined
@@ -708,6 +717,9 @@ isOneToOne: false
               "berlaku_sampai": string,"mulai_pada": string,"umkm_id": string
             }[]
                            },
+"lihat_tautan_nota":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "lokasi_cari_saya":
 { Args: Record<PropertyKey, never>; Returns: {
               "lat": number,"lng": number
@@ -727,6 +739,9 @@ isOneToOne: false
 "revisi_hitung_sisa":
 { Args: { "p_alasan": string,"p_input": Json,"p_nota_id": string,"p_versi": number }; Returns: number
                            },
+"sanggah_lewat_tautan":
+{ Args: { "p_alasan": string,"p_token": string,"p_versi": number }; Returns: Json
+                           },
 "sanggah_nota":
 { Args: { "p_alasan": string,"p_nota_id": string,"p_versi": number }; Returns: undefined
                            },
@@ -738,6 +753,9 @@ isOneToOne: false
                            },
 "simpan_profil_umkm":
 { Args: { "p_kelurahan": string,"p_kota": string,"p_lama_usaha": Database["public"]['Enums']["lama_usaha"],"p_lat"?: number,"p_lng"?: number,"p_nama_usaha": string,"p_rentang_omzet": Database["public"]['Enums']["rentang_omzet"] }; Returns: undefined
+                           },
+"tandai_bayar_lewat_tautan":
+{ Args: { "p_catatan"?: string,"p_metode": Database["public"]['Enums']["metode_bayar"],"p_token": string }; Returns: Json
                            },
 "tandai_sudah_bayar":
 { Args: { "p_bukti_path"?: string,"p_catatan"?: string,"p_metode": Database["public"]['Enums']["metode_bayar"],"p_nota_id": string }; Returns: string

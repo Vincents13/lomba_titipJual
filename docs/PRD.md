@@ -99,6 +99,10 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - **Keputusan pemilik (9 Des):** dua hari sebelum tanggal kedaluwarsa, UMKM dan toko menerima peringatan untuk barang yang masih di rak, misalnya "8 Keripik Tempe kedaluwarsa 20 Des". Satu notifikasi per pengantaran dan dikirim sekali. Batas 1 dan 2 hari disimpan sebagai pengaturan.
 - Tafsiran teknis lunas otomatis: hari dihitung menurut tanggal WIB sejak pembayaran terakhir yang masih menunggu. Bila UMKM menekan Belum diterima lalu toko menandai bayar lagi, hitungan mulai dari awal. Bila job sempat terlewat beberapa hari, hanya pengingat terbaru yang dikirim.
 - Toko mandiri dapat memeriksa, menyetujui, menyanggah, dan menandai sudah membayar untuk satu nota lewat tautan tanpa login. Alur lunasnya sama dengan toko terdaftar. Membuka pratinjau tautan saja tidak mengubah status. Transaksi melalui tautan dikecualikan dari reputasi publik.
+- **Keputusan pemilik (12 Des):** aksi lewat tautan tanpa login (konfirmasi, sanggah, tandai sudah bayar) hanya untuk nota toko mandiri. Nota toko terdaftar yang dibuka lewat tautan hanya bisa dilihat; untuk menanggapi, toko masuk ke akunnya. Ini mencegah UMKM yang memegang tautan mengonfirmasi notanya sendiri.
+- **Keputusan pemilik (12 Des):** klaim profil hanya mencatat bahwa toko mandiri itu kini punya akun toko dan memberi tahu UMKM. Kemitraan dan nota lama tetap tercatat sebagai toko mandiri dan tidak dipindah ke akun toko.
+- **Keputusan pemilik (12 Des):** menandai sudah bayar lewat tautan tidak memakai bukti; toko mandiri hanya memilih cara bayar dan boleh menulis catatan.
+  - Tafsiran teknis: satu tautan aktif per nota (membuat tautan baru mencabut yang lama), berlaku 30 hari dari pengaturan atau sampai nota lunas, dan berhenti berlaku setelah 10 aksi gagal. Semua alasan tautan tidak berlaku memakai pesan yang sama: "Tautan tidak berlaku. Minta tautan baru ke UMKM."
 
 ### Nilai dan demo
 
