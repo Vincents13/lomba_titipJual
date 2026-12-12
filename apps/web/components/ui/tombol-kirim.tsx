@@ -3,13 +3,13 @@
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Ikon, type NamaIkon } from "./ikon";
-import { kelasTombol } from "./gaya";
+import { kelasTombol, type VarianTombol } from "./gaya";
 
 type Props = {
   children: ReactNode;
   ikon?: NamaIkon;
   teksProses?: string;
-  varian?: "utama" | "garis";
+  varian?: VarianTombol;
   penuh?: boolean;
   name?: string;
   value?: string;

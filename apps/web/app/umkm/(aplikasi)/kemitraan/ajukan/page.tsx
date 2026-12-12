@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { TombolTolakAjakan } from "@/components/kemitraan/ajakan";
 import { FormKontrak } from "@/components/kemitraan/form-kontrak";
 import { Lencana } from "@/components/kemitraan/lencana";
 import { TautanKembali } from "@/components/kemitraan/rincian-kontrak";
@@ -9,6 +10,7 @@ import { Pesan } from "@/components/ui/pesan";
 import { LABEL_JENIS_TOKO, LABEL_KATEGORI_PRODUK, type JenisToko, type KategoriProduk } from "@/lib/profil/pilihan";
 import { wajibPeran } from "@/server/auth/sesi";
 import { ajukanKemitraan } from "@/server/kemitraan/actions";
+import { ambilAjakan } from "@/server/kemitraan/ajakan";
 import {
   ambilTokoTujuan,
   aturanReturBawaan,
@@ -21,9 +23,13 @@ export const metadata: Metadata = { title: "Ajukan titip · TitipJual" };
 
 // Ajukan titip ke toko. Tanpa ?toko= tampil daftar toko sementara; nanti halaman detail toko
 // (fitur Cari toko) cukup menautkan ke /umkm/kemitraan/ajukan?toko=<id>.
-export default async function HalamanAjukanTitip({ searchParams }: { searchParams: Promise<{ toko?: string }> }) {
+// ?ajakan=<id> datang dari notifikasi ajakan titip: toko dan produk diambil dari ajakannya.
+export default async function HalamanAjukanTitip({ searchParams }: { searchParams: Promise<{ toko?: string; ajakan?: string }> }) {
   const pengguna = await wajibPeran("umkm");
-  const { toko: tokoId } = await searchParams;
+  const param = await searchParams;
+  const ajakan = param.ajakan ? await ambilAjakan(param.ajakan) : null;
+  if (param.ajakan && !ajakan) notFound();
+  const tokoId = ajakan?.tokoId ?? param.toko;
 
   if (!tokoId) {
     const daftar = await daftarTokoMenerima();
@@ -67,16 +73,49 @@ export default async function HalamanAjukanTitip({ searchParams }: { searchParam
 
   const [produk, aturanBawaan] = await Promise.all([produkAktifUmkm(pengguna.id), aturanReturBawaan()]);
   const kategoriCocok = (k: KategoriProduk) => toko.kategoriDiterima.length === 0 || toko.kategoriDiterima.includes(k);
+  // Produk yang disebut dalam ajakan dicentang sendiri; tanpa ajakan, pilih yang kategorinya cocok.
+  const produkAjakan = ajakan?.produkId && produk.some((p) => p.id === ajakan.produkId) ? ajakan.produkId : null;
+  const terpilih = (p: { id: string; kategori: KategoriProduk }) =>
+    produkAjakan ? p.id === produkAjakan : produk.length === 1 || kategoriCocok(p.kategori);
 
   return (
     <main className="mx-auto grid max-w-3xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10">
-      <TautanKembali href="/umkm/kemitraan/ajukan">Pilih toko lain</TautanKembali>
+      {ajakan ? (
+        <TautanKembali href="/umkm/kemitraan">Kemitraan</TautanKembali>
+      ) : (
+        <TautanKembali href="/umkm/kemitraan/ajukan">Pilih toko lain</TautanKembali>
+      )}
       <header>
         <h1 className="text-2xl leading-8 font-bold tracking-[-0.3px]">Ajukan titip</h1>
         <p className="mt-1 text-sm leading-5 text-redup">
           Isi kontrak versi 1. Kontrak berlaku setelah toko menyetujuinya, dan toko boleh mengusulkan perubahan.
         </p>
       </header>
+
+      {ajakan && ajakan.status === "menunggu" && (
+        <section aria-label="Ajakan dari toko" className="grid gap-2 rounded-2xl border border-aksen bg-aksen-lembut/50 p-4">
+          <p className="flex items-start gap-2 text-[15px] font-bold">
+            <Ikon nama="kirim" className="mt-0.5 shrink-0 text-aksen-tua" />
+            {ajakan.namaToko} mengajakmu menitip{ajakan.namaProduk ? ` ${ajakan.namaProduk}` : ""}
+          </p>
+          {ajakan.pesan && <blockquote className="border-l-2 border-aksen pl-3 text-sm italic">“{ajakan.pesan}”</blockquote>}
+          <p className="text-[13px] leading-[18px] text-redup">
+            Tertarik? Periksa harga setor di bawah lalu kirim pengajuan. Toko tetap perlu menyetujui kontraknya.
+          </p>
+          <div>
+            <TombolTolakAjakan ajakanId={ajakan.id} namaToko={ajakan.namaToko} />
+          </div>
+        </section>
+      )}
+      {ajakan && ajakan.status !== "menunggu" && (
+        <Pesan jenis="info">
+          {ajakan.status === "ditolak"
+            ? "Kamu sudah menolak ajakan ini. Kamu tetap bisa mengajukan titip ke toko ini bila berubah pikiran."
+            : ajakan.status === "kedaluwarsa"
+              ? "Ajakan ini sudah lewat 14 hari. Kamu tetap bisa mengajukan titip ke toko ini."
+              : "Ajakan ini sudah kamu jawab dengan pengajuan."}
+        </Pesan>
+      )}
 
       <section className="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-halus">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-aksen-lembut text-aksen-tua">
@@ -111,7 +150,7 @@ export default async function HalamanAjukanTitip({ searchParams }: { searchParam
         <FormKontrak
           aksi={ajukanKemitraan}
           tersembunyi={{ tokoId: toko.id }}
-          produk={produk.map((p) => ({ ...p, terpilih: produk.length === 1 || kategoriCocok(p.kategori) }))}
+          produk={produk.map((p) => ({ ...p, terpilih: terpilih(p) }))}
           awal={{
             jenisJatuhTempo: "saat_kunjungan",
             jatuhTempoHari: null,

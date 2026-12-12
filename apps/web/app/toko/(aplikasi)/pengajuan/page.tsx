@@ -12,7 +12,7 @@ export default async function HalamanPengajuanToko() {
   const daftar = await daftarKemitraanSaya(pengguna);
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-4 px-4 pt-3 pb-10 lg:px-8 lg:pt-6">
+    <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-3 pb-10 lg:px-8 lg:pt-6">
       <TautanKembali href="/toko">Beranda</TautanKembali>
       <header>
         <h1 className="text-2xl leading-8 font-bold tracking-[-0.3px]">Pengajuan titip</h1>

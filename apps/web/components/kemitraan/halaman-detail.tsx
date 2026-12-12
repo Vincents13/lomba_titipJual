@@ -10,7 +10,7 @@ import type { DetailKemitraan } from "@/server/kemitraan/queries";
 import { Lencana, type NadaLencana } from "./lencana";
 import { IsiVersi, KartuBagian, LencanaVersi, RiwayatVersi, TautanKembali } from "./rincian-kontrak";
 import { PanelChat } from "./panel-chat";
-import { TombolAkhiri, TombolBatalkan, TombolSetujui, TombolTolak } from "./tombol-kontrak";
+import { TanggapiUsulan, TombolAkhiri, TombolBatalkan } from "./tombol-kontrak";
 import { LencanaTerverifikasi } from "@/components/ui/lencana-terverifikasi";
 import { TombolLapor } from "@/components/laporan/tombol-lapor";
 
@@ -129,16 +129,22 @@ export function HalamanDetailKemitraan({
       )}
 
       {bisaUsul && (
-        <section className="sticky bottom-0 z-10 -mx-4 grid gap-2 border-t border-garis bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:rounded-2xl lg:border-0 lg:p-4 lg:shadow-halus">
+        <section className="sticky di-atas-nav z-20 -mx-4 grid gap-2 border-t border-garis bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:rounded-2xl lg:border-0 lg:p-4 lg:shadow-halus">
           {tahap === "perlu_tindakan" && menunggu && (
-            <div className="grid gap-2 lg:grid-cols-2">
-              <TombolSetujui kemitraanId={detail.id} kontrakId={menunggu.id} versi={menunggu.versi} />
-              <TombolTolak
-                kemitraanId={detail.id}
-                kontrakId={menunggu.id}
-                labelTombol={detail.status === "diajukan" && !sayaUmkm ? "Tolak pengajuan" : "Tolak usulan"}
-              />
-            </div>
+            <TanggapiUsulan
+              kemitraanId={detail.id}
+              kontrakId={menunggu.id}
+              versi={menunggu.versi}
+              labelTolak={
+                detail.status !== "diajukan" ? "Tolak usulan" : sayaUmkm ? "Tolak dan batalkan pengajuan" : "Tolak pengajuan"
+              }
+              keteranganTolak={
+                // PRD: UMKM yang menolak usulan balasan toko sebelum kemitraan aktif ikut membatalkan pengajuannya.
+                detail.status === "diajukan" && sayaUmkm
+                  ? "Menolak usulan toko juga membatalkan pengajuan ini. Kamu tetap bisa mengajukan ulang nanti."
+                  : undefined
+              }
+            />
           )}
           <div className="grid gap-1 lg:flex lg:flex-wrap lg:items-center lg:justify-between">
             <Link href={`${dasar}/${detail.id}/ubah`} className={kelasTombol(tahap === "perlu_tindakan" ? "teks" : "garis", true, "lg:w-auto")}>
@@ -149,7 +155,7 @@ export function HalamanDetailKemitraan({
                   ? "Ubah usulan"
                   : "Usulkan perubahan kontrak"}
             </Link>
-            {sayaUmkm && detail.status === "diajukan" && <TombolBatalkan kemitraanId={detail.id} />}
+            {sayaUmkm && detail.status === "diajukan" && tahap !== "perlu_tindakan" && <TombolBatalkan kemitraanId={detail.id} />}
             {detail.status === "aktif" && !menunggu && <TombolAkhiri kemitraanId={detail.id} />}
           </div>
         </section>

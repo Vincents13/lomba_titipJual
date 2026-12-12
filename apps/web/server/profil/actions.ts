@@ -183,6 +183,7 @@ async function prosesProfilToko(
       "nama",
       "jenis",
       "alamat",
+      "keteranganLokasi",
       "kelurahan",
       "kota",
       "komisi",
@@ -196,6 +197,7 @@ async function prosesProfilToko(
     nama: teks(formData, "nama"),
     jenis: teks(formData, "jenis"),
     alamat: teks(formData, "alamat"),
+    keteranganLokasi: teks(formData, "keteranganLokasi"),
     kelurahan: teks(formData, "kelurahan"),
     kota: teks(formData, "kota"),
     kategori,
@@ -235,6 +237,8 @@ async function prosesProfilToko(
     p_jadwal_setor: d.jadwalSetor,
     p_kapasitas_rak: d.kapasitasRak,
     p_foto_depan_path: jalurFoto ?? undefined,
+    // Selalu dikirim: isian kosong menghapus keterangan lama.
+    p_keterangan_lokasi: d.keteranganLokasi ?? "",
   });
   if (error) {
     if (jalurFoto) await hapusFoto(supabase, "toko", jalurFoto);

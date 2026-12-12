@@ -6,12 +6,22 @@ import { rupiah } from "@/lib/format/angka";
 import { kelasMasukan, kelasTombol } from "@/components/ui/gaya";
 import { Ikon } from "@/components/ui/ikon";
 import { LencanaTerverifikasi } from "@/components/ui/lencana-terverifikasi";
+import { AjakTitip } from "@/components/kemitraan/ajakan";
+import { wajibPeran } from "@/server/auth/sesi";
+import { hubunganTokoDenganUmkm } from "@/server/kemitraan/ajakan";
+import { buatKlienServer } from "@/server/supabase/server";
 
 export default async function CariProdukPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const ambil = (k: string) => typeof params[k] === "string" ? params[k] : undefined;
   const hasil = await cariProdukUmkm({ q: ambil("q"), kategori: ambil("kategori"), cocok: ambil("cocok"), halaman: ambil("halaman"), merintis: ambil("merintis") });
   const { produk, total, q, kategori, cocok, halaman, ukuran, merintis } = hasil;
+  const pengguna = await wajibPeran("toko");
+  const db = await buatKlienServer();
+  const [hubungan, { data: tokoSaya }] = await Promise.all([
+    hubunganTokoDenganUmkm(pengguna.id, [...new Set(produk.map(p => p.umkm_id))]),
+    db.from("toko").select("menerima_titipan").eq("id", pengguna.id).maybeSingle(),
+  ]);
   const halamanTotal = Math.max(1, Math.ceil(total / ukuran));
   function tautan(n: number) {
     const p = new URLSearchParams({ halaman: String(n) });
@@ -26,7 +36,7 @@ export default async function CariProdukPage({ searchParams }: { searchParams: P
       <header>
         <p className="text-sm font-semibold text-aksen-tua">Temukan produk lokal</p>
         <h1 className="text-2xl font-bold">Cari produk UMKM</h1>
-        <p className="mt-1 text-sm text-redup">Temukan produk untuk rak tokomu dan lihat perkiraan bagian toko.</p>
+        <p className="mt-1 text-sm text-redup">Temukan produk untuk rak tokomu. Tekan <strong className="font-semibold text-tinta">Ajak titip</strong> agar UMKM-nya mengajukan titip ke tokomu.</p>
       </header>
       <form action="/toko/cari" method="get" className="space-y-4 rounded-2xl bg-white p-4 shadow-halus">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -85,6 +95,7 @@ export default async function CariProdukPage({ searchParams }: { searchParams: P
                 </div>
                 <p className="rounded-lg bg-aksen-lembut p-3 text-sm font-bold text-aksen-lembut-teks">Perkiraan bagian toko {rupiah(p.harga_jual - p.harga_setor_standar)}/{p.satuan}</p>
                 <p className="text-xs text-redup">Harga final mengikuti kesepakatan. PIRT: {p.no_pirt || "Belum dicantumkan"} · Halal: {p.sertifikat_halal || "Belum dicantumkan"}</p>
+                <AjakTitip umkmId={p.umkm_id} produkId={p.id} namaUmkm={p.umkm?.nama_usaha ?? "UMKM"} hubungan={hubungan.get(p.umkm_id)} menerimaTitipan={tokoSaya?.menerima_titipan ?? false} />
               </article>
             ))}
           </div>

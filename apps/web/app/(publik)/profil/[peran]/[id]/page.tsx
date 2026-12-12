@@ -72,7 +72,7 @@ async function ProfilToko({ id, bolehAjukan }: { id: string; bolehAjukan: boolea
   return <>
     <section className="overflow-hidden rounded-2xl bg-white shadow-halus">
       {fotoUrl ? <img src={fotoUrl} alt={`Foto ${t.nama}`} className="h-52 w-full object-cover"/> : <div className="grid h-40 place-items-center bg-garis text-redup"><Ikon nama="toko" ukuran={40}/></div>}
-      <div className="grid gap-2 p-5"><p className="text-sm font-semibold text-aksen-tua">Profil publik toko</p><h1 className="break-words text-2xl font-bold">{t.nama}</h1>{t.terverifikasi_pada && <LencanaTerverifikasi />}<p className="text-sm text-redup">{LABEL_JENIS_TOKO[t.jenis]} · {[t.alamat,t.kelurahan,t.kota].filter(Boolean).join(", ")}</p>
+      <div className="grid gap-2 p-5"><p className="text-sm font-semibold text-aksen-tua">Profil publik toko</p><h1 className="break-words text-2xl font-bold">{t.nama}</h1>{t.terverifikasi_pada && <LencanaTerverifikasi />}<p className="text-sm text-redup">{LABEL_JENIS_TOKO[t.jenis]} · {[t.alamat,t.kelurahan,t.kota].filter(Boolean).join(", ")}</p>{t.keterangan_lokasi && <p className="text-sm">{t.keterangan_lokasi}</p>}
       <div className="flex flex-wrap gap-2"><span className="rounded-md bg-aksen-lembut px-2 py-1 text-xs font-semibold text-aksen-tua">{t.menerima_titipan ? "Menerima titipan" : "Tidak menerima titipan baru"}</span>{t.lokasi_terverifikasi && <span className="rounded-md bg-sukses-latar px-2 py-1 text-xs text-sukses">Lokasi terverifikasi</span>}</div>
       {t.deskripsi && <p className="break-words text-sm">{t.deskripsi}</p>}<p className="font-semibold">{teksReputasi(reputasi, "toko")}</p></div>
     </section>

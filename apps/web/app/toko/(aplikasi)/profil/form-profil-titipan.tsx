@@ -145,7 +145,7 @@ export function FormProfilTitipan({ awal }: { awal: Partial<Record<KolomProfilTi
         </Bagian>
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-4 grid gap-2 border-t border-garis bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:flex lg:items-center lg:justify-end lg:gap-4 lg:rounded-2xl lg:border-0 lg:p-4 lg:shadow-halus">
+      <div className="sticky di-atas-nav z-20 -mx-4 grid gap-2 border-t border-garis bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:flex lg:items-center lg:justify-end lg:gap-4 lg:rounded-2xl lg:border-0 lg:p-4 lg:shadow-halus">
         {status.pesan && <Pesan jenis="galat" className="lg:flex-1">{status.pesan}</Pesan>}
         {status.berhasil && !status.pesan && (
           <Pesan jenis="sukses" className="lg:flex-1">Profil tersimpan.</Pesan>

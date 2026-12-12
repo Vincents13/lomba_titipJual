@@ -163,6 +163,16 @@ export function FormAntar({ aksi, mitra, mitraAwal, hariIni }: Props) {
     </dl>
   );
 
+  // Versi HP dibuat satu baris agar bilah bawah tidak menutupi isian.
+  const ringkasanHp = (
+    <div className="flex items-baseline justify-between gap-3 text-sm">
+      <span className="text-redup tabular-nums">
+        {terisi.length} produk · {formatAngka.format(totalUnit)} unit
+      </span>
+      <span className="text-base font-extrabold tabular-nums">{rupiah(nilaiSetor)}</span>
+    </div>
+  );
+
   const tombol = (
     <button type="submit" disabled={sibuk} aria-busy={sibuk} className={kelasTombol("utama", true)}>
       {sibuk ? (
@@ -250,9 +260,9 @@ export function FormAntar({ aksi, mitra, mitraAwal, hariIni }: Props) {
       </div>
 
       {/* HP: ringkasan dan tombol menempel di bawah, di atas navigasi bawah. */}
-      <div className="sticky bottom-[calc(3.75rem+max(0.25rem,env(safe-area-inset-bottom)))] z-20 -mx-4 lg:hidden">
+      <div className="sticky di-atas-nav z-20 -mx-4 lg:hidden">
         <BilahAksi>
-          {ringkasan}
+          {ringkasanHp}
           {pesanGalat && <Pesan jenis="galat">{pesanGalat}</Pesan>}
           {tombol}
         </BilahAksi>

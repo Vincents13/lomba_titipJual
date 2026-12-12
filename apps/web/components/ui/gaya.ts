@@ -5,7 +5,8 @@ export function gabung(...kelas: Array<string | false | null | undefined>): stri
   return kelas.filter(Boolean).join(" ");
 }
 
-type VarianTombol = "utama" | "garis" | "teks";
+// "bahaya" untuk konfirmasi akhir aksi yang menolak atau membatalkan; "garisBahaya" untuk tombol pembukanya.
+export type VarianTombol = "utama" | "garis" | "teks" | "bahaya" | "garisBahaya";
 
 const DASAR_TOMBOL =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold " +
@@ -16,6 +17,8 @@ const VARIAN_TOMBOL: Record<VarianTombol, string> = {
   utama: "bg-aksen text-white shadow-halus hover:bg-aksen-tua active:bg-aksen-tua",
   garis: "border-[1.5px] border-aksen bg-white text-aksen-tua hover:bg-aksen-lembut active:bg-aksen-lembut",
   teks: "min-h-11 px-2 text-aksen-tua hover:underline",
+  bahaya: "bg-bahaya text-white shadow-halus hover:bg-bahaya/90 active:bg-bahaya/90 focus-visible:outline-bahaya",
+  garisBahaya: "border-[1.5px] border-bahaya/60 bg-white text-bahaya hover:bg-bahaya-latar active:bg-bahaya-latar focus-visible:outline-bahaya",
 };
 
 export function kelasTombol(varian: VarianTombol = "utama", penuh = false, tambahan?: string) {

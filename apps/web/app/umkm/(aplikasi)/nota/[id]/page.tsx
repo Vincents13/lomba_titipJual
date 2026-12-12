@@ -32,7 +32,10 @@ export default async function HalamanNotaUmkm({
   const nota = await ambilNota("umkm", id);
   if (!nota) notFound();
   // Bagikan tautan untuk semua status kecuali lunas. Kepemilikan diperiksa lagi di dalamnya.
-  const bagikan = nota.status === "lunas" ? null : await ambilInfoBagikan(nota.id);
+  // Tautan hanya berguna saat giliran toko: mengonfirmasi hitungan atau membayar. Saat toko sudah
+  // menandai bayar, giliran UMKM mengecek uang, jadi panel bagikan disembunyikan.
+  const bagikan =
+    nota.status === "menunggu_konfirmasi" || nota.status === "belum_dibayar" ? await ambilInfoBagikan(nota.id) : null;
 
   return (
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10 print:max-w-none print:gap-3 print:p-0">

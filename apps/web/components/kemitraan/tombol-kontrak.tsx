@@ -38,13 +38,22 @@ export function TombolSetujui({ kemitraanId, kontrakId, versi }: Id & { kontrakI
 }
 
 // Tolak usulan. Tekan pertama membuka kolom alasan (opsional) agar tidak tertekan tanpa sengaja.
-export function TombolTolak({ kemitraanId, kontrakId, labelTombol }: Id & { kontrakId: string; labelTombol: string }) {
+export function TombolTolak({
+  kemitraanId,
+  kontrakId,
+  labelTombol,
+  keterangan,
+  buka: bukaLuar,
+  setBuka: setBukaLuar,
+}: Id & { kontrakId: string; labelTombol: string; keterangan?: string; buka?: boolean; setBuka?: (v: boolean) => void }) {
   const [status, aksi] = useActionState(tolakKontrak, {});
-  const [buka, setBuka] = useState(false);
+  const [bukaDalam, setBukaDalam] = useState(false);
+  const buka = bukaLuar ?? bukaDalam;
+  const setBuka = setBukaLuar ?? setBukaDalam;
 
   if (!buka) {
     return (
-      <button type="button" onClick={() => setBuka(true)} className={kelasTombol("garis", true)}>
+      <button type="button" onClick={() => setBuka(true)} className={kelasTombol("garisBahaya", true)}>
         <Ikon nama="silang" />
         {labelTombol}
       </button>
@@ -53,6 +62,7 @@ export function TombolTolak({ kemitraanId, kontrakId, labelTombol }: Id & { kont
   return (
     <form action={aksi} className="grid gap-2 rounded-xl border border-garis bg-white p-3">
       <Tersembunyi kemitraanId={kemitraanId} kontrakId={kontrakId} />
+      {keterangan && <p className="text-sm leading-5 font-medium text-bahaya">{keterangan}</p>}
       <label className="grid gap-1.5">
         <span className="text-sm font-semibold">Alasan (opsional)</span>
         <textarea
@@ -68,7 +78,7 @@ export function TombolTolak({ kemitraanId, kontrakId, labelTombol }: Id & { kont
         <button type="button" onClick={() => setBuka(false)} className={kelasTombol("garis", true)}>
           Kembali
         </button>
-        <TombolKirim ikon="silang" teksProses="Menolak…">
+        <TombolKirim ikon="silang" varian="bahaya" teksProses="Menolak…">
           {labelTombol}
         </TombolKirim>
       </div>
@@ -115,7 +125,7 @@ function TombolKonfirmasi({
         <button type="button" onClick={() => setYakin(false)} className={kelasTombol("garis", true)}>
           Tidak jadi
         </button>
-        <TombolKirim teksProses="Memproses…">{labelYakin}</TombolKirim>
+        <TombolKirim varian="bahaya" teksProses="Memproses…">{labelYakin}</TombolKirim>
       </div>
     </form>
   );
@@ -142,5 +152,36 @@ export function TombolAkhiri({ kemitraanId }: { kemitraanId: string }) {
       pertanyaan="Akhiri kemitraan ini? Hanya bisa bila rak sudah kosong dan semua nota lunas. Riwayat tetap tersimpan."
       labelYakin="Ya, akhiri"
     />
+  );
+}
+
+// Setujui dan Tolak untuk usulan yang menunggu jawaban. Saat kolom tolak dibuka, tombol Setujui
+// disembunyikan agar pengguna fokus pada satu keputusan dan tidak salah tekan.
+export function TanggapiUsulan({
+  kemitraanId,
+  kontrakId,
+  versi,
+  labelTolak,
+  keteranganTolak,
+}: {
+  kemitraanId: string;
+  kontrakId: string;
+  versi: number;
+  labelTolak: string;
+  keteranganTolak?: string;
+}) {
+  const [menolak, setMenolak] = useState(false);
+  return (
+    <div className={gabung("grid gap-2", !menolak && "lg:grid-cols-2")}>
+      {!menolak && <TombolSetujui kemitraanId={kemitraanId} kontrakId={kontrakId} versi={versi} />}
+      <TombolTolak
+        kemitraanId={kemitraanId}
+        kontrakId={kontrakId}
+        labelTombol={labelTolak}
+        keterangan={keteranganTolak}
+        buka={menolak}
+        setBuka={setMenolak}
+      />
+    </div>
   );
 }

@@ -5,7 +5,7 @@ import { buatKlienServer } from "@/server/supabase/server";
 import { daftarProdukSaya } from "@/server/produk/queries";
 import { radiusAwal, radiusValid } from "@/lib/cari/radius";
 
-const KOLOM = "id,nama,jenis,alamat,kelurahan,kota,deskripsi,foto_depan_path,menerima_titipan,kategori_diterima,kapasitas_rak,komisi_persen,jam_buka,tipe_pengunjung,jadwal_setor,aturan_retur,lokasi_terverifikasi,terverifikasi_pada" as const;
+const KOLOM = "id,nama,jenis,alamat,keterangan_lokasi,kelurahan,kota,deskripsi,foto_depan_path,menerima_titipan,kategori_diterima,kapasitas_rak,komisi_persen,jam_buka,tipe_pengunjung,jadwal_setor,aturan_retur,lokasi_terverifikasi,terverifikasi_pada" as const;
 export type FilterCari = { produk?: string; radius?: string; jenis?: string; jadwal?: string; pengunjung?: string; urut?: string };
 
 export async function dataCari(filter: FilterCari) {

@@ -26,6 +26,7 @@ import {
 } from "@/lib/auth/skema";
 import { ambilPengguna, wajibMasuk } from "@/server/auth/sesi";
 import { buatKlienServer } from "@/server/supabase/server";
+import { pilihAsalSitus } from "@/lib/auth/asal-situs";
 
 function teksDari(formData: FormData, nama: string): string {
   const nilai = formData.get(nama);
@@ -33,7 +34,7 @@ function teksDari(formData: FormData, nama: string): string {
 }
 
 async function asalSitus(): Promise<string> {
-  return (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  return pilihAsalSitus(process.env.NEXT_PUBLIC_SITE_URL, (await headers()).get("origin"));
 }
 
 export async function masuk(

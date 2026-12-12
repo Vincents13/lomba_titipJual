@@ -8,6 +8,8 @@ import { daftarNotifikasi } from "@/server/notifikasi/queries";
 const IKON_JENIS: Record<string, NamaIkon> = {
   pesan_baru: "chat",
   pengajuan_baru: "dokumen",
+  ajakan_titip: "kirim",
+  ajakan_ditolak: "silang",
   usulan_kontrak: "pensil",
   kontrak_disetujui: "centang",
   kontrak_ditolak: "silang",

@@ -28,6 +28,7 @@ export default async function HalamanProfilAwalToko() {
                 nama: profil.nama,
                 jenis: profil.jenis,
                 alamat: profil.alamat,
+                keteranganLokasi: profil.keteranganLokasi,
                 kelurahan: profil.kelurahan,
                 kota: profil.kota,
                 kategori: profil.kategori.join(","),

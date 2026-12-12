@@ -92,7 +92,8 @@ const MENU_TOKO: Menu[] = [
   },
 ];
 
-export function NavigasiAplikasi({ peran }: { peran: Peran }) {
+// titik: jalur menu yang diberi titik merah karena ada pengajuan atau usulan yang menunggu tanggapan.
+export function NavigasiAplikasi({ peran, titik = [] }: { peran: Peran; titik?: string[] }) {
   const pathname = usePathname();
   const menu = peran === "umkm" ? MENU_UMKM : MENU_TOKO;
 
@@ -124,10 +125,17 @@ export function NavigasiAplikasi({ peran }: { peran: Peran }) {
       !item.tersedia && "cursor-not-allowed opacity-50",
     );
 
+    const adaTitik = titik.includes(item.href);
     const isi = (
       <>
-        <Ikon nama={item.ikon} ukuran={22} />
+        <span className="relative inline-flex">
+          <Ikon nama={item.ikon} ukuran={22} />
+          {adaTitik && (
+            <span aria-hidden className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-bahaya ring-2 ring-white" />
+          )}
+        </span>
         <span>{mobile ? item.namaPendek : item.nama}</span>
+        {adaTitik && <span className="sr-only">(ada yang menunggu tanggapanmu)</span>}
       </>
     );
 
