@@ -10,7 +10,7 @@ export async function profilPublikUmkm(id: string, halaman: number) {
   if (!uuid.test(id)) return null;
   const db = await buatKlienServer();
   const { data: profil, error } = await db.from("umkm")
-    .select("id,nama_usaha,deskripsi,kelurahan,kota").eq("id", id).maybeSingle();
+    .select("id,nama_usaha,deskripsi,kelurahan,kota,terverifikasi_pada").eq("id", id).maybeSingle();
   if (error) throw new Error("Profil publik UMKM gagal dimuat.");
   if (!profil) return null;
   const awal = (halaman - 1) * UKURAN_KATALOG_PUBLIK;
@@ -28,7 +28,7 @@ export async function profilPublikToko(id: string) {
   if (!uuid.test(id)) return null;
   const db = await buatKlienServer();
   const { data: profil, error } = await db.from("toko")
-    .select("id,nama,jenis,deskripsi,alamat,kelurahan,kota,foto_depan_path,menerima_titipan,kategori_diterima,kapasitas_rak,komisi_persen,jam_buka,tipe_pengunjung,jadwal_setor,aturan_retur,lokasi_terverifikasi")
+    .select("id,nama,jenis,deskripsi,alamat,kelurahan,kota,foto_depan_path,menerima_titipan,kategori_diterima,kapasitas_rak,komisi_persen,jam_buka,tipe_pengunjung,jadwal_setor,aturan_retur,lokasi_terverifikasi,terverifikasi_pada")
     .eq("id", id).maybeSingle();
   if (error) throw new Error("Profil publik toko gagal dimuat.");
   if (!profil) return null;

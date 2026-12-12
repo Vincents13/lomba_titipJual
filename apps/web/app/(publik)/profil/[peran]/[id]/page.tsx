@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/ui/logo";
 import { Ikon } from "@/components/ui/ikon";
+import { LencanaTerverifikasi } from "@/components/ui/lencana-terverifikasi";
 import { kelasTombol } from "@/components/ui/gaya";
 import { rupiah } from "@/lib/format/angka";
 import { LABEL_KATEGORI_PRODUK, LABEL_JENIS_TOKO, LABEL_JADWAL_SETOR, LABEL_KAPASITAS_RAK, LABEL_TIPE_PENGUNJUNG, type TipePengunjung } from "@/lib/profil/pilihan";
@@ -38,6 +39,7 @@ async function ProfilUmkm({ id, halaman }: { id: string; halaman: number }) {
     <section className="grid gap-3 rounded-2xl bg-white p-5 shadow-halus">
       <p className="text-sm font-semibold text-aksen-tua">Profil publik UMKM</p>
       <h1 className="break-words text-2xl font-bold">{profil.nama_usaha}</h1>
+      {profil.terverifikasi_pada && <LencanaTerverifikasi />}
       <p className="text-sm text-redup">{[profil.kelurahan, profil.kota].filter(Boolean).join(", ")}</p>
       {merintis && <span className="w-fit rounded-md bg-aksen-lembut px-2 py-1 text-sm font-semibold text-aksen-tua">Sedang Merintis</span>}
       {profil.deskripsi && <p className="break-words text-sm">{profil.deskripsi}</p>}
@@ -70,7 +72,7 @@ async function ProfilToko({ id, bolehAjukan }: { id: string; bolehAjukan: boolea
   return <>
     <section className="overflow-hidden rounded-2xl bg-white shadow-halus">
       {fotoUrl ? <img src={fotoUrl} alt={`Foto ${t.nama}`} className="h-52 w-full object-cover"/> : <div className="grid h-40 place-items-center bg-garis text-redup"><Ikon nama="toko" ukuran={40}/></div>}
-      <div className="grid gap-2 p-5"><p className="text-sm font-semibold text-aksen-tua">Profil publik toko</p><h1 className="break-words text-2xl font-bold">{t.nama}</h1><p className="text-sm text-redup">{LABEL_JENIS_TOKO[t.jenis]} · {[t.alamat,t.kelurahan,t.kota].filter(Boolean).join(", ")}</p>
+      <div className="grid gap-2 p-5"><p className="text-sm font-semibold text-aksen-tua">Profil publik toko</p><h1 className="break-words text-2xl font-bold">{t.nama}</h1>{t.terverifikasi_pada && <LencanaTerverifikasi />}<p className="text-sm text-redup">{LABEL_JENIS_TOKO[t.jenis]} · {[t.alamat,t.kelurahan,t.kota].filter(Boolean).join(", ")}</p>
       <div className="flex flex-wrap gap-2"><span className="rounded-md bg-aksen-lembut px-2 py-1 text-xs font-semibold text-aksen-tua">{t.menerima_titipan ? "Menerima titipan" : "Tidak menerima titipan baru"}</span>{t.lokasi_terverifikasi && <span className="rounded-md bg-sukses-latar px-2 py-1 text-xs text-sukses">Lokasi terverifikasi</span>}</div>
       {t.deskripsi && <p className="break-words text-sm">{t.deskripsi}</p>}<p className="font-semibold">{teksReputasi(reputasi, "toko")}</p></div>
     </section>

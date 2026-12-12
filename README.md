@@ -30,11 +30,11 @@ Bagian awal dari Vincent sebelumnya belum pernah dijalankan. Migrasi, tes databa
 
 ## Landing publik
 
-Halaman `/` menampilkan cara kerja, ilustrasi contoh, manfaat kedua peran, dan simulasi harga jual/harga setor/modal tanpa login. Pendaftaran tetap satu tombol dengan pemilihan peran setelah daftar. Mode demo berganti peran belum terintegrasi.
+Halaman `/` menampilkan cara kerja, ilustrasi contoh, manfaat kedua peran, dan simulasi harga jual/harga setor/modal tanpa login. Pendaftaran tetap satu tombol dengan pemilihan peran setelah daftar. Sesuai keputusan pemilik, landing tidak memakai tombol Coba demo; juri masuk dengan akun demo.
 
 ## Beranda UMKM dan toko
 
-Beranda membaca kemitraan, stok tersisa per pengantaran, nota, dan jumlah notifikasi belum dibaca melalui klien bersesi dan RLS. Total setoran hanya mencakup nota terkonfirmasi yang belum lunas; prioritas kunjungan adalah saran dari kedaluwarsa dan jatuh tempo (zona WIB), bukan jadwal tersimpan. Aksi stok dan pembayaran menunggu integrasi route tim.
+Beranda membaca kemitraan, stok tersisa per pengantaran, nota, dan jumlah notifikasi belum dibaca melalui klien bersesi dan RLS. Total setoran hanya mencakup nota terkonfirmasi yang belum lunas; prioritas kunjungan adalah saran dari kedaluwarsa dan jatuh tempo (zona WIB), bukan jadwal tersimpan. Setiap baris tersambung ke halaman tindakannya: nota ke `/umkm/nota/<id>` atau `/toko/nota/<id>`, titipan hampir kedaluwarsa ke hitung sisa (UMKM) atau Titipan di rak (toko), dan kartu uang ke daftar nota/setoran. Bagian **Mulai aktivitas** berisi Antar barang dan Hitung sisa (UMKM) atau Titipan di rak dan Setoran (toko).
 
 ## Peta lokal
 
