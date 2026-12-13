@@ -27,7 +27,7 @@ export async function cariProdukUmkm(filter: FilterKatalog) {
   }
   // Hanya kolom katalog publik; tidak mengakses produk_biaya atau umkm_privat.
   let kueri = db.from("produk").select(
-    "id,umkm_id,nama,kategori,deskripsi,satuan,foto_path,harga_jual,harga_setor_standar,masa_simpan_hari,no_pirt,sertifikat_halal,umkm!inner(nama_usaha,kelurahan,kota)",
+    "id,umkm_id,nama,kategori,deskripsi,satuan,foto_path,harga_jual,harga_setor_standar,masa_simpan_hari,no_pirt,sertifikat_halal,umkm!inner(nama_usaha,kelurahan,kota,terverifikasi_pada)",
     { count: "exact" },
   ).eq("aktif", true);
   if (merintis) kueri = kueri.in("umkm_id", [...label.keys()]);

@@ -11,6 +11,8 @@ import { Lencana, type NadaLencana } from "./lencana";
 import { IsiVersi, KartuBagian, LencanaVersi, RiwayatVersi, TautanKembali } from "./rincian-kontrak";
 import { PanelChat } from "./panel-chat";
 import { TombolAkhiri, TombolBatalkan, TombolSetujui, TombolTolak } from "./tombol-kontrak";
+import { LencanaTerverifikasi } from "@/components/ui/lencana-terverifikasi";
+import { TombolLapor } from "@/components/laporan/tombol-lapor";
 
 const NADA_STATUS: Record<DetailKemitraan["status"], NadaLencana> = {
   diajukan: "tunggu",
@@ -49,6 +51,8 @@ export function HalamanDetailKemitraan({
   const ditolakTerakhir = [...detail.versi].reverse().find((v) => v.status === "ditolak");
   const namaPengusul = (id: string) => (id === pengguna.id ? "olehmu" : `oleh ${namaLawan}`);
   const bisaUsul = detail.status === "diajukan" || detail.status === "aktif";
+  const lawanTerverifikasi = sayaUmkm ? !!detail.toko?.terverifikasi : detail.umkm.terverifikasi;
+  const lawanId = sayaUmkm ? detail.tokoId : detail.umkmId;
 
   return (
     <main className="mx-auto grid max-w-3xl grid-cols-1 gap-4 px-4 pt-3 pb-8 lg:px-8 lg:pt-6">
@@ -58,6 +62,7 @@ export function HalamanDetailKemitraan({
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl leading-8 font-bold tracking-[-0.3px]">{namaLawan}</h1>
           <Lencana nada={NADA_STATUS[detail.status]}>{labelStatusKemitraan(detail.status, pernahAktif)}</Lencana>
+          {lawanTerverifikasi && <LencanaTerverifikasi />}
         </div>
         <p className="text-sm text-redup">
           {keteranganLawan}
@@ -174,6 +179,8 @@ export function HalamanDetailKemitraan({
           namaPengusul={(id) => (id === pengguna.id ? "olehmu" : `oleh ${namaLawan}`)}
         />
       </KartuBagian>
+
+      {lawanId && <TombolLapor terlaporId={lawanId} nama={namaLawan} />}
     </main>
   );
 }

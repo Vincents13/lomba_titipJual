@@ -36,7 +36,7 @@ export async function ambilBeranda(peran: "umkm" | "toko") {
   const stok = item.flatMap(i => {
     const id = suratMap.get(i.surat_titip_id);
     if (!id || !mitraMap.has(id)) return [];
-    return [{ ...i, mitra: namaMitra(id), nama: i.produk?.nama ?? "Produk titipan", satuan: i.produk?.satuan ?? "unit" }];
+    return [{ ...i, kemitraanId: id, mitra: namaMitra(id), nama: i.produk?.nama ?? "Produk titipan", satuan: i.produk?.satuan ?? "unit" }];
   });
   const notaSaya = nota.filter(n => mitraMap.has(n.kemitraan_id)).map(n => ({ ...n, mitra: namaMitra(n.kemitraan_id) }));
   const tagihan = notaSaya.filter(n => n.dikonfirmasi_pada !== null && ["belum_dibayar", "dibayar_menurut_toko", "bermasalah"].includes(n.status));

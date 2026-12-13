@@ -62,14 +62,16 @@ export async function masuk(
 
   const { data: profil } = await supabase
     .from("profiles")
-    .select("peran")
+    .select("peran, is_admin")
     .eq("id", data.user.id)
     .maybeSingle();
   const peranTersimpan = profil?.peran;
   const peran = adalahPeran(peranTersimpan) ? peranTersimpan : null;
+  // Akun admin tidak punya peran UMKM/toko, jadi berandanya panel admin.
+  const admin = profil?.is_admin === true;
 
   const lanjut = amankanLanjut(teksDari(formData, "lanjut"));
-  redirect(lanjut && peran ? lanjut : berandaUntuk(peran));
+  redirect(lanjut && (peran || admin) ? lanjut : admin && !peran ? "/admin" : berandaUntuk(peran));
 }
 
 export async function daftar(

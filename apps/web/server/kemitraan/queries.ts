@@ -46,7 +46,7 @@ export type DetailKemitraan = {
   tokoId: string | null;
   dibuatPada: string;
   diakhiriPada: string | null;
-  umkm: { namaUsaha: string; kelurahan: string; kota: string };
+  umkm: { namaUsaha: string; kelurahan: string; kota: string; terverifikasi: boolean };
   toko: {
     nama: string;
     jenis: string;
@@ -54,6 +54,7 @@ export type DetailKemitraan = {
     kota: string;
     kategoriDiterima: KategoriProduk[];
     menerimaTitipan: boolean;
+    terverifikasi: boolean;
   } | null;
   versi: VersiKontrak[];
   berlaku: VersiKontrak | null;
@@ -155,8 +156,8 @@ export function ringkasVersi(versi: VersiKontrak[]) {
 
 const KOLOM_KEMITRAAN =
   "id, status, umkm_id, toko_id, dibuat_pada, diakhiri_pada, " +
-  "umkm:umkm_id(nama_usaha, kelurahan, kota), " +
-  "toko:toko_id(nama, jenis, kelurahan, kota, kategori_diterima, menerima_titipan)";
+  "umkm:umkm_id(nama_usaha, kelurahan, kota, terverifikasi_pada), " +
+  "toko:toko_id(nama, jenis, kelurahan, kota, kategori_diterima, menerima_titipan, terverifikasi_pada)";
 
 type BarisKemitraan = {
   id: string;
@@ -170,7 +171,7 @@ type BarisKemitraan = {
 };
 
 function petaKemitraan(b: BarisKemitraan) {
-  const umkm = satu(b.umkm as { nama_usaha: string; kelurahan: string; kota: string } | null);
+  const umkm = satu(b.umkm as { nama_usaha: string; kelurahan: string; kota: string; terverifikasi_pada: string | null } | null);
   const toko = satu(
     b.toko as {
       nama: string;
@@ -179,6 +180,7 @@ function petaKemitraan(b: BarisKemitraan) {
       kota: string;
       kategori_diterima: string[];
       menerima_titipan: boolean;
+      terverifikasi_pada: string | null;
     } | null,
   );
   return {
@@ -192,6 +194,7 @@ function petaKemitraan(b: BarisKemitraan) {
       namaUsaha: umkm?.nama_usaha ?? "UMKM",
       kelurahan: umkm?.kelurahan ?? "",
       kota: umkm?.kota ?? "",
+      terverifikasi: !!umkm?.terverifikasi_pada,
     },
     toko: toko
       ? {
@@ -201,6 +204,7 @@ function petaKemitraan(b: BarisKemitraan) {
           kota: toko.kota,
           kategoriDiterima: (toko.kategori_diterima ?? []) as KategoriProduk[],
           menerimaTitipan: toko.menerima_titipan,
+          terverifikasi: !!toko.terverifikasi_pada,
         }
       : null,
   };

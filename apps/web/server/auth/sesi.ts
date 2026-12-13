@@ -45,6 +45,13 @@ export async function wajibMasuk(lanjut?: string): Promise<Pengguna> {
   return pengguna;
 }
 
+// Untuk area /admin. Akun bukan admin diarahkan ke berandanya sendiri.
+export async function wajibAdmin(): Promise<Pengguna> {
+  const pengguna = await wajibMasuk("/admin");
+  if (!pengguna.isAdmin) redirect(berandaUntuk(pengguna.peran));
+  return pengguna;
+}
+
 // Untuk area /umkm dan /toko. Peran lain diarahkan ke berandanya sendiri.
 export async function wajibPeran(peran: Peran): Promise<Pengguna & { peran: Peran }> {
   const pengguna = await wajibMasuk(`/${peran}`);
