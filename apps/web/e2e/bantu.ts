@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
 // Pembantu tes end-to-end. Pemilih memakai peran, label, dan teks yang terlihat pengguna.
@@ -13,16 +15,29 @@ export const OPSI_HP = {
   timezoneId: "Asia/Jakarta",
 } as const;
 
-// Akun demo dari supabase/seed.sql. Kata sandi demo memang dibagikan ke juri (bukan rahasia).
+// Pasangan akun khusus e2e dari supabase/seed_e2e.sql (Dapur Uji – Kedai Uji): produk, harga, dan
+// pin sama dengan pasangan demo, tetapi tanpa riwayat. Akun demo tidak dipakai karena
+// seed_ramai.sql mengisinya dengan pengantaran dan nota. Kata sandinya sama dengan akun demo
+// (dibagikan ke juri, bukan rahasia).
+export const TOKO_UJI = "Kedai Uji";
+// Kata sandi dibaca dari supabase/seed.sql (variabel v_sandi) agar tes tidak rusak bila kata sandi
+// demo diganti. Playwright dijalankan dari apps/web.
+const SANDI_DEMO = (() => {
+  // `npm run e2e` dari root maupun `npx playwright test` dari apps/web berjalan di apps/web.
+  const seed = readFileSync(resolve(process.cwd(), "../../supabase/seed.sql"), "utf8");
+  const cocok = seed.match(/v_sandi constant text := '([^']+)'/);
+  if (!cocok) throw new Error("Kata sandi demo (v_sandi) tidak ditemukan di supabase/seed.sql.");
+  return cocok[1];
+})();
 export const AKUN = {
-  umkm: { email: "demo.umkm@titipjual.test", sandi: "Demo-TitipJual-2027" },
-  toko: { email: "demo.toko@titipjual.test", sandi: "Demo-TitipJual-2027" },
+  umkm: { email: "e2e.umkm@contoh.test", sandi: SANDI_DEMO },
+  toko: { email: "e2e.toko@contoh.test", sandi: SANDI_DEMO },
 } as const;
 
-// Pin Kedai Dimas di seed (simpan_profil_toko -7.2790, 112.7520): kunjungan tercatat Sesuai lokasi.
-export const PIN_KEDAI_DIMAS = { latitude: -7.279, longitude: 112.752, accuracy: 10 };
+// Pin Kedai Uji di seed_e2e (simpan_profil_toko -7.2790, 112.7520): kunjungan tercatat Sesuai lokasi.
+export const PIN_KEDAI_UJI = { latitude: -7.279, longitude: 112.752, accuracy: 10 };
 
-// Konteks baru dengan opsi proyek HP. `lokasi`: izin GPS di pin Kedai Dimas. `clipboard`: izin
+// Konteks baru dengan opsi proyek HP. `lokasi`: izin GPS di pin Kedai Uji. `clipboard`: izin
 // baca/tulis clipboard (untuk Salin tautan).
 export async function buatKonteks(
   browser: Browser,
@@ -33,7 +48,7 @@ export async function buatKonteks(
     ...OPSI_HP,
     baseURL: BASE_URL,
     permissions: izin,
-    ...(lokasi ? { geolocation: PIN_KEDAI_DIMAS } : {}),
+    ...(lokasi ? { geolocation: PIN_KEDAI_UJI } : {}),
   });
 }
 

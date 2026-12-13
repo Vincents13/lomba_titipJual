@@ -56,6 +56,9 @@ export function Stepper({ label, nilai, onChange, min = 0, max = Number.MAX_SAFE
         <button type="button" className={kelas} aria-label={`Tambah ${label}`} disabled={disabled || nilai >= max} onClick={() => onChange(Math.min(max, nilai + 1))}>
           <Ikon nama="tambah" ukuran={24} />
         </button>
+        {/* Pembaca layar mengumumkan angka baru saat −/+ ditekan (kolom ketik tidak diumumkan).
+            Juga dibaca tes e2e lewat getByRole("status") di dalam grup ini. */}
+        <output aria-live="polite" className="sr-only">{nilai}</output>
       </div>
       {name && <input type="hidden" name={name} value={nilai} disabled={disabled} />}
     </div>

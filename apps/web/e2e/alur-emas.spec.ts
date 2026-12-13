@@ -7,9 +7,10 @@ import {
   masuk,
   nomorNota,
   terlihat,
+  TOKO_UJI,
 } from "./bantu";
 
-// Alur emas dengan akun demo (Dapur Bu Sri – Kedai Dimas) di database yang baru di-reset:
+// Alur emas dengan pasangan akun e2e (Dapur Uji – Kedai Uji, supabase/seed_e2e.sql) di database yang baru di-reset:
 // antar → hitung sisa → toko menyanggah → UMKM merevisi → toko mengonfirmasi → toko menandai
 // bayar → UMKM menerima uang → nota lunas, rak dan Mitra saya sesuai.
 // Angka: Keripik Tempe setor Rp9.600, Rempeyek Kacang setor Rp8.000.
@@ -23,13 +24,13 @@ test("alur emas: antar sampai lunas", async ({ browser }) => {
   let idNota = "";
   let nomor = "";
 
-  await test.step("masuk sebagai UMKM dan toko demo", async () => {
+  await test.step("masuk sebagai UMKM dan toko uji", async () => {
     await masuk(umkm, "umkm");
     await masuk(toko, "toko");
   });
 
-  await test.step("a. UMKM antar Keripik Tempe 30 dan Rempeyek Kacang 20 ke Kedai Dimas", async () => {
-    await antar(umkm, "Kedai Dimas", { "Keripik Tempe": 30, "Rempeyek Kacang": 20 });
+  await test.step("a. UMKM antar Keripik Tempe 30 dan Rempeyek Kacang 20 ke Kedai Uji", async () => {
+    await antar(umkm, TOKO_UJI, { "Keripik Tempe": 30, "Rempeyek Kacang": 20 });
   });
 
   await test.step("b. UMKM hitung sisa: Keripik sisa 8 retur 2, Rempeyek sisa 20", async () => {
@@ -43,7 +44,7 @@ test("alur emas: antar sampai lunas", async ({ browser }) => {
     await terlihat(umkm.getByRole("button", { name: "Kirim ke toko untuk konfirmasi" })).click();
 
     await umkm.waitForURL(/\/umkm\/nota\/[0-9a-f-]{36}/);
-    await expect(umkm.getByText("Nota terkirim ke Kedai Dimas untuk dikonfirmasi.")).toBeVisible();
+    await expect(umkm.getByText(`Nota terkirim ke ${TOKO_UJI} untuk dikonfirmasi.`)).toBeVisible();
     await expect(terlihat(umkm.getByText("Rp192.000", { exact: true }))).toBeVisible();
     idNota = idNotaDari(umkm.url());
     nomor = await nomorNota(umkm);
@@ -126,10 +127,10 @@ test("alur emas: antar sampai lunas", async ({ browser }) => {
     await expect(umkm.getByText(/masih menunggu konfirmasi toko/)).toHaveCount(0);
   });
 
-  await test.step("i. Mitra saya: Kedai Dimas laku 22", async () => {
+  await test.step("i. Mitra saya: Kedai Uji laku 22", async () => {
     await umkm.goto("/umkm/mitra");
     await expect(umkm.getByRole("heading", { name: "Mitra saya", level: 1 })).toBeVisible();
-    await expect(terlihat(umkm.getByRole("link", { name: /Kedai Dimas/ }))).toContainText("22 dari 24");
+    await expect(terlihat(umkm.getByRole("link", { name: new RegExp(TOKO_UJI) }))).toContainText("22 dari 24");
   });
 
   await kUmkm.close();

@@ -2,8 +2,8 @@ import { defineConfig } from "@playwright/test";
 import { OPSI_HP } from "./e2e/bantu";
 
 // Tes end-to-end alur emas TitipJual. Prasyarat: Supabase lokal menyala dan baru di-reset
-// (npx supabase db reset), karena tes memakai akun demo dari supabase/seed.sql dan mengharapkan
-// belum ada pengantaran. Aplikasi dijalankan otomatis bila belum menyala di localhost:3000.
+// (npx supabase db reset), karena tes memakai pasangan akun e2e dari supabase/seed_e2e.sql dan
+// mengharapkan pasangan itu belum punya pengantaran. Aplikasi dijalankan otomatis bila belum menyala di localhost:3000.
 export default defineConfig({
   testDir: "e2e",
   workers: 1,

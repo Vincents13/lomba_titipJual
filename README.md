@@ -105,7 +105,7 @@ npx supabase gen types typescript | Out-File -Encoding utf8 apps/web/lib/supabas
 
 ### Tes end-to-end
 
-Tes Playwright di `apps/web/e2e` menjalankan alur emas (antar, hitung sisa, sanggah, revisi, konfirmasi, tandai bayar, uang diterima) serta tautan nota dengan akun demo dari seed. Tes ini membutuhkan database yang baru di-reset karena mengharapkan belum ada pengantaran. Dengan Supabase lokal aktif, jalankan dari root:
+Tes Playwright di `apps/web/e2e` menjalankan alur emas (antar, hitung sisa, sanggah, revisi, konfirmasi, tandai bayar, uang diterima) serta tautan nota dengan pasangan akun khusus tes dari `supabase/seed_e2e.sql` (Dapur Uji dan Kedai Uji: produk, harga, dan pin sama dengan pasangan demo, tetapi tanpa riwayat). Akun demo tidak dipakai karena `seed_ramai.sql` mengisinya dengan riwayat. Tes ini membutuhkan database yang baru di-reset karena mengharapkan pasangan uji belum punya pengantaran. Jangan jalankan `seed_ramai.sql` atau `seed_e2e.sql` di database produksi. Dengan Supabase lokal aktif, jalankan dari root:
 
 ```powershell
 npx supabase db reset

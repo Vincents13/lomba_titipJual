@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { antar, aturStepper, buatKonteks, cekSemuaTab, masuk, salinTautan, terlihat } from "./bantu";
+import { antar, aturStepper, buatKonteks, cekSemuaTab, masuk, salinTautan, terlihat, TOKO_UJI } from "./bantu";
 
 // Tautan nota WA (/n/<token>). Dijalankan setelah alur emas atau di database yang baru di-reset:
 // setiap tes mengantar barangnya sendiri dulu sehingga ada barang di rak untuk dihitung.
@@ -19,9 +19,9 @@ test("tautan nota toko terdaftar hanya bisa dilihat tanpa login", async ({ brows
   const umkm = await kUmkm.newPage();
   let jalur = "";
 
-  await test.step("UMKM antar dan hitung sisa ke Kedai Dimas (nota baru)", async () => {
+  await test.step("UMKM antar dan hitung sisa ke Kedai Uji (nota baru)", async () => {
     await masuk(umkm, "umkm");
-    await antar(umkm, "Kedai Dimas", { "Keripik Tempe": 5 });
+    await antar(umkm, TOKO_UJI, { "Keripik Tempe": 5 });
     await terlihat(umkm.getByRole("link", { name: "Hitung sisa" })).click();
     await expect(umkm.getByRole("heading", { name: "Hitung sisa", level: 1 })).toBeVisible();
     await cekSemuaTab(umkm);

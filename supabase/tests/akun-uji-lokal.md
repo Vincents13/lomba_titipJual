@@ -29,4 +29,6 @@ Akun admin khusus uji lokal (dibuat 13 Des 2026 lewat SQL untuk uji alur laporan
 | --- | --- |
 | uji.admin@contoh.test | ujiadmin29a3a570 |
 
+Akun tes Playwright dari `supabase/seed_e2e.sql`: `e2e.umkm@contoh.test` (Dapur Uji) dan `e2e.toko@contoh.test` (Kedai Uji), kata sandi sama dengan akun demo.
+
 Akun dummy dari `supabase/seed_ramai.sql` (`@contoh.titipjual.test`) memakai kata sandi yang sama dengan akun demo.
