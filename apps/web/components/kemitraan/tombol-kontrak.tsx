@@ -121,6 +121,8 @@ function TombolKonfirmasi({
     <form action={aksi} className="grid gap-2.5 rounded-xl border border-bahaya/30 bg-bahaya-latar p-3">
       <Tersembunyi kemitraanId={kemitraanId} />
       <p className="text-sm leading-5 font-medium text-bahaya">{pertanyaan}</p>
+      {/* Galat dari server (misalnya rak belum kosong) tampil di kotak yang sedang terbuka. */}
+      {status.pesan && <Pesan jenis="galat">{status.pesan}</Pesan>}
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => setYakin(false)} className={kelasTombol("garis", true)}>
           Tidak jadi

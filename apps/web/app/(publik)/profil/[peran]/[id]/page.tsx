@@ -8,11 +8,12 @@ import { rupiah } from "@/lib/format/angka";
 import { LABEL_KATEGORI_PRODUK, LABEL_JENIS_TOKO, LABEL_JADWAL_SETOR, LABEL_KAPASITAS_RAK, LABEL_TIPE_PENGUNJUNG, type TipePengunjung } from "@/lib/profil/pilihan";
 import { teksReputasi } from "@/lib/reputasi/format";
 import { ambilPengguna } from "@/server/auth/sesi";
+import { TombolLapor } from "@/components/laporan/tombol-lapor";
 import { profilPublikUmkm, profilPublikToko, UKURAN_KATALOG_PUBLIK } from "@/server/profil/publik";
 
 export default async function HalamanProfilPublik({ params, searchParams }: {
   params: Promise<{ peran: string; id: string }>;
-  searchParams: Promise<{ halaman?: string }>;
+  searchParams: Promise<{ halaman?: string; lapor?: string }>;
 }) {
   const { peran, id } = await params;
   if (peran !== "umkm" && peran !== "toko") notFound();
@@ -21,16 +22,20 @@ export default async function HalamanProfilPublik({ params, searchParams }: {
   const halaman = Math.max(1, Math.min(10000, Math.floor(Number(q.halaman) || 1)));
   const kembali = pengguna?.peran === "toko" ? "/toko/cari" : pengguna?.peran === "umkm" ? "/umkm/cari" : "/";
   const milikSaya = pengguna?.id === id;
+  // Laporan butuh akun UMKM/toko (RPC laporkan_profil menolak tamu dan akun tanpa peran).
+  const lapor = pengguna?.peran && !milikSaya ? { terbuka: q.lapor === "1" } : null;
   return <div className="min-h-screen bg-krem" data-peran={peran}>
     <header className="border-b border-garis bg-white"><div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3"><Link href="/"><Logo kecil /></Link><Link href={milikSaya ? `/${peran}/akun` : kembali} className={kelasTombol("teks")}>← {milikSaya ? "Akun saya" : pengguna?.peran ? "Pencarian" : "Beranda"}</Link></div></header>
     <main className="mx-auto grid max-w-5xl gap-4 px-4 py-6 lg:px-8">
-      {peran === "umkm" ? <ProfilUmkm id={id} halaman={halaman} /> : <ProfilToko id={id} bolehAjukan={pengguna?.peran === "umkm"} />}
+      {peran === "umkm" ? <ProfilUmkm id={id} halaman={halaman} lapor={lapor} /> : <ProfilToko id={id} bolehAjukan={pengguna?.peran === "umkm"} lapor={lapor} />}
       <p className="text-center text-xs text-redup">Profil publik TitipJual. Harga final dan aturan kerja sama mengikuti kontrak.</p>
     </main>
   </div>;
 }
 
-async function ProfilUmkm({ id, halaman }: { id: string; halaman: number }) {
+type Lapor = { terbuka: boolean } | null;
+
+async function ProfilUmkm({ id, halaman, lapor }: { id: string; halaman: number; lapor: Lapor }) {
   const hasil = await profilPublikUmkm(id, halaman);
   if (!hasil) notFound();
   const { profil, produk, total, merintis, reputasi } = hasil;
@@ -55,10 +60,11 @@ async function ProfilUmkm({ id, halaman }: { id: string; halaman: number }) {
       <p className="mt-2 break-words text-xs text-redup">PIRT: {p.no_pirt || "Belum dicantumkan"} · Halal: {p.sertifikat_halal || "Belum dicantumkan"}</p>
     </article>)}</div>
     {(terakhir > 1 || halaman > 1) && <nav aria-label="Halaman katalog" className="flex flex-wrap items-center justify-between gap-2">{halaman > 1 && <Link href={`?halaman=${Math.min(halaman-1, terakhir)}`} className={kelasTombol("garis")}>Sebelumnya</Link>}<p className="text-sm text-redup">Halaman {halaman} dari {terakhir}</p>{halaman < terakhir && <Link href={`?halaman=${halaman+1}`} className={kelasTombol("garis")}>Berikutnya</Link>}</nav>}
+    {lapor && <TombolLapor terlaporId={id} nama={profil.nama_usaha} terbuka={lapor.terbuka} />}
   </>;
 }
 
-async function ProfilToko({ id, bolehAjukan }: { id: string; bolehAjukan: boolean }) {
+async function ProfilToko({ id, bolehAjukan, lapor }: { id: string; bolehAjukan: boolean; lapor: Lapor }) {
   const hasil = await profilPublikToko(id);
   if (!hasil) notFound();
   const { profil: t, fotoUrl, reputasi } = hasil;
@@ -78,5 +84,6 @@ async function ProfilToko({ id, bolehAjukan }: { id: string; bolehAjukan: boolea
     </section>
     <section className="rounded-2xl bg-white p-5 shadow-halus"><h2 className="mb-2 font-bold">Aturan titipan</h2><dl className="divide-y divide-garis text-sm">{aturan.map(([label,nilai]) => <div key={label} className="grid grid-cols-2 gap-3 py-2"><dt className="text-redup">{label}</dt><dd className="break-words text-right">{nilai || "Belum diisi"}</dd></div>)}</dl></section>
     {bolehAjukan && t.menerima_titipan && <Link href={`/umkm/kemitraan/ajukan?toko=${id}`} className={kelasTombol("utama", true)}>Ajukan kerja sama</Link>}
+    {lapor && <TombolLapor terlaporId={id} nama={t.nama} terbuka={lapor.terbuka} />}
   </>;
 }

@@ -96,6 +96,9 @@ export default async function CariProdukPage({ searchParams }: { searchParams: P
                 <p className="rounded-lg bg-aksen-lembut p-3 text-sm font-bold text-aksen-lembut-teks">Perkiraan bagian toko {rupiah(p.harga_jual - p.harga_setor_standar)}/{p.satuan}</p>
                 <p className="text-xs text-redup">Harga final mengikuti kesepakatan. PIRT: {p.no_pirt || "Belum dicantumkan"} · Halal: {p.sertifikat_halal || "Belum dicantumkan"}</p>
                 <AjakTitip umkmId={p.umkm_id} produkId={p.id} namaUmkm={p.umkm?.nama_usaha ?? "UMKM"} hubungan={hubungan.get(p.umkm_id)} menerimaTitipan={tokoSaya?.menerima_titipan ?? false} />
+                <Link href={`/profil/umkm/${p.umkm_id}?lapor=1#lapor`} className="block text-center text-xs font-semibold text-redup underline-offset-2 hover:text-bahaya hover:underline">
+                  Ada data yang tidak sesuai? Laporkan {p.umkm?.nama_usaha ?? "UMKM ini"}
+                </Link>
               </article>
             ))}
           </div>

@@ -35,7 +35,9 @@ export async function ajukanVerifikasi(_s: HasilVerifikasi, form: FormData): Pro
   return { berhasil: true };
 }
 
-export type HasilLaporan = { pesan?: string; berhasil?: boolean };
+// `nilai` dikembalikan saat gagal agar alasan dan catatan tidak hilang (React mengosongkan form
+// setelah setiap aksi).
+export type HasilLaporan = { pesan?: string; berhasil?: boolean; nilai?: { alasan: string; catatan: string } };
 
 // Laporan profil UMKM/toko. Terlapor tidak pernah melihat laporan maupun pelapornya.
 export async function laporkanProfil(_s: HasilLaporan, form: FormData): Promise<HasilLaporan> {
@@ -43,8 +45,9 @@ export async function laporkanProfil(_s: HasilLaporan, form: FormData): Promise<
   const terlapor = String(form.get("terlapor") ?? "");
   const alasan = form.get("alasan");
   const catatan = String(form.get("catatan") ?? "").trim().slice(0, 500);
-  if (!UUID.test(terlapor)) return { pesan: "Profil tidak dikenal." };
-  if (!adalahAlasanLaporan(alasan)) return { pesan: "Pilih alasan laporan." };
+  const nilai = { alasan: typeof alasan === "string" ? alasan : "", catatan };
+  if (!UUID.test(terlapor)) return { pesan: "Profil tidak dikenal.", nilai };
+  if (!adalahAlasanLaporan(alasan)) return { pesan: "Pilih alasan laporan.", nilai };
 
   const db = await buatKlienServer();
   const { error } = await db.rpc("laporkan_profil", {
@@ -52,6 +55,6 @@ export async function laporkanProfil(_s: HasilLaporan, form: FormData): Promise<
     p_alasan: alasan,
     p_catatan: catatan || undefined,
   });
-  if (error) return { pesan: pesanDariRpc(error, "Laporan gagal dikirim. Coba lagi.") };
+  if (error) return { pesan: pesanDariRpc(error, "Laporan gagal dikirim. Coba lagi."), nilai };
   return { berhasil: true };
 }

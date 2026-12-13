@@ -102,8 +102,8 @@ export function HalamanDetailKemitraan({
       {menunggu && (
         <KartuBagian
           judul={`Usulan versi ${menunggu.versi}`}
-          tambahan={<LencanaVersi status={menunggu.status} />}
-          className="ring-2 ring-tunggu-latar"
+          tambahan={<LencanaVersi status={menunggu.status} selesai={tahap === "selesai"} />}
+          className={tahap === "selesai" ? undefined : "ring-2 ring-tunggu-latar"}
         >
           <p className="-mt-1 mb-3 text-[13px] text-redup">
             Diusulkan {namaPengusul(menunggu.diusulkanOleh)} · {tanggalPendek(menunggu.dibuatPada)}
@@ -113,10 +113,13 @@ export function HalamanDetailKemitraan({
       )}
 
       {berlaku && (
-        <KartuBagian judul={`Kontrak berlaku · versi ${berlaku.versi}`} tambahan={<LencanaVersi status="disetujui" berlaku />}>
+        <KartuBagian
+          judul={`${tahap === "selesai" ? "Kontrak terakhir" : "Kontrak berlaku"} · versi ${berlaku.versi}`}
+          tambahan={tahap === "selesai" ? <Lencana nada="netral">Selesai</Lencana> : <LencanaVersi status="disetujui" berlaku />}
+        >
           <p className="-mt-1 mb-3 text-[13px] text-redup">
-            Disetujui kedua pihak{berlaku.berlakuSejak && ` sejak ${tanggalPendek(berlaku.berlakuSejak)}`}. Pengantaran
-            baru mengunci harga dari versi ini.
+            Disetujui kedua pihak{berlaku.berlakuSejak && ` sejak ${tanggalPendek(berlaku.berlakuSejak)}`}.
+            {tahap === "selesai" ? " Tersimpan sebagai riwayat." : " Pengantaran baru mengunci harga dari versi ini."}
           </p>
           <IsiVersi versi={berlaku} kategoriDiterima={detail.toko?.kategoriDiterima} />
         </KartuBagian>
@@ -181,7 +184,8 @@ export function HalamanDetailKemitraan({
       <KartuBagian judul="Riwayat versi kontrak">
         <RiwayatVersi
           versi={detail.versi}
-          berlakuId={berlaku?.id ?? null}
+          berlakuId={tahap === "selesai" ? null : (berlaku?.id ?? null)}
+          selesai={tahap === "selesai"}
           namaPengusul={(id) => (id === pengguna.id ? "olehmu" : `oleh ${namaLawan}`)}
         />
       </KartuBagian>
