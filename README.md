@@ -103,6 +103,17 @@ npx supabase gen types typescript | Out-File -Encoding utf8 apps/web/lib/supabas
 
 `db reset` mengosongkan database lokal lalu menerapkan semua migrasi. `test db` menjalankan tes pgTAP dan harus berakhir dengan semua tes `ok`. Perintah ketiga menimpa tipe sementara dengan tipe dari skema. Jalankan ulang perintah ketiga setiap kali ada migrasi baru.
 
+### Tes end-to-end
+
+Tes Playwright di `apps/web/e2e` menjalankan alur emas (antar, hitung sisa, sanggah, revisi, konfirmasi, tandai bayar, uang diterima) serta tautan nota dengan akun demo dari seed. Tes ini membutuhkan database yang baru di-reset karena mengharapkan belum ada pengantaran. Dengan Supabase lokal aktif, jalankan dari root:
+
+```powershell
+npx supabase db reset
+npm run e2e
+```
+
+Bila aplikasi belum menyala di http://localhost:3000, Playwright menjalankan `npm run dev` sendiri. Hasil gagal (trace dan tangkapan layar) tersimpan di `apps/web/test-results/`; laporan HTML dibuka dengan `npx playwright show-report` dari `apps/web`. Ulangi `db reset` sebelum menjalankan tes lagi.
+
 ### Membuat migrasi baru
 
 Untuk perubahan berikutnya, buat satu file migrasi dari root:
