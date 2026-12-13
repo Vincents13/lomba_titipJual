@@ -39,7 +39,8 @@ export function KepalaAplikasi({
             <span className="block text-[13px] text-aksen-tua">{area}</span>
           </span>
           <Lonceng penggunaId={penggunaId} jumlahAwal={jumlahBelumDibaca} href={hrefNotifikasi} />
-          <form action={keluar}>
+          {/* Di HP tombol keluar ada di halaman Akun, agar tidak tersentuh tanpa sengaja di samping lonceng. */}
+          <form action={keluar} className="hidden lg:block">
             <button
               type="submit"
               aria-label="Keluar"

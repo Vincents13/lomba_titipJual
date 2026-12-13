@@ -1,6 +1,8 @@
 import "server-only";
 import { wajibPeran } from "@/server/auth/sesi";
 import { buatKlienServer } from "@/server/supabase/server";
+import { ajakanMenungguUmkm } from "@/server/kemitraan/ajakan";
+import { kemitraanPerluTanggapan } from "@/server/kemitraan/tanggapan";
 
 // Ambil seluruh baris yang diizinkan RLS, bukan hanya 1000 baris pertama.
 async function semua<T>(ambil: (awal: number, akhir: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
@@ -17,7 +19,7 @@ async function semua<T>(ambil: (awal: number, akhir: number) => PromiseLike<{ da
 export async function ambilBeranda(peran: "umkm" | "toko") {
   const pengguna = await wajibPeran(peran);
   const db = await buatKlienServer();
-  const [mitra, surat, item, nota, kabar, profilToko, produk] = await Promise.all([
+  const [mitra, surat, item, nota, kabar, profilToko, produk, ajakan, perluTanggapan] = await Promise.all([
     semua((a, b) => db.from("kemitraan").select("id, status, umkm:umkm!kemitraan_umkm_id_fkey(nama_usaha), toko:toko!kemitraan_toko_id_fkey(nama), mandiri:toko_mandiri!kemitraan_toko_mandiri_id_fkey(nama)").eq(peran === "umkm" ? "umkm_id" : "toko_id", pengguna.id).order("id").range(a, b)),
     semua((a, b) => db.from("surat_titip").select("id, kemitraan_id").order("id").range(a, b)),
     semua((a, b) => db.from("surat_titip_item").select("id, surat_titip_id, sisa, kedaluwarsa, produk:produk!surat_titip_item_produk_id_fkey(nama, satuan)").gt("sisa", 0).order("id").range(a, b)),
@@ -25,6 +27,8 @@ export async function ambilBeranda(peran: "umkm" | "toko") {
     db.from("notifikasi").select("id", { count: "exact", head: true }).eq("penerima_id", pengguna.id).is("dibaca_pada", null),
     peran === "toko" ? db.from("toko").select("menerima_titipan").eq("id", pengguna.id).single() : Promise.resolve(null),
     peran === "umkm" ? db.from("produk").select("id", { count: "exact", head: true }).eq("umkm_id", pengguna.id).eq("aktif", true) : Promise.resolve(null),
+    peran === "umkm" ? ajakanMenungguUmkm(pengguna.id) : Promise.resolve([]),
+    kemitraanPerluTanggapan(pengguna.id, peran),
   ]);
   if (kabar.error || profilToko?.error || produk?.error) throw new Error("Ringkasan beranda gagal dimuat.");
   const mitraMap = new Map(mitra.map(m => [m.id, m]));
@@ -51,5 +55,7 @@ export async function ambilBeranda(peran: "umkm" | "toko") {
     belumDibaca: kabar.count ?? 0,
     menerima: profilToko?.data?.menerima_titipan ?? false,
     produkAktif: produk?.count ?? 0,
+    ajakan,
+    perluTanggapan,
   };
 }

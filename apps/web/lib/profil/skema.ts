@@ -88,6 +88,7 @@ export const skemaProfilToko = z.object({
   nama: teks(2, 80, "Nama toko"),
   jenis: pilihan(JENIS_TOKO, "Pilih jenis toko."),
   alamat: teks(5, 300, "Alamat"),
+  keteranganLokasi: teksOpsional(120, "Keterangan lokasi"),
   kelurahan: teksOpsional(80, "Kelurahan"),
   kota: teks(2, 80, "Kota"),
   kategori: z

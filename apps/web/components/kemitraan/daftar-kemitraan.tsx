@@ -34,7 +34,7 @@ export function DaftarKemitraan({
   if (daftar.length === 0) return <>{kosong}</>;
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 grid-cols-1 gap-6">
       {URUTAN.map((tahap) => {
         const isi = daftar.filter((k) => k.tahap === tahap);
         if (isi.length === 0) return null;
@@ -44,7 +44,7 @@ export function DaftarKemitraan({
               {JUDUL_TAHAP[tahap]}
               <span className="rounded-full bg-white px-2 py-0.5 text-xs text-tinta ring-1 ring-garis">{isi.length}</span>
             </h2>
-            <ul className="grid gap-2.5 lg:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
               {isi.map((k) => (
                 <li key={k.id}>
                   <Link

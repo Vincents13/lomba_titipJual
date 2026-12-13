@@ -46,7 +46,7 @@ export const ambilProfilToko = cache(async (penggunaId: string) => {
   const { data } = await supabase
     .from("toko")
     .select(
-      "nama, jenis, alamat, kelurahan, kota, lokasi, kategori_diterima, komisi_persen, jadwal_setor, kapasitas_rak",
+      "nama, jenis, alamat, keterangan_lokasi, kelurahan, kota, lokasi, kategori_diterima, komisi_persen, jadwal_setor, kapasitas_rak",
     )
     .eq("id", penggunaId)
     .maybeSingle();
@@ -55,6 +55,7 @@ export const ambilProfilToko = cache(async (penggunaId: string) => {
     nama: data.nama as string,
     jenis: data.jenis as string,
     alamat: data.alamat as string,
+    keteranganLokasi: data.keterangan_lokasi ?? "",
     kelurahan: (data.kelurahan as string | null) ?? "",
     kota: data.kota as string,
     kategori: (data.kategori_diterima as string[] | null) ?? [],

@@ -112,6 +112,21 @@ export function FormProfilToko({ awal, adaLokasi, edit = false }: Props) {
             />
           </Kolom>
 
+          <Kolom
+            id="keteranganLokasi"
+            label="Keterangan lokasi (opsional)"
+            galat={g.keteranganLokasi}
+            petunjuk="Bantu UMKM menemukan tokomu, misalnya letaknya di dalam gedung atau dekat patokan."
+          >
+            <Masukan
+              {...keteranganKolom("keteranganLokasi", g.keteranganLokasi, "Bantu UMKM menemukan tokomu, misalnya letaknya di dalam gedung atau dekat patokan.")}
+              name="keteranganLokasi"
+              maxLength={120}
+              placeholder="Contoh: di dalam kampus ISTTS, sebelah kantin"
+              defaultValue={n.keteranganLokasi}
+            />
+          </Kolom>
+
           <div className="grid grid-cols-2 gap-3">
             <Kolom id="kelurahan" label="Kelurahan" galat={g.kelurahan}>
               <Masukan

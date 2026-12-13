@@ -417,7 +417,7 @@ export function FormHitung(props: Props) {
       </div>
 
       {/* HP: ringkasan dan tombol menempel di atas navigasi bawah (frame 06). */}
-      <div className="sticky bottom-[calc(3.75rem+max(0.25rem,env(safe-area-inset-bottom)))] z-20 -mx-4 lg:hidden">
+      <div className="sticky di-atas-nav z-20 -mx-4 lg:hidden">
         <BilahAksi>
           <div className="grid gap-0.5">
             {produk.length > 1 && <p className="text-[13px] text-redup">{produk.length} produk</p>}

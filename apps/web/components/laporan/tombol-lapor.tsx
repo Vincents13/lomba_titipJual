@@ -9,7 +9,8 @@ import { laporkanProfil, type HasilLaporan } from "@/server/verifikasi/actions";
 
 // Tombol kecil di bawah profil untuk melaporkan data yang tidak sesuai.
 // Terbuka seperti laci agar tidak memakan tempat dan tidak perlu JavaScript tambahan.
-export function TombolLapor({ terlaporId, nama }: { terlaporId: string; nama: string }) {
+// `terbuka`: laci langsung terbuka, misalnya saat datang dari tautan "Laporkan" di hasil pencarian.
+export function TombolLapor({ terlaporId, nama, terbuka = false }: { terlaporId: string; nama: string; terbuka?: boolean }) {
   const [hasil, aksi] = useActionState<HasilLaporan, FormData>(laporkanProfil, {});
 
   if (hasil.berhasil) {
@@ -21,7 +22,7 @@ export function TombolLapor({ terlaporId, nama }: { terlaporId: string; nama: st
   }
 
   return (
-    <details className="group rounded-2xl bg-white shadow-halus">
+    <details id="lapor" open={terbuka || !!hasil.pesan} className="group scroll-mt-4 rounded-2xl bg-white shadow-halus">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center px-4 text-sm font-semibold text-redup hover:text-bahaya">
         Ada data yang tidak sesuai? Laporkan
       </summary>
@@ -32,7 +33,7 @@ export function TombolLapor({ terlaporId, nama }: { terlaporId: string; nama: st
           <legend className="mb-1 text-sm font-semibold">Apa masalahnya?</legend>
           {ALASAN_LAPORAN.map((a) => (
             <label key={a} className="flex min-h-11 items-center gap-3 text-sm">
-              <input type="radio" name="alasan" value={a} required className="size-5 accent-aksen" />
+              <input type="radio" name="alasan" value={a} required defaultChecked={hasil.nilai?.alasan === a} className="size-5 accent-aksen" />
               {LABEL_ALASAN_LAPORAN[a]}
             </label>
           ))}
@@ -43,6 +44,7 @@ export function TombolLapor({ terlaporId, nama }: { terlaporId: string; nama: st
             name="catatan"
             rows={3}
             maxLength={500}
+            defaultValue={hasil.nilai?.catatan}
             className={kelasMasukan + " py-2.5"}
             placeholder="Contoh: Saya datang 3 Des, tokonya sudah tutup dan papan namanya dicopot."
           />

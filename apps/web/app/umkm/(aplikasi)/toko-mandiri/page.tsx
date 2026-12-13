@@ -25,7 +25,7 @@ export default async function HalamanTokoMandiri() {
           <h1 className="text-2xl leading-8 font-bold tracking-[-0.3px]">Toko mandiri</h1>
           <p className="mt-1 text-sm text-redup">Toko langganan yang tidak memakai aplikasi. Hanya kamu yang bisa melihatnya.</p>
         </div>
-        <Link href="/umkm/toko-mandiri/baru" className={kelasTombol("utama", false, "hidden lg:inline-flex")}>
+        <Link href="/umkm/toko-mandiri/baru" className={kelasTombol("utama")}>
           <Ikon nama="plus" />
           Catat toko
         </Link>
@@ -50,11 +50,11 @@ export default async function HalamanTokoMandiri() {
       ]
         .filter((g) => g.isi.length > 0)
         .map((g) => (
-          <section key={g.judul} className="grid gap-2.5">
+          <section key={g.judul} className="grid min-w-0 grid-cols-1 gap-2.5">
             <h2 className="text-sm font-bold text-redup">
               {g.judul} <span className="font-semibold">· {g.isi.length}</span>
             </h2>
-            <ul className="grid gap-2.5 lg:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
               {g.isi.map((k) => (
                 <li key={k.id}>
                   <Link
@@ -88,13 +88,6 @@ export default async function HalamanTokoMandiri() {
             </ul>
           </section>
         ))}
-
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-garis bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-        <Link href="/umkm/toko-mandiri/baru" className={kelasTombol("utama", true)}>
-          <Ikon nama="plus" />
-          Catat toko
-        </Link>
-      </div>
     </main>
   );
 }

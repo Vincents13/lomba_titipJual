@@ -502,7 +502,9 @@ select results_eq(
   $$ select penerima_id::text, judul, tautan,
             isi like '%Dapur Bu Sri%' and isi like '%Rp224.000%'
               and isi like '%' || (select nomor from public.nota where id = current_setting('uji.nota_2p')::uuid) || '%'
-       from public.notifikasi where jenis = 'nota_terbit' $$,
+       from public.notifikasi where jenis = 'nota_terbit'
+        -- Hanya penerima dari tes ini (2201-2203); notifikasi data lain di database diabaikan.
+        and penerima_id::text like '00000000-0000-0000-0000-0000000022%' $$,
   $$ values ('00000000-0000-0000-0000-000000002202'::text, 'Hitungan perlu dikonfirmasi'::text,
              '/toko/nota/' || current_setting('uji.nota_2p'), true) $$,
   'hanya toko terdaftar yang menerima nota_terbit, dengan nama usaha, nomor, total, dan tautan /toko/nota/<id>'

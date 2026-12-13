@@ -10,7 +10,7 @@
 
 do $seed$
 declare
-  v_sandi constant text := 'Demo-TitipJual-2027';
+  v_sandi constant text := 'pass1234';
   v_umkm constant uuid := '7d7d0000-0000-4000-8000-000000000001';
   v_toko constant uuid := '7d7d0000-0000-4000-8000-000000000002';
   v_kemitraan uuid;

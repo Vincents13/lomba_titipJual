@@ -300,3 +300,38 @@ export async function kirimPesan(kemitraanId: string, isi: string): Promise<Hasi
     pesan: { id: data.id, pengirimId: data.pengirim_id, isi: data.isi, dibuatPada: data.dibuat_pada },
   };
 }
+
+// ---------------------------------------------------------------------------
+// Ajakan titip: toko mengajak, UMKM menolak (mengajukan memakai ajukanKemitraan)
+// ---------------------------------------------------------------------------
+
+export type StatusAjakan = { pesan?: string; berhasil?: boolean };
+
+export async function ajakTitip(_sebelumnya: StatusAjakan, formData: FormData): Promise<StatusAjakan> {
+  await wajibPeran("toko");
+  const umkmId = formData.get("umkmId");
+  const produkId = formData.get("produkId");
+  if (!adalahUuid(umkmId)) return { pesan: "UMKM tidak ditemukan." };
+  const pesan = teks(formData, "pesan");
+  if (pesan && pesan.trim().length > 300) return { pesan: "Pesan ajakan maksimal 300 karakter." };
+
+  const supabase = await buatKlienServer();
+  const { error } = await supabase.rpc("ajak_titip", {
+    p_umkm_id: umkmId,
+    p_produk_id: adalahUuid(produkId) ? produkId : undefined,
+    p_pesan: pesan,
+  });
+  if (error) return { pesan: pesanDariDatabase(error) };
+  return { berhasil: true };
+}
+
+export async function tolakAjakan(_sebelumnya: StatusAksi, formData: FormData): Promise<StatusAksi> {
+  await wajibPeran("umkm");
+  const ajakanId = formData.get("ajakanId");
+  if (!adalahUuid(ajakanId)) return { pesan: "Ajakan tidak ditemukan." };
+
+  const supabase = await buatKlienServer();
+  const { error } = await supabase.rpc("tolak_ajakan", { p_ajakan_id: ajakanId });
+  if (error) return { pesan: pesanDariDatabase(error) };
+  redirect("/umkm/kemitraan?ajakan=ditolak");
+}

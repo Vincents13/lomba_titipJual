@@ -34,7 +34,7 @@ export function TataLetakNota({
         </div>
       </div>
 
-      <div className="sticky bottom-[calc(3.75rem+max(0.25rem,env(safe-area-inset-bottom)))] z-20 -mx-4 lg:hidden print:hidden">
+      <div className="sticky di-atas-nav z-20 -mx-4 lg:hidden print:hidden">
         <BilahAksi>{aksi}</BilahAksi>
       </div>
 

@@ -14,7 +14,7 @@ export default async function HalamanUbahProfil() {
       <h1 className="text-2xl font-bold">Ubah profil toko</h1>
       <p className="text-sm text-redup">Pin lama tetap tersimpan jika tidak memilih lokasi baru. Foto lama tetap tersimpan jika tidak memilih foto baru.</p>
       <section className="rounded-2xl bg-white">
-        <FormProfilToko edit adaLokasi={profil.adaLokasi} awal={{ nama: profil.nama, jenis: profil.jenis, alamat: profil.alamat, kelurahan: profil.kelurahan, kota: profil.kota, kategori: profil.kategori.join(","), komisi: profil.komisi, jadwalSetor: profil.jadwalSetor, kapasitasRak: profil.kapasitasRak }} />
+        <FormProfilToko edit adaLokasi={profil.adaLokasi} awal={{ nama: profil.nama, jenis: profil.jenis, alamat: profil.alamat, keteranganLokasi: profil.keteranganLokasi, kelurahan: profil.kelurahan, kota: profil.kota, kategori: profil.kategori.join(","), komisi: profil.komisi, jadwalSetor: profil.jadwalSetor, kapasitasRak: profil.kapasitasRak }} />
       </section>
     </main>
   );

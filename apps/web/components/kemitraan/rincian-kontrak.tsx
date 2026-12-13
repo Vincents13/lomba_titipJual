@@ -50,8 +50,11 @@ const NADA_VERSI: Record<StatusVersi, NadaLencana> = {
   menunggu: "tunggu",
 };
 
-export function LencanaVersi({ status, berlaku }: { status: StatusVersi; berlaku?: boolean }) {
+// `selesai`: kemitraan sudah dibatalkan, ditolak, atau berakhir. Usulan yang masih "menunggu" di
+// database tidak bisa lagi disetujui, jadi jangan ditampilkan sebagai menunggu persetujuan.
+export function LencanaVersi({ status, berlaku, selesai }: { status: StatusVersi; berlaku?: boolean; selesai?: boolean }) {
   if (berlaku) return <Lencana nada="sukses">Berlaku</Lencana>;
+  if (selesai && status === "menunggu") return <Lencana nada="netral">Tidak berlaku</Lencana>;
   return <Lencana nada={NADA_VERSI[status]}>{LABEL_STATUS_VERSI[status]}</Lencana>;
 }
 
@@ -164,12 +167,14 @@ export function RiwayatVersi({
   berlakuId,
   namaPengusul,
   kata = "Diusulkan",
+  selesai,
 }: {
   versi: VersiKontrak[];
   berlakuId: string | null;
   namaPengusul: (penggunaId: string) => string;
   // Toko mandiri: kesepakatan dicatat UMKM, bukan diusulkan.
   kata?: string;
+  selesai?: boolean;
 }) {
   return (
     <ol className="grid gap-0">
@@ -181,7 +186,7 @@ export function RiwayatVersi({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="text-sm font-semibold">{kata} {namaPengusul(v.diusulkanOleh)}</span>
-              <LencanaVersi status={v.status} berlaku={v.id === berlakuId} />
+              <LencanaVersi status={v.status} berlaku={v.id === berlakuId} selesai={selesai} />
             </div>
             <p className="mt-0.5 text-[13px] text-redup">
               {tanggalPendek(v.dibuatPada)}

@@ -44,7 +44,11 @@ export default async function HalamanNotaToko({
         </h1>
       </header>
 
-      {dikonfirmasi === "1" && nota.jatuhTempo && (
+      {dikonfirmasi === "1" && nota.status === "lunas" && (
+        // Nota Rp0 (semua barang ditarik atau tidak ada yang laku) langsung lunas saat dikonfirmasi.
+        <Pesan jenis="sukses" className="print:hidden">Nota dikonfirmasi dan langsung lunas karena tidak ada yang perlu dibayar.</Pesan>
+      )}
+      {dikonfirmasi === "1" && nota.status !== "lunas" && nota.jatuhTempo && (
         <Pesan jenis="sukses" className="print:hidden">Nota dikonfirmasi. Jatuh tempo {tanggalPendek(nota.jatuhTempo)}.</Pesan>
       )}
       {disanggah === "1" && <Pesan jenis="sukses" className="print:hidden">Selisih terkirim ke UMKM.</Pesan>}

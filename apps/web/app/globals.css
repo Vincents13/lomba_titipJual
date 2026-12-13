@@ -120,3 +120,9 @@
     }
   }
 }
+
+/* Bilah tombol yang menempel di bawah layar HP diletakkan tepat di atas navigasi bawah
+   (tinggi 4rem + jarak aman layar), supaya tombol terakhirnya tidak tertutup menu. */
+@utility di-atas-nav {
+  bottom: calc(4.25rem + env(safe-area-inset-bottom));
+}

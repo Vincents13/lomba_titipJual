@@ -8,6 +8,18 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(25);
 
+-- Job membaca semua nota dan titipan di database, termasuk data lain seperti supabase/seed_ramai.sql.
+-- Agar angka yang dikembalikan job hanya berasal dari data uji di bawah, job dijalankan dulu untuk
+-- rentang tanggal uji. Data lain lalu tercatat "sudah diproses" dan tidak dihitung lagi. Tanpa data
+-- lain, langkah ini tidak berbuat apa-apa. Semuanya dibatalkan oleh rollback di akhir tes.
+do $$
+begin
+  perform privat.job_pengingat_jatuh_tempo(d::date), privat.job_kedaluwarsa(d::date)
+     from generate_series(date '2026-12-01', date '2026-12-31', interval '1 day') d;
+  perform privat.job_nota_terlambat('2030-01-01');
+  perform privat.job_lunas_otomatis('2030-01-01');
+end $$;
+
 -- Bu Sri (UMKM) dan Kedai Dimas (toko), kemitraan aktif.
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000f1', 'sri7@contoh.test', '{"nama": "Bu Sri", "peran": "umkm"}'),
