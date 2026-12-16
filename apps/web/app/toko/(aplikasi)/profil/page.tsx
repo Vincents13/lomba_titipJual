@@ -1,64 +1,57 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { TautanKembali } from "@/components/kemitraan/rincian-kontrak";
-import { Ikon } from "@/components/ui/ikon";
-import { LABEL_JENIS_TOKO, type JenisToko } from "@/lib/profil/pilihan";
+import { PesanSekali } from "@/components/ui/pesan-sekali";
+import { redirect } from "next/navigation";
+import { Halaman, JudulHalaman } from "@/components/alur/bersama";
+import { FormSyarat } from "@/components/alur/form-syarat";
+import { GaleriToko } from "@/components/alur/galeri-toko";
+import { FormProfilToko } from "@/app/toko/mulai/form-profil-toko";
 import { wajibPeran } from "@/server/auth/sesi";
-import { ambilProfilTitipan } from "@/server/profil/queries";
-import { FormProfilTitipan } from "./form-profil-titipan";
-import { SaklarTitipan } from "./saklar-titipan";
+import { ambilProfilToko } from "@/server/profil/queries";
+import { buatKlienServer } from "@/server/supabase/server";
 
 export const metadata: Metadata = { title: "Profil toko · TitipJual" };
 
-// Profil menerima titipan. Identitas, alamat, pin, dan foto diubah lewat form profil awal.
-export default async function HalamanProfilToko() {
+// Profil toko satu halaman (keputusan pemilik 15 Des 2026): identitas, lokasi, komisi, dan kategori;
+// operasional (menerima titipan, hari dan jam buka); serta galeri foto. Pengganti halaman Syarat titip.
+export default async function ProfilToko({ searchParams }: { searchParams: Promise<{ tersimpan?: string }> }) {
   const pengguna = await wajibPeran("toko");
-  const profil = await ambilProfilTitipan(pengguna.id);
-  if (!profil) notFound();
+  const [profil, { tersimpan }] = await Promise.all([ambilProfilToko(pengguna.id), searchParams]);
+  if (!profil) redirect("/toko/mulai");
+  const db = await buatKlienServer();
+  const { data: t } = await db.from("toko")
+    .select("foto_paths,menerima_titipan,hari_buka,tipe_pengunjung,jam_buka")
+    .eq("id", pengguna.id).single();
+  const [mulai, tutup] = (t?.jam_buka ?? "08.00–21.00").split("–").map((j) => j.replace(".", ":"));
+  const galeri = (t?.foto_paths ?? []).map((jalur) => ({ jalur, url: db.storage.from("toko").getPublicUrl(jalur).data.publicUrl }));
 
   return (
-    <main className="mx-auto grid max-w-3xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10">
-      <TautanKembali href="/toko">Beranda</TautanKembali>
-      <header className="grid gap-1">
-        <h1 className="text-2xl leading-8 font-bold tracking-[-0.3px]">Profil menerima titipan</h1>
-        <p className="text-sm text-redup">Yang dilihat UMKM saat mencari toko dan mengajukan titip.</p>
-      </header>
+    <Halaman sempit>
+      <JudulHalaman judul="Profil toko" sub="UMKM melihat profil ini di Jelajah sebelum menitipkan produk." kembali={{ href: "/toko/akun", label: "Akun" }} />
+      {tersimpan && <PesanSekali hapus={["tersimpan"]}>Profil toko tersimpan.</PesanSekali>}
 
-      <SaklarTitipan nyala={profil.menerimaTitipan} />
+      <section aria-labelledby="judul-identitas" className="grid gap-2">
+        <h2 id="judul-identitas" className="text-lg font-bold">Lokasi, identitas, dan komisi</h2>
+        <div className="rounded-2xl bg-white">
+          <FormProfilToko edit adaLokasi={profil.adaLokasi} titikAwal={profil.titik} awal={{
+            nama: profil.nama, jenis: profil.jenis, alamat: profil.alamat, keteranganLokasi: profil.keteranganLokasi,
+            kelurahan: profil.kelurahan, kota: profil.kota, kategori: profil.kategori.join(","), komisi: profil.komisi,
+            kapasitasRak: profil.kapasitasRak,
+          }} />
+        </div>
+      </section>
 
-      <Link
-        href="/toko/mulai"
-        className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-halus transition-shadow hover:shadow-sedang"
-      >
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-aksen-lembut text-aksen-tua">
-          <Ikon nama="toko" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-bold">{profil.nama}</span>
-          <span className="block truncate text-[13px] text-redup">
-            {[LABEL_JENIS_TOKO[profil.jenis as JenisToko], profil.alamat, profil.kelurahan, profil.kota]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-          <span className="mt-0.5 block text-[13px] font-semibold text-aksen-tua">Ubah nama, alamat, pin, dan foto</span>
-        </span>
-        <Ikon nama="chevronKanan" ukuran={18} className="shrink-0 text-redup" />
-      </Link>
+      <section aria-labelledby="judul-operasional" className="grid gap-2">
+        <h2 id="judul-operasional" className="text-lg font-bold">Penerimaan titipan</h2>
+        <FormSyarat awal={{
+          menerima: t?.menerima_titipan ?? true,
+          hariBuka: t?.hari_buka ?? [1, 2, 3, 4, 5, 6, 7],
+          tipe: t?.tipe_pengunjung ?? [],
+          jamMulai: mulai ?? "08:00",
+          jamTutup: tutup ?? "21:00",
+        }} />
+      </section>
 
-      <FormProfilTitipan
-        awal={{
-          kategori: profil.kategori.join(","),
-          kapasitasRak: profil.kapasitasRak,
-          komisi: profil.komisi,
-          jadwalSetor: profil.jadwalSetor,
-          jamBuka: profil.jamBuka,
-          jamTutup: profil.jamTutup,
-          pengunjung: profil.pengunjung.join(","),
-          aturanRetur: profil.aturanRetur,
-          deskripsi: profil.deskripsi,
-        }}
-      />
-    </main>
+      <GaleriToko foto={galeri} />
+    </Halaman>
   );
 }

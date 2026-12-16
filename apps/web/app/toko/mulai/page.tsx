@@ -15,11 +15,11 @@ export default async function HalamanProfilAwalToko() {
   return (
     <KerangkaLangkah
       judul="Profil awal Toko"
-      labelLangkah="Siap dalam 1 langkah"
+      labelLangkah="Langkah terakhir"
       kemajuan={1}
       daftarLangkah={["Buat akun", "Pilih peran", "Profil toko"]}
       langkahAktif={2}
-      keterangan="UMKM di sekitarmu menemukan toko dari profil ini. Pengaturan lain seperti jam buka dan aturan retur bisa diisi nanti."
+      keterangan="Tandai lokasi toko dulu, lalu lengkapi identitas dan komisi. UMKM di sekitarmu menemukan toko dari profil ini."
     >
       <FormProfilToko
         awal={
@@ -33,12 +33,12 @@ export default async function HalamanProfilAwalToko() {
                 kota: profil.kota,
                 kategori: profil.kategori.join(","),
                 komisi: profil.komisi,
-                jadwalSetor: profil.jadwalSetor,
                 kapasitasRak: profil.kapasitasRak,
               }
             : {}
         }
         adaLokasi={profil?.adaLokasi ?? false}
+        titikAwal={profil?.titik ?? null}
       />
     </KerangkaLangkah>
   );

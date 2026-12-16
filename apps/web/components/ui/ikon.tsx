@@ -178,6 +178,13 @@ const JALUR = {
     </>
   ),
   chat: <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z" />,
+  bantuan: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6" />
+      <path d="M12 17h.01" />
+    </>
+  ),
   pensil: (
     <>
       <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
@@ -194,6 +201,48 @@ const JALUR = {
     <>
       <path d="M21 3 3 10.5l7.5 3L13.5 21z" />
       <path d="M21 3 10.5 13.5" />
+    </>
+  ),
+  grafik: (
+    <>
+      <path d="M4 20V4" />
+      <path d="M4 20h16" />
+      <path d="M8 16v-5M12 16V8M16 16v-3" />
+    </>
+  ),
+  jam: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  wa: (
+    <>
+      <path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" />
+      <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z" />
+    </>
+  ),
+  panah: (
+    <>
+      <path d="m9 6 6 6-6 6" />
+    </>
+  ),
+  kembali: (
+    <>
+      <path d="m15 6-6 6 6 6" />
+    </>
+  ),
+  uang: (
+    <>
+      <rect x="3" y="6" width="18" height="12" rx="2" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M6 9.5v.01M18 14.5v.01" />
+    </>
+  ),
+  bendera: (
+    <>
+      <path d="M5 21V4" />
+      <path d="M5 4h11l-2 4 2 4H5" />
     </>
   ),
 } satisfies Record<string, ReactNode>;

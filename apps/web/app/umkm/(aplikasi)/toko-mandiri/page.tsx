@@ -58,7 +58,7 @@ export default async function HalamanTokoMandiri() {
               {g.isi.map((k) => (
                 <li key={k.id}>
                   <Link
-                    href={`/umkm/toko-mandiri/${k.id}`}
+                    href={`/umkm/kemitraan/${k.id}`}
                     className="flex min-h-18 items-center gap-3 rounded-2xl bg-white p-4 shadow-halus transition-shadow hover:shadow-sedang focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
                   >
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-aksen-lembut text-aksen-tua">

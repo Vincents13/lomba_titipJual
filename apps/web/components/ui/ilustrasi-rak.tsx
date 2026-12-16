@@ -33,7 +33,7 @@ export function IlustrasiRak() {
       </div>
 
       <div className="absolute right-0 -bottom-10 w-[58%] rounded-2xl bg-white p-4 shadow-angkat">
-        <p className="text-[13px] text-redup">Nota setoran</p>
+        <p className="text-[13px] text-redup">Nota kunjungan</p>
         <p className="font-bold">NT-0087</p>
         <dl className="mt-2 grid gap-1.5 border-t border-garis pt-2 text-[13px]">
           <div className="flex justify-between">

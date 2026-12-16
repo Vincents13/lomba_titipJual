@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { HalamanDetailKemitraan } from "@/components/kemitraan/halaman-detail";
-import { wajibPeran } from "@/server/auth/sesi";
-import { ambilDetailKemitraan } from "@/server/kemitraan/queries";
+import { DetailMitra } from "@/components/alur/detail-mitra";
+import { adalahUuid } from "@/lib/kemitraan/skema";
+import { detailMitra } from "@/server/alur/mitra";
 
-export const metadata: Metadata = { title: "Pengajuan titip · TitipJual" };
-
-export default async function HalamanDetailPengajuanToko({ params }: { params: Promise<{ id: string }> }) {
-  const pengguna = await wajibPeran("toko");
+export default async function MitraToko({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const detail = await ambilDetailKemitraan(id);
-  if (!detail || detail.tokoId !== pengguna.id) notFound();
-
-  return <HalamanDetailKemitraan detail={detail} pengguna={pengguna} />;
+  if (!adalahUuid(id)) notFound();
+  const data = await detailMitra("toko", id);
+  if (!data) notFound();
+  return <DetailMitra data={data} peran="toko" />;
 }

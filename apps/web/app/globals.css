@@ -5,35 +5,55 @@
  * Aksen mengikuti peran: terakota untuk UMKM, teal untuk toko. Bungkus area dengan
  * data-peran="toko" agar semua kelas *-aksen berganti ke teal.
  */
+/*
+ * Token desain alur v2 (docs/PANDUAN-UIUX.md bagian 4). Satu warna utama hijau untuk semua peran.
+ * Nama token lama (krem, garis, tinta, redup, aksen) dipertahankan agar komponen lama ikut berganti.
+ * Kontras sudah dihitung: teks utama 13,4:1, teks pendukung 6,2:1, garis kotak isian 3,8:1.
+ */
 @theme {
-  --color-krem: #fbf6f1;
-  --color-garis: #ecdfd6;
-  --color-tinta: #1f1714;
-  --color-redup: #6a5d56;
-  --color-kayu: #9a5a33;
-  --color-matahari: #ffc845;
+  --color-krem: #f6f3ec;          /* --bg latar halaman */
+  --color-permukaan: #ffffff;     /* --surface kartu, kotak isian */
+  --color-garis: #e2ddd2;         /* --border garis dekoratif saja */
+  --color-garis-isian: #8a8373;   /* --border-input garis kotak isian */
+  --color-tinta: #1c2b22;         /* --ink teks utama */
+  --color-redup: #4e5e54;         /* --ink-2 teks pendukung */
+  --color-samar: #5b6b61;         /* --ink-3 keterangan kecil */
+  --color-kayu: #5b6b61;
+  --color-matahari: #e8a33d;      /* --accent label Sedang Merintis */
+  --color-matahari-teks: #3d2600;
 
-  --color-terra-50: #fbe6da;
-  --color-terra-500: #d9622b;
-  --color-terra-600: #c2531f;
-  --color-terra-700: #b44d1d;
-  --color-terra-800: #9a3f14;
+  --color-hijau: #1e6b45;
+  --color-hijau-tua: #154d32;
+  --color-hijau-lembut: #e3f0e8;
 
-  --color-teal-50: #e3f4f1;
-  --color-teal-600: #0f766e;
-  --color-teal-700: #0b6b64;
-  --color-teal-800: #0b5f58;
+  /* Nama lama tetap ada, nilainya ikut palet baru. */
+  --color-terra-50: #e3f0e8;
+  --color-terra-500: #1e6b45;
+  --color-terra-600: #1e6b45;
+  --color-terra-700: #154d32;
+  --color-terra-800: #154d32;
+  --color-teal-50: #e3f0e8;
+  --color-teal-600: #1e6b45;
+  --color-teal-700: #154d32;
+  --color-teal-800: #154d32;
 
-  --color-sukses: #166534;
-  --color-sukses-latar: #dcf5e3;
-  --color-tunggu: #7a5200;
-  --color-tunggu-latar: #fff4d1;
-  --color-bahaya: #b91c1c;
-  --color-bahaya-latar: #fdecec;
+  /* Status (tabel 4.2): satu status, satu tampilan untuk kedua peran. */
+  --color-sukses: #154d32;
+  --color-sukses-latar: #e3f0e8;
+  --color-tunggu: #7a4b00;
+  --color-tunggu-latar: #fdf0d5;
+  --color-netral-latar: #f0ece2;
+  --color-netral-teks: #3d4a41;
+  --color-info: #1a3f70;
+  --color-info-latar: #e4eefa;
+  --color-bahaya: #b42318;
+  --color-bahaya-teks: #8a1c12;
+  --color-bahaya-latar: #fdecea;
 
-  --shadow-halus: 0 1px 2px rgb(31 23 20 / 0.06);
-  --shadow-sedang: 0 4px 12px rgb(31 23 20 / 0.08);
-  --shadow-angkat: 0 12px 32px rgb(31 23 20 / 0.14);
+  /* Tanpa bayangan: pemisahan memakai warna latar. */
+  --shadow-halus: 0 0 #0000;
+  --shadow-sedang: 0 0 #0000;
+  --shadow-angkat: 0 8px 24px rgb(28 43 34 / 0.12);
 }
 
 @theme inline {
@@ -45,29 +65,30 @@
 }
 
 :root {
-  --aksen: #c2531f;
-  --aksen-tua: #b44d1d;
-  --aksen-lembut: #fbe6da;
-  --aksen-lembut-teks: #9a3f14;
+  --aksen: #1e6b45;
+  --aksen-tua: #154d32;
+  --aksen-lembut: #e3f0e8;
+  --aksen-lembut-teks: #154d32;
 }
 
 [data-peran="toko"] {
-  --aksen: #0f766e;
-  --aksen-tua: #0b6b64;
-  --aksen-lembut: #e3f4f1;
-  --aksen-lembut-teks: #0b5f58;
+  --aksen: #1e6b45;
+  --aksen-tua: #154d32;
+  --aksen-lembut: #e3f0e8;
+  --aksen-lembut-teks: #154d32;
 }
 
 @layer base {
   html {
     color: var(--color-tinta);
-    background-color: #ffffff;
+    background-color: var(--color-krem);
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     min-width: 320px;
+    font-variant-numeric: tabular-nums;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -83,8 +104,8 @@
 /* Aksesibilitas dan ketahanan layout pada layar sempit. */
 @layer base {
   :where(a, button, input, select, textarea):focus-visible {
-    outline: 2px solid var(--aksen);
-    outline-offset: 3px;
+    outline: 2px solid var(--aksen-tua);
+    outline-offset: 2px;
   }
 
   :where(main, section, form, fieldset) {
@@ -125,4 +146,10 @@
    (tinggi 4rem + jarak aman layar), supaya tombol terakhirnya tidak tertutup menu. */
 @utility di-atas-nav {
   bottom: calc(4.25rem + env(safe-area-inset-bottom));
+}
+
+/* Laporan cetak (/umkm/cetak/laporan, /toko/cetak/laporan): kertas A4, latar putih. */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; }
 }

@@ -52,7 +52,10 @@ export default async function HalamanSelesaiUmkm() {
             <h2 id="judul-label" className="mt-1 text-xl leading-[26px] font-bold">
               Kamu mendapat label Sedang Merintis
             </h2>
-            <p className="mt-4 text-sm text-redup">Minimal dua syarat label terpenuhi berdasarkan profil usaha dan aktivitas toko.</p>
+            <p className="mt-4 text-sm text-redup">
+              Usahamu memenuhi syarat sebagai UMKM yang baru mulai. Toko yang ingin mendukung usaha kecil bisa menemukanmu lewat label ini.{" "}
+              <Link href="/bantuan?topik=label-merintis#label-merintis" className="font-semibold text-aksen-tua underline underline-offset-2">Lihat syarat lengkapnya</Link>
+            </p>
             <p className="mt-3 rounded-xl bg-aksen-lembut px-3 py-2.5 text-[13px] font-semibold text-aksen-lembut-teks">
               Berlaku sampai {formatTanggal.format(berlakuSampai)}
             </p>

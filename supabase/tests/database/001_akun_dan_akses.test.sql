@@ -167,10 +167,12 @@ select is(
   'toko melihat kemitraannya'
 );
 
-select lives_ok(
+-- Alur v2: chat di aplikasi diganti tombol WhatsApp, jadi pesan baru ditolak untuk siapa pun.
+select throws_ok(
   $$ insert into public.pesan (kemitraan_id, isi)
      values ('00000000-0000-0000-0000-0000000000c1', 'Halo Bu Sri, boleh coba 30 bungkus.') $$,
-  'pihak kemitraan dapat mengirim pesan'
+  '42501', null,
+  'pihak kemitraan tidak lagi mengirim pesan lewat aplikasi'
 );
 
 -- Pihak ketiga

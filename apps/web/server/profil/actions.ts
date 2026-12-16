@@ -63,13 +63,14 @@ async function prosesProfilUmkm(
     "namaUsaha",
     "lamaUsaha",
     "rentangOmzet",
+    "alamat",
     "kelurahan",
     "kota",
   ]);
   const hasil = skemaProfilUmkm.safeParse({
     ...nilai,
-    lamaUsaha: teks(formData, "lamaUsaha"),
-    rentangOmzet: teks(formData, "rentangOmzet"),
+    lamaUsaha: teks(formData, "lamaUsaha") ?? undefined,
+    rentangOmzet: teks(formData, "rentangOmzet") ?? undefined,
     lat: teks(formData, "lat"),
     lng: teks(formData, "lng"),
   });
@@ -79,12 +80,13 @@ async function prosesProfilUmkm(
   const supabase = await buatKlienServer();
   const { error } = await supabase.rpc("simpan_profil_umkm", {
     p_nama_usaha: d.namaUsaha,
-    p_lama_usaha: d.lamaUsaha,
-    p_rentang_omzet: d.rentangOmzet,
+    p_lama_usaha: (d.lamaUsaha ?? null) as unknown as NonNullable<typeof d.lamaUsaha>,
+    p_rentang_omzet: (d.rentangOmzet ?? null) as unknown as NonNullable<typeof d.rentangOmzet>,
     p_kelurahan: d.kelurahan,
     p_kota: d.kota,
     p_lat: d.lat,
     p_lng: d.lng,
+    p_alamat: d.alamat,
   });
   if (error) return { pesan: PESAN_GAGAL_SIMPAN, nilai };
 
@@ -187,7 +189,6 @@ async function prosesProfilToko(
       "kelurahan",
       "kota",
       "komisi",
-      "jadwalSetor",
       "kapasitasRak",
     ]),
     // Disimpan sebagai teks dipisah koma untuk mengisi ulang chip yang dicentang.
@@ -202,16 +203,20 @@ async function prosesProfilToko(
     kota: teks(formData, "kota"),
     kategori,
     komisi: teks(formData, "komisi"),
-    jadwalSetor: teks(formData, "jadwalSetor"),
     kapasitasRak: teks(formData, "kapasitasRak"),
     lat: teks(formData, "lat"),
     lng: teks(formData, "lng"),
   });
-  const foto = await periksaFoto(formData.get("foto"));
+  // Foto pertama menjadi foto utama (tampak depan); sisanya (onboarding) masuk galeri toko.
+  const semuaFoto = formData.getAll("foto").filter((f) => f instanceof File && f.size > 0).slice(0, 8);
+  const foto = await periksaFoto(semuaFoto[0] ?? null);
+  const fotoLain = await Promise.all(semuaFoto.slice(1).map((f) => periksaFoto(f)));
+  const fotoLainGalat = fotoLain.find((f) => f.status === "galat");
 
-  if (!hasil.success || foto.status === "galat") {
+  if (!hasil.success || foto.status === "galat" || fotoLainGalat) {
     const galat: Partial<Record<KolomProfilToko, string>> = hasil.success ? {} : galatPerKolom<KolomProfilToko>(hasil.error);
     if (foto.status === "galat") galat.foto = foto.galat;
+    else if (fotoLainGalat?.status === "galat") galat.foto = fotoLainGalat.galat;
     return { galat, nilai };
   }
 
@@ -234,7 +239,8 @@ async function prosesProfilToko(
     p_lng: d.lng,
     p_kategori_diterima: d.kategori,
     p_komisi_persen: d.komisi,
-    p_jadwal_setor: d.jadwalSetor,
+    // Jadwal setor tidak dipakai lagi (alur v2): UMKM menentukan jadwal bayar per kemitraan.
+    p_jadwal_setor: null as unknown as undefined,
     p_kapasitas_rak: d.kapasitasRak,
     p_foto_depan_path: jalurFoto ?? undefined,
     // Selalu dikirim: isian kosong menghapus keterangan lama.
@@ -248,7 +254,21 @@ async function prosesProfilToko(
     return { pesan: PESAN_GAGAL_SIMPAN, nilai };
   }
 
-  redirect(edit ? "/toko/akun" : "/toko/mulai/selesai");
+  // Foto tambahan ke galeri. Kegagalan unggah satu foto tidak membatalkan profil yang sudah tersimpan.
+  const galeri: string[] = [];
+  for (const f of fotoLain) {
+    if (f.status !== "ok") continue;
+    const jalur = await unggahFoto(supabase, "toko", pengguna.id, f);
+    if (jalur) galeri.push(jalur);
+  }
+  if (galeri.length > 0) {
+    const { data: t } = await supabase.from("toko").select("foto_paths").eq("id", pengguna.id).single();
+    const gabungan = [...(t?.foto_paths ?? []), ...galeri].slice(0, 8);
+    const { error: galatGaleri } = await supabase.from("toko").update({ foto_paths: gabungan }).eq("id", pengguna.id);
+    if (galatGaleri) for (const j of galeri) await hapusFoto(supabase, "toko", j);
+  }
+
+  redirect(edit ? "/toko/profil?tersimpan=1" : "/toko/mulai/selesai");
 }
 
 // ---------------------------------------------------------------------------

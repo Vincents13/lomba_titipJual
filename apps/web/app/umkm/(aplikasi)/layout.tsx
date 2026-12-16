@@ -26,7 +26,7 @@ export default async function LayoutAplikasiUmkm({
       penggunaId={pengguna.id}
       jumlahBelumDibaca={await jumlahBelumDibaca()}
       bilahDemo={pengguna.isDemo ? <BilahDemo /> : null}
-      titik={perlu.length + ajakan.length > 0 ? ["/umkm", "/umkm/kemitraan", "/umkm/akun"] : []}
+      titik={perlu.length + ajakan.length > 0 ? ["/umkm"] : []}
     >
       {children}
     </RuangAplikasi>

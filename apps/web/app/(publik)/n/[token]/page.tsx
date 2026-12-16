@@ -34,16 +34,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-// Sisa versi UMKM dan total dititip per produk untuk lembar "Ada yang tidak sesuai".
+// Jumlah kembali versi UMKM dan total dititip per produk untuk lembar "Ada yang tidak sesuai".
 function produkSelisih(nota: NotaTautan): ProdukSelisih[] {
   const per = new Map<string, ProdukSelisih>();
   for (const b of nota.baris) {
     const ada = per.get(b.nama);
     if (ada) {
       ada.dititip += b.dititip;
-      ada.sisaUmkm += b.sisa;
+      ada.sisaUmkm += b.dititip - b.terjual;
     } else {
-      per.set(b.nama, { kunci: b.nama, nama: b.nama, satuan: b.satuan, dititip: b.dititip, sisaUmkm: b.sisa });
+      per.set(b.nama, { kunci: b.nama, nama: b.nama, satuan: b.satuan, dititip: b.dititip, sisaUmkm: b.dititip - b.terjual });
     }
   }
   return [...per.values()].sort((x, y) => x.nama.localeCompare(y.nama, "id"));
@@ -64,7 +64,7 @@ export default async function HalamanNotaTautan({ params, searchParams }: Props)
           <header className="print:hidden">
             <p className="text-[13px] font-bold text-aksen-tua">Dari {nota.namaUmkm}</p>
             <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">
-              {nota.status === "menunggu_konfirmasi" ? "Konfirmasi hitung sisa" : "Nota setoran"}
+              {nota.status === "menunggu_konfirmasi" ? "Konfirmasi kunjungan" : "Detail kunjungan"}
             </h1>
           </header>
 
@@ -80,7 +80,7 @@ export default async function HalamanNotaTautan({ params, searchParams }: Props)
           {nota.tokoTerdaftar ? (
             <div className="grid gap-3 print:hidden">
               <Pesan jenis="info">Nota ini untuk {nota.namaToko}, yang punya akun TitipJual.</Pesan>
-              <Link href="/masuk?lanjut=/toko/setoran" className={kelasTombol("utama", true)}>
+              <Link href="/masuk?lanjut=/toko/tagihan" className={kelasTombol("utama", true)}>
                 <Ikon nama="akun" />
                 Masuk untuk menanggapi
               </Link>

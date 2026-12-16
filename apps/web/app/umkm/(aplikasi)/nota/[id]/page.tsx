@@ -16,7 +16,7 @@ import { ambilInfoBagikan } from "@/server/tautan/queries";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const nota = adalahUuid(id) ? await ambilNota("umkm", id) : null;
-  return { title: nota ? `Nota ${nota.nomor} · ${nota.namaToko} · TitipJual` : "Nota setoran · TitipJual" };
+  return { title: nota ? `Nota ${nota.nomor} · ${nota.namaToko} · TitipJual` : "Kunjungan · TitipJual" };
 }
 
 // Frame 07. HP: struk, aksi di bilah bawah, riwayat. Laptop: struk kiri, aksi dan riwayat kanan.
@@ -41,15 +41,19 @@ export default async function HalamanNotaUmkm({
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10 print:max-w-none print:gap-3 print:p-0">
       <KopCetak />
       <div className="contents print:hidden">
-        <TautanKembali href="/umkm/nota">Daftar nota</TautanKembali>
+        <TautanKembali href="/umkm/riwayat?tab=penjualan">Riwayat</TautanKembali>
       </div>
       <header className="print:hidden">
         <p className="text-[13px] font-bold text-aksen-tua">Rincian transaksi</p>
-        <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">Nota setoran</h1>
+        <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">Detail kunjungan</h1>
       </header>
 
       {terkirim === "1" && (
-        <Pesan jenis="sukses" className="print:hidden">Nota terkirim ke {nota.namaToko} untuk dikonfirmasi.</Pesan>
+        <Pesan jenis="sukses" className="print:hidden">
+          {nota.status === "menunggu_konfirmasi"
+            ? `Kunjungan tersimpan dan dikirim ke ${nota.namaToko} untuk dikonfirmasi.`
+            : `Kunjungan ke ${nota.namaToko} tersimpan dan masuk tagihan.`}
+        </Pesan>
       )}
       {typeof direvisi === "string" && /^\d{1,4}$/.test(direvisi) && (
         <Pesan jenis="sukses" className="print:hidden">

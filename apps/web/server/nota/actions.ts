@@ -30,6 +30,8 @@ function adalahMetode(nilai: unknown): nilai is Enums<"metode_bayar"> {
 
 function segarkan(notaId: string) {
   revalidatePath(`/umkm/nota/${notaId}`);
+  revalidatePath("/umkm/tagihan");
+  revalidatePath("/umkm");
   revalidatePath("/umkm/nota");
   revalidatePath("/umkm/titipan");
 }
@@ -47,7 +49,7 @@ export async function uangSudahDiterima(_sebelumnya: StatusAksiNota, formData: F
   const metode = adalahMetode(metodeMentah) ? metodeMentah : undefined;
 
   const supabase = await buatKlienServer();
-  const { error } = await supabase.rpc("uang_sudah_diterima", { p_nota_id: notaId, p_metode: metode });
+  const { error } = await supabase.rpc("terima_tagihan", { p_nota_id: notaId, p_metode: metode });
   if (error) return { pesan: pesanDariDatabase(error) };
 
   segarkan(notaId);
@@ -63,7 +65,7 @@ export async function belumDiterima(_sebelumnya: StatusAksiNota, formData: FormD
   if (alasan && alasan.length > 500) return { pesan: "Alasan paling panjang 500 huruf." };
 
   const supabase = await buatKlienServer();
-  const { error } = await supabase.rpc("belum_diterima", { p_nota_id: notaId, p_alasan: alasan });
+  const { error } = await supabase.rpc("tolak_bayar_tagihan", { p_nota_id: notaId, p_alasan: alasan });
   if (error) return { pesan: pesanDariDatabase(error) };
 
   segarkan(notaId);
@@ -172,13 +174,13 @@ export async function sanggahNota(_sebelumnya: StatusAksiNota, formData: FormDat
 
   const produk = formData.getAll("produk");
   const sisa = formData.getAll("sisa");
-  if (sisa.length !== produk.length) return { pesan: "Isi sisa di rak untuk setiap produk." };
+  if (sisa.length !== produk.length) return { pesan: "Isi jumlah kembali untuk setiap produk." };
   const menurutToko = new Map<string, number>();
   for (let i = 0; i < produk.length; i++) {
     const produkId = produk[i];
     const nilai = bilanganBulat(sisa[i]);
     if (!adalahUuid(produkId) || nilai === undefined) {
-      return { pesan: "Sisa di rak harus bilangan bulat 0 atau lebih." };
+      return { pesan: "Jumlah kembali harus bilangan bulat 0 atau lebih." };
     }
     if (menurutToko.has(produkId)) return { pesan: "Ada produk yang tercantum lebih dari sekali." };
     menurutToko.set(produkId, nilai);
@@ -194,21 +196,22 @@ export async function sanggahNota(_sebelumnya: StatusAksiNota, formData: FormDat
   if (!versi) return { pesan: "Nota tidak ditemukan." };
   const { data: input, error: galatInput } = await supabase
     .from("nota_input")
-    .select("sisa_akhir, produk:produk!nota_input_produk_id_fkey(id, nama)")
+    .select("sisa_akhir, retur, ditarik, produk:produk!nota_input_produk_id_fkey(id, nama)")
     .eq("nota_versi_id", versi.id);
   if (galatInput || !input) return { pesan: PESAN_GAGAL };
 
   const kalimat: string[] = [];
   for (const i of [...input].sort((x, y) => (x.produk?.nama ?? "").localeCompare(y.produk?.nama ?? "", "id"))) {
     const toko = i.produk ? menurutToko.get(i.produk.id) : undefined;
-    if (toko !== undefined && toko !== i.sisa_akhir) {
-      kalimat.push(`${i.produk?.nama ?? "Produk"}: sisa di rak menurut toko ${toko}, versi UMKM ${i.sisa_akhir}.`);
+    const kembali = i.sisa_akhir + i.retur + i.ditarik;
+    if (toko !== undefined && toko !== kembali) {
+      kalimat.push(`${i.produk?.nama ?? "Produk"}: kembali menurut toko ${toko}, versi UMKM ${kembali}.`);
     }
   }
   // Titik di akhir catatan dibuang agar tidak menjadi "..".
   const catatanBersih = catatan.replace(/[.\s]+$/, "");
   if (catatanBersih) kalimat.push(`Catatan: ${catatanBersih}.`);
-  if (kalimat.length === 0) return { pesan: "Ubah sisa di rak atau tulis catatan dulu." };
+  if (kalimat.length === 0) return { pesan: "Ubah jumlah kembali atau tulis catatan dulu." };
   const alasan = kalimat.join(" ");
   if (alasan.length > 500) return { pesan: "Catatan terlalu panjang." };
 
@@ -259,7 +262,8 @@ export async function tandaiSudahBayar(_sebelumnya: StatusBayar, formData: FormD
     // Status lain: RPC menolak dengan pesan yang sesuai, tanpa ada file yang tertinggal.
   }
 
-  const { error } = await supabase.rpc("tandai_sudah_bayar", {
+  // Alur v2: satu tanda bayar berlaku untuk seluruh tagihan (semua kunjungan dengan jatuh tempo sama).
+  const { error } = await supabase.rpc("bayar_tagihan", {
     p_nota_id: notaId,
     p_metode: metode,
     p_bukti_path: buktiPath,
@@ -269,7 +273,8 @@ export async function tandaiSudahBayar(_sebelumnya: StatusBayar, formData: FormD
 
   // Nota toko dan UMKM, /toko/setoran, /toko, dan /umkm/nota.
   segarkanToko(notaId);
-  redirect(`/toko/nota/${notaId}?dibayar=1`);
+  revalidatePath("/toko/tagihan");
+  redirect(`/toko/tagihan/${notaId}?dibayar=1`);
 }
 
 // ---------------------------------------------------------------------------

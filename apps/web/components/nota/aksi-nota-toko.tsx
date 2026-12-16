@@ -1,17 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { gabung, kelasTombol } from "@/components/ui/gaya";
 import { Ikon } from "@/components/ui/ikon";
 import { LencanaStatus } from "@/components/ui/lencana-status";
 import { Pesan } from "@/components/ui/pesan";
 import { tanggalJam, tanggalPendek } from "@/lib/format/tanggal";
 import { keTanggalWib, tambahHari, type StatusNota, type StatusTampilNota } from "@/lib/nota";
-import { konfirmasiNota, sanggahNota, tandaiSudahBayar } from "@/server/nota/actions";
+import { konfirmasiNota, sanggahNota } from "@/server/nota/actions";
 import type { ProdukSanggah, TandaBayar } from "@/server/nota/queries";
-import { FormBayar } from "./form-bayar";
-import { Lembar } from "./lembar";
 import { PanelKonfirmasi } from "./panel-konfirmasi";
 
 const LABEL_METODE = { tunai: "Tunai", transfer: "Transfer" } as const;
@@ -36,8 +33,6 @@ type Props = {
 // Panel aksi toko pada detail nota, berbeda per status. Aturan tetap dijaga database.
 export function AksiNotaToko({
   notaId,
-  nomor,
-  total,
   versi,
   status,
   statusTampil,
@@ -46,10 +41,8 @@ export function AksiNotaToko({
   lunasOtomatisHari,
   lunasPada,
   alasanBelumDiterima,
-  tautanChat,
   produkSanggah,
 }: Props) {
-  const [lembarBayar, setLembarBayar] = useState(false);
 
   if (status === "menunggu_konfirmasi") {
     return (
@@ -116,38 +109,25 @@ export function AksiNotaToko({
     );
   }
 
-  // belum_dibayar (termasuk yang tampil terlambat) dan bermasalah: toko bisa menandai bayar.
+  // belum_dibayar (termasuk yang tampil terlambat) dan bermasalah. Alur v2: pembayaran dicatat
+  // per tagihan (kunjungan dengan jatuh tempo yang sama), jadi tombolnya ada di halaman Tagihan.
   return (
     <div className="grid gap-3">
       {status === "bermasalah" && (
         <Pesan jenis="galat">
-          UMKM belum menerima pembayaran{alasanBelumDiterima ? `: ${alasanBelumDiterima.replace(/[.\s]+$/, "")}` : ""}.{" "}
-          <Link href={tautanChat} className="font-bold underline">
-            Selesaikan lewat chat.
-          </Link>
+          UMKM belum menerima pembayaran{alasanBelumDiterima ? `: ${alasanBelumDiterima.replace(/[.\s]+$/, "")}` : ""}.
+          Hubungi UMKM lewat WhatsApp dari halaman tagihan.
         </Pesan>
       )}
       {status === "belum_dibayar" && jatuhTempo && (
         <p className={gabung("text-sm font-semibold", statusTampil === "terlambat" ? "text-bahaya" : "text-tinta")}>
-          Jatuh tempo {tanggalPendek(jatuhTempo)}
+          Masuk tagihan {tanggalPendek(jatuhTempo)}
         </p>
       )}
-      <button type="button" onClick={() => setLembarBayar(true)} className={kelasTombol("utama", true)}>
-        <Ikon nama="centang" />
-        Tandai sudah dibayar
-      </button>
-
-      <Lembar terbuka={lembarBayar} onTutup={() => setLembarBayar(false)} judul={`Bayar nota ${nomor}`}>
-        <FormBayar
-          aksi={tandaiSudahBayar}
-          isian={{ notaId }}
-          nomor={nomor}
-          total={total}
-          statusTampil={statusTampil}
-          alasanBelumDiterima={alasanBelumDiterima}
-          denganKepalaKecil={false}
-        />
-      </Lembar>
+      <Link href={`/toko/tagihan/${notaId}`} className={kelasTombol("utama", true)}>
+        <Ikon nama="uang" />
+        Buka tagihan
+      </Link>
     </div>
   );
 }

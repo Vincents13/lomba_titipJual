@@ -10,6 +10,8 @@ export type PropsPeta = {
   onPilih?: (titik: Koordinat) => void;
   pin?: PinPeta[];
   radiusKm?: number;
+  // Saat pusat berubah, perbesar minimal sampai level ini (misalnya 16 setelah GPS ditemukan).
+  zoomMin?: number;
 };
 
 // Leaflet membutuhkan DOM, sehingga hanya dimuat di browser.

@@ -505,7 +505,7 @@ select results_eq(
        from public.notifikasi where jenis = 'nota_terbit'
         -- Hanya penerima dari tes ini (2201-2203); notifikasi data lain di database diabaikan.
         and penerima_id::text like '00000000-0000-0000-0000-0000000022%' $$,
-  $$ values ('00000000-0000-0000-0000-000000002202'::text, 'Hitungan perlu dikonfirmasi'::text,
+  $$ values ('00000000-0000-0000-0000-000000002202'::text, 'Kunjungan perlu dikonfirmasi'::text,
              '/toko/nota/' || current_setting('uji.nota_2p'), true) $$,
   'hanya toko terdaftar yang menerima nota_terbit, dengan nama usaha, nomor, total, dan tautan /toko/nota/<id>'
 );

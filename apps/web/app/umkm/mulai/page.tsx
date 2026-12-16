@@ -30,6 +30,7 @@ export default async function HalamanProfilAwalUmkm() {
                 namaUsaha: profil.namaUsaha,
                 lamaUsaha: profil.lamaUsaha,
                 rentangOmzet: profil.rentangOmzet,
+                alamat: profil.alamat,
                 kelurahan: profil.kelurahan,
                 kota: profil.kota,
               }

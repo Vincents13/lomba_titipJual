@@ -53,7 +53,7 @@ export function StrukNota({ nota, peran }: { nota: DataStruk; peran: PeranNota }
     <Kartu className="grid gap-4 lg:p-6 print:bg-white print:px-0 print:text-black print:shadow-none print:**:text-black">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] text-redup">Nota setoran</p>
+          <p className="text-[13px] text-redup">Nota kunjungan</p>
           <p className="text-lg font-bold">{nota.nomor}</p>
           <p className="text-sm text-redup">{tanggalPendek(nota.dihitungPada)}</p>
           {nota.versi > 1 && <p className="text-[13px] text-redup">Versi {nota.versi} · direvisi</p>}

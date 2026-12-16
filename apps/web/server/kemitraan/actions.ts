@@ -242,6 +242,39 @@ export async function catatTokoMandiri(_sebelumnya: StatusKontrak, formData: For
   redirect(`/umkm/toko-mandiri/${id}?baru=1`);
 }
 
+// Catat toko mandiri tanpa kontrak (keputusan pemilik 15 Des 2026): data toko + lama titip.
+// Database membuat kemitraan aktif dengan jadwal bayar tiap kunjungan.
+export async function tambahTokoMandiri(_sebelumnya: StatusKontrak, formData: FormData): Promise<StatusKontrak> {
+  await wajibPeran("umkm");
+  const data = bacaDataTokoMandiri(formData);
+  const lamaTeks = teks(formData, "lamaTitip");
+  const lama = lamaTeks === undefined ? null : Number(lamaTeks);
+  const galatLama = lama !== null && (!Number.isInteger(lama) || lama < 1 || lama > 60) ? "Lama titip 1 sampai 60 hari." : undefined;
+  // Dikembalikan saat gagal agar isian tidak hilang (React mengosongkan form setelah aksi).
+  const nilai = Object.fromEntries(["namaToko", "namaPemilik", "noWa", "alamat", "catatanToko"].map((k) => [k, teks(formData, k) ?? ""]));
+  if (!data.success || galatLama) {
+    return {
+      galat: { ...(data.success ? {} : galatData(data.error)), ...(galatLama ? { lamaTitip: galatLama } : {}) },
+      pesan: "Periksa lagi isian yang ditandai.",
+      nilai,
+    };
+  }
+  const d = data.data;
+  const supabase = await buatKlienServer();
+  const { data: id, error } = await supabase.rpc("tambah_toko_mandiri", {
+    p_nama: d.namaToko,
+    p_nama_pemilik: d.namaPemilik,
+    p_no_wa: d.noWa,
+    p_alamat: d.alamat,
+    p_lat: d.lat,
+    p_lng: d.lng,
+    p_catatan_toko: d.catatanToko,
+    p_lama_titip: lama ?? undefined,
+  });
+  if (error || !id) return { pesan: error ? pesanDariDatabase(error) : PESAN_GAGAL, nilai };
+  redirect(`/umkm/kemitraan/${id}?baru=1`);
+}
+
 // Ubah nama, kontak, alamat, pin, dan catatan toko mandiri.
 export async function ubahDataTokoMandiri(_sebelumnya: StatusKontrak, formData: FormData): Promise<StatusKontrak> {
   await wajibPeran("umkm");
@@ -266,7 +299,7 @@ export async function ubahDataTokoMandiri(_sebelumnya: StatusKontrak, formData: 
   });
   if (error) return { pesan: pesanDariDatabase(error) };
 
-  redirect(`/umkm/toko-mandiri/${kemitraanId}`);
+  redirect(`/umkm/kemitraan/${kemitraanId}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -333,5 +366,5 @@ export async function tolakAjakan(_sebelumnya: StatusAksi, formData: FormData): 
   const supabase = await buatKlienServer();
   const { error } = await supabase.rpc("tolak_ajakan", { p_ajakan_id: ajakanId });
   if (error) return { pesan: pesanDariDatabase(error) };
-  redirect("/umkm/kemitraan?ajakan=ditolak");
+  redirect("/umkm?ajakan=ditolak");
 }

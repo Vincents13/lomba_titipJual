@@ -14,7 +14,7 @@ export default async function HalamanUbahProfil() {
       <h1 className="text-2xl font-bold">Ubah profil usaha</h1>
       <p className="text-sm text-redup">Pin lama tetap tersimpan jika tidak memilih lokasi baru. Omzet dan koordinat usaha tetap privat.</p>
       <section className="rounded-2xl bg-white">
-        <FormProfilUmkm edit adaLokasi={profil.adaLokasi} awal={{ namaUsaha: profil.namaUsaha, lamaUsaha: profil.lamaUsaha, rentangOmzet: profil.rentangOmzet, kelurahan: profil.kelurahan, kota: profil.kota }} />
+        <FormProfilUmkm edit adaLokasi={profil.adaLokasi} awal={{ namaUsaha: profil.namaUsaha, lamaUsaha: profil.lamaUsaha, rentangOmzet: profil.rentangOmzet, alamat: profil.alamat, kelurahan: profil.kelurahan, kota: profil.kota }} />
       </section>
     </main>
   );

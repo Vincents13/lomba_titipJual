@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PesanSekali } from "@/components/ui/pesan-sekali";
 import { notFound } from "next/navigation";
 import { TautanKembali } from "@/components/kemitraan/rincian-kontrak";
 import { AksiNotaToko } from "@/components/nota/aksi-nota-toko";
@@ -15,7 +16,7 @@ import { ambilNota } from "@/server/nota/queries";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const nota = adalahUuid(id) ? await ambilNota("toko", id) : null;
-  return { title: nota ? `Nota ${nota.nomor} · ${nota.namaToko} · TitipJual` : "Nota setoran · TitipJual" };
+  return { title: nota ? `Nota ${nota.nomor} · ${nota.namaToko} · TitipJual` : "Kunjungan · TitipJual" };
 }
 
 // Frame 03. Tata letak sama dengan detail nota UMKM: struk kiri, aksi dan riwayat kanan.
@@ -35,24 +36,24 @@ export default async function HalamanNotaToko({
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10 print:max-w-none print:gap-3 print:p-0">
       <KopCetak />
       <div className="contents print:hidden">
-        <TautanKembali href="/toko/setoran">Setoran</TautanKembali>
+        <TautanKembali href="/toko">Beranda</TautanKembali>
       </div>
       <header className="print:hidden">
         <p className="text-[13px] font-bold text-aksen-tua">Dari {nota.namaUmkm}</p>
         <h1 className="mt-0.5 text-2xl leading-8 font-bold tracking-[-0.3px]">
-          {nota.status === "menunggu_konfirmasi" ? "Konfirmasi hitung sisa" : "Nota setoran"}
+          {nota.status === "menunggu_konfirmasi" ? "Konfirmasi kunjungan" : "Detail kunjungan"}
         </h1>
       </header>
 
       {dikonfirmasi === "1" && nota.status === "lunas" && (
         // Nota Rp0 (semua barang ditarik atau tidak ada yang laku) langsung lunas saat dikonfirmasi.
-        <Pesan jenis="sukses" className="print:hidden">Nota dikonfirmasi dan langsung lunas karena tidak ada yang perlu dibayar.</Pesan>
+        <Pesan jenis="sukses" className="print:hidden">Kunjungan dikonfirmasi. Tidak ada yang laku, jadi tidak ada tagihan.</Pesan>
       )}
       {dikonfirmasi === "1" && nota.status !== "lunas" && nota.jatuhTempo && (
-        <Pesan jenis="sukses" className="print:hidden">Nota dikonfirmasi. Jatuh tempo {tanggalPendek(nota.jatuhTempo)}.</Pesan>
+        <Pesan jenis="sukses" className="print:hidden">Kunjungan dikonfirmasi. Masuk tagihan {tanggalPendek(nota.jatuhTempo)}.</Pesan>
       )}
-      {disanggah === "1" && <Pesan jenis="sukses" className="print:hidden">Selisih terkirim ke UMKM.</Pesan>}
-      {dibayar === "1" && <Pesan jenis="sukses" className="print:hidden">Pembayaran ditandai. UMKM akan mengecek uangnya.</Pesan>}
+      {disanggah === "1" && <PesanSekali hapus={["disanggah"]}>Selisih terkirim ke UMKM.</PesanSekali>}
+      {dibayar === "1" && <PesanSekali hapus={["dibayar"]}>Pembayaran ditandai. UMKM akan mengecek uangnya.</PesanSekali>}
 
       <TataLetakNota
         struk={<StrukNota nota={nota} peran="toko" />}

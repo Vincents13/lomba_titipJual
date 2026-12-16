@@ -371,7 +371,7 @@ async function bacaNota(peran: Peran, id: string): Promise<DetailNota | null> {
   if (peran === "toko" && n.status === "menunggu_konfirmasi" && versiId) {
     const { data: input, error: galatInput } = await db
       .from("nota_input")
-      .select("produk_id, sisa_akhir")
+      .select("produk_id, sisa_akhir, retur, ditarik")
       .eq("nota_versi_id", versiId);
     if (galatInput) throw new Error("Data nota gagal dimuat.");
     const perProduk = new Map<string, ProdukSanggah>();
@@ -389,7 +389,8 @@ async function bacaNota(peran: Peran, id: string): Promise<DetailNota | null> {
     }
     for (const i of input ?? []) {
       const p = perProduk.get(i.produk_id);
-      if (p) p.sisaUmkm = i.sisa_akhir;
+      // Alur v2: yang dibandingkan toko adalah jumlah kembali (semua sisa dibawa pulang).
+      if (p) p.sisaUmkm = i.sisa_akhir + i.retur + i.ditarik;
     }
     produkSanggah = [...perProduk.values()].sort((x, y) => x.nama.localeCompare(y.nama, "id"));
   }

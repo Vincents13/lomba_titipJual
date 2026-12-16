@@ -16,7 +16,7 @@ const KUALITAS = 0.82;
 
 // Foto dari HP biasanya 3–8 MB. Diperkecil di browser menjadi JPEG maks. 1280 px
 // (sekitar 150–400 KB) supaya unggahan cepat di sinyal lemah dan hemat kuota.
-async function perkecil(file: File): Promise<File> {
+export async function perkecil(file: File): Promise<File> {
   if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
   try {
     const gambar = await createImageBitmap(file);
