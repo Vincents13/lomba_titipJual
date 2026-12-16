@@ -55,7 +55,7 @@ export const BALASAN_TOPIK: Record<TopikBantuan, { pesan: string; contoh: string
   },
   titip: {
     pesan: "Soal titipan atau kunjungan. Sebutkan nama toko dan tanggal kunjungannya. Bila jumlahnya tidak sesuai, tulis jumlah yang benar per produk.",
-    contoh: "Contoh: Kedai Dimas 12 Des, Keripik kembali 8 bukan 10",
+    contoh: "Contoh: Kedai Dimas 12 Des, Keripik dibawa pulang 8 bukan 10",
     artikel: [
       { href: "/bantuan?topik=hitungan-beda#hitungan-beda", label: "Jumlah kunjungan tidak sesuai" },
       { href: "/bantuan?topik=komisi#komisi", label: "Apa itu komisi minimal toko?" },

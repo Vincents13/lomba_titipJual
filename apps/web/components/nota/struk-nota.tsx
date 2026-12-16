@@ -82,23 +82,29 @@ export function StrukNota({ nota, peran }: { nota: DataStruk; peran: PeranNota }
           >
             {banyakProduk && <h2 className="text-base font-bold">{b.nama}</h2>}
             <dl className="grid gap-1.5 text-sm">
-              <Baris label="Dititip">
+              {/* Keputusan 16 Des: Di rak, Laku, lalu Masih di rak / Dibawa pulang bila ada. Retur hanya
+                  ada pada data lama (isian tidak layak jual dihapus 15 Des). */}
+              <Baris label="Di rak">
                 {formatAngka.format(b.dititip)} {b.satuan}
               </Baris>
-              <Baris label="Sisa di rak">
-                {formatAngka.format(b.sisa)} {b.satuan}
+              <Baris label="Laku" tebal>
+                {formatAngka.format(b.terjual)} {b.satuan}
               </Baris>
-              <Baris label="Retur">
-                {formatAngka.format(b.retur)} {b.satuan}
-              </Baris>
+              {b.sisa > 0 && (
+                <Baris label="Masih di rak">
+                  {formatAngka.format(b.sisa)} {b.satuan}
+                </Baris>
+              )}
               {b.ditarik > 0 && (
-                <Baris label="Ditarik">
+                <Baris label="Dibawa pulang">
                   {formatAngka.format(b.ditarik)} {b.satuan}
                 </Baris>
               )}
-              <Baris label="Terjual" tebal>
-                {formatAngka.format(b.terjual)} {b.satuan}
-              </Baris>
+              {b.retur > 0 && (
+                <Baris label="Dibuang (data lama)">
+                  {formatAngka.format(b.retur)} {b.satuan}
+                </Baris>
+              )}
               <Baris label="Harga jual">{rupiah(b.hargaJual)}</Baris>
               <Baris label="Komisi toko">
                 {komisi.persen}% (−{rupiah(komisi.selisih)}/{b.satuan})

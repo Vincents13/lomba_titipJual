@@ -35,10 +35,14 @@ test("alur emas v2: titip sampai tagihan lunas", async ({ browser }) => {
   await test.step("c. UMKM kunjungan: Keripik kembali 10, Rempeyek kembali 20", async () => {
     await umkm.goto("/umkm");
     await terlihat(umkm.getByRole("link", { name: "Kunjungan", exact: true })).click();
-    await expect(umkm.getByRole("heading", { name: "1. Hitung yang kembali" })).toBeVisible();
+    await expect(umkm.getByRole("heading", { name: "1. Hitung produk" })).toBeVisible();
+    // Dua produk, masa titip belum habis: keduanya dipilih manual (keputusan 16 Des).
     const keripik = barisProduk(umkm, "Keripik Tempe").first();
-    await isiJumlah(keripik, "Kembali", 10);
-    await isiJumlah(barisProduk(umkm, "Rempeyek Kacang").first(), "Kembali", 20);
+    const rempeyek = barisProduk(umkm, "Rempeyek Kacang").first();
+    await keripik.getByRole("checkbox", { name: "Hitung hari ini" }).check();
+    await rempeyek.getByRole("checkbox", { name: "Hitung hari ini" }).check();
+    await isiJumlah(keripik, "Dibawa pulang", 10);
+    await isiJumlah(rempeyek, "Dibawa pulang", 20);
     await umkm.getByRole("checkbox", { name: "Isi ulang" }).uncheck();
     await expect(terlihat(umkm.getByText("Rp192.000", { exact: true }))).toBeVisible();
     await terlihat(umkm.getByRole("button", { name: "Simpan & minta konfirmasi" })).click();
@@ -52,7 +56,7 @@ test("alur emas v2: titip sampai tagihan lunas", async ({ browser }) => {
     await toko.goto(`/toko/nota/${idNota}`);
     await expect(toko.getByRole("heading", { name: "Konfirmasi kunjungan", level: 1 })).toBeVisible();
     await terlihat(toko.getByRole("button", { name: "Ada yang tidak sesuai" })).click();
-    const lembar = toko.getByRole("dialog", { name: "Jumlah kembali menurut toko" });
+    const lembar = toko.getByRole("dialog", { name: "Barang belum laku menurut toko" });
     await aturStepper(lembar, "Keripik Tempe", 8);
     await lembar.getByLabel("Catatan").fill("Dua bungkus Keripik masih di gudang belakang.");
     await lembar.getByRole("button", { name: "Kirim selisih ke UMKM" }).click();
@@ -61,9 +65,9 @@ test("alur emas v2: titip sampai tagihan lunas", async ({ browser }) => {
 
   await test.step("e. UMKM merevisi: Keripik kembali 8", async () => {
     await umkm.goto(`/umkm/nota/${idNota}`);
-    await expect(terlihat(umkm.getByText(/kembali menurut toko 8/))).toBeVisible();
+    await expect(terlihat(umkm.getByText(/belum laku .*menurut toko 8/))).toBeVisible();
     await terlihat(umkm.getByRole("link", { name: "Revisi kunjungan" })).click();
-    await isiJumlah(barisProduk(umkm, "Keripik Tempe").first(), "Kembali", 8);
+    await isiJumlah(barisProduk(umkm, "Keripik Tempe").first(), "Dibawa pulang", 8);
     await umkm.getByLabel("Alasan revisi").fill("Dicek ulang bersama toko, Keripik kembali 8.");
     await terlihat(umkm.getByRole("button", { name: "Kirim revisi" })).click();
     await expect(umkm.getByText(/Revisi versi 2 terkirim/)).toBeVisible();

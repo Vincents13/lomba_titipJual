@@ -54,7 +54,7 @@ export function BacaFotoNota({
   }
 
   if (hasil?.ok) {
-    const awal: IsianAwal = Object.fromEntries(hasil.baris.map((b) => [b.produkId, { kembali: b.kembali, dibuang: 0 }]));
+    const awal: IsianAwal = Object.fromEntries(hasil.baris.map((b) => [b.produkId, { hitung: true, tetap: 0, kembali: b.kembali }]));
     const pola = Object.fromEntries(
       hasil.baris.filter((b) => b.teks && !b.ragu).map((b) => [b.teks, { produk_id: b.produkId }]),
     );

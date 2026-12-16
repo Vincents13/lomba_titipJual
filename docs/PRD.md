@@ -35,7 +35,7 @@ Dosen pembimbing menilai alur lama terlalu panjang. Pemilik menetapkan alur v2 b
 - **Komisi minimal sebagai syarat cocok** (diubah 15 Des 2026, lihat di bawah): harga setor produk ≤ harga jual × (100 − komisi) ÷ 100, dibulatkan ke bawah. Contoh: harga jual Rp12.000, setor Rp9.600 → cocok dengan toko berkomisi 20%; setor Rp9.700 tidak cocok.
 - **Titipan pertama** ke toko terdaftar perlu **Terima/Tolak** toko. Titipan berikutnya langsung tercatat: bila masih ada barang di rak, lewat isi ulang di Kunjungan; bila rak sudah kosong, lewat form titip yang sama. Kemitraan yang diakhiri lalu menitip lagi dianggap titipan pertama lagi. Ajakan titip dari toko membuka form titip ke toko itu.
 - **Masa titip** = yang lebih pendek antara lama titip toko dan masa simpan produk. Bila tanggal ambil sisa jatuh pada hari toko tutup, dimajukan ke hari buka terakhir sebelumnya. Contoh: lama titip 7 hari, Rempeyek masa simpan 30 hari, diantar Senin 14 Des → ambil Senin 21 Des. Bila toko tutup Senin → ambil Minggu 20 Des.
-- **Kunjungan:** semua sisa dibawa pulang. **Laku = diantar − kembali.** Setelah itu rak boleh diisi ulang; jumlah awalnya mengikuti pengantaran terakhir, dan harga mengikuti Produk saya. Tombolnya **Simpan & minta konfirmasi**. Contoh: Keripik diantar 30, kembali 10 → laku 20 × Rp9.600 = Rp192.000. Isian **tidak layak jual** dihapus pada 15 Des 2026.
+- **Kunjungan** (diubah 16 Des, lihat Perubahan 16 Des: kunjungan sebagian dan sisa boleh tetap di rak): semua sisa dibawa pulang. **Laku = diantar − kembali.** Setelah itu rak boleh diisi ulang; jumlah awalnya mengikuti pengantaran terakhir, dan harga mengikuti Produk saya. Tombolnya **Simpan & minta konfirmasi**. Contoh: Keripik diantar 30, kembali 10 → laku 20 × Rp9.600 = Rp192.000. Isian **tidak layak jual** dihapus pada 15 Des 2026.
   - Tafsiran teknis: di database kunjungan memakai mesin hitung sisa lama dengan sisa akhir 0, retur 0, dan ditarik = kembali. Nomor NT, konfirmasi, sanggah, revisi, dan kunjungan berurutan tetap sama. Data retur lama tetap dihitung di laporan sebagai "rugi barang dibuang (data lama)".
 - **Konfirmasi:** toko memilih **Sesuai** atau **Ada yang tidak sesuai** (jumlah kembali menurut toko dan/atau catatan). UMKM merevisi, toko mengonfirmasi ulang.
 - **Toko mandiri:** kunjungan dicatat sepihak oleh UMKM dan langsung dianggap terkonfirmasi (tanpa tautan aksi). Untuk toko mandiri UMKM boleh memotret nota toko; AI membaca angkanya, baris yang belum pasti ditandai kuning, UMKM memeriksa sebelum menyimpan, dan fotonya disimpan sebagai bukti. Maksimal 30 foto per UMKM per hari. Data foto nota dan toko mandiri tidak masuk penilaian publik.
@@ -54,6 +54,25 @@ Dosen pembimbing menilai alur lama terlalu panjang. Pemilik menetapkan alur v2 b
 - **Pengingat masa titip habis** menggantikan peringatan kedaluwarsa H-2: UMKM pada H-1 dan hari H, toko pada hari H.
 - **Akhiri kemitraan** hanya bila rak kosong dan semua tagihan lunas.
 - **Navigasi:** UMKM: Beranda · Cari toko · Tagihan · Laporan · Riwayat. Toko: Beranda · Cari produk · Tagihan · Laporan · Riwayat (keputusan 16 Des: Profil toko jarang diubah, pindah ke sidebar laptop dan halaman Akun di HP). Menu lain ada di sidebar laptop; di HP lewat halaman Akun, Pusat bantuan dan notifikasi lewat ikon di kepala.
+
+## Perubahan 16 Des 2026: kunjungan sebagian dan sisa tetap di rak (keputusan pemilik)
+
+Bagian ini mengalahkan bagian Alur v2, Perubahan 15 Des, dan bagian lama bila bertentangan.
+
+- **Kunjungan sebagian.** Produk di satu toko bisa punya masa simpan berbeda. Saat kunjungan UMKM memilih produk yang dihitung hari ini. Produk yang tidak dihitung tidak berubah di rak dan tidak masuk nota kunjungan itu. Ini menggantikan keputusan 11 Des (isian hitung sisa lengkap) dan aturan "semua sisa dibawa pulang".
+- **Sisa yang masih bagus boleh tetap di rak.** Per produk yang dihitung UMKM mengisi **masih di rak** dan **dibawa pulang**. **Laku = di rak − masih di rak − dibawa pulang.** Yang masih di rak dihitung lagi di kunjungan berikutnya. Isian tidak layak jual tetap tidak ada.
+- **Masa titip habis:** produk yang punya barang dengan masa titip habis (hari ini atau sebelumnya) wajib dihitung, dan barang itu wajib dibawa pulang. Barang yang masih di rak dianggap dari pengantaran terbaru; yang dibawa pulang dari pengantaran tertua.
+- **Jadwal tagih mengikuti kapan produk dihitung.** Tidak ada jadwal bayar per produk; jadwal bayar tetap satu per kemitraan (tiap kunjungan atau mingguan). Produk yang dihitung tiap 2 hari ditagih tiap 2 hari, yang dihitung seminggu sekali ditagih seminggu sekali.
+- **Nota yang belum dikonfirmasi hanya mengunci produknya sendiri** (menggantikan keputusan 10 Des, hitung sisa berurutan). Produk lain di toko yang sama tetap bisa dihitung.
+- **Nota/detail kunjungan** per produk menampilkan Di rak, Laku, Masih di rak (bila ada), dan Dibawa pulang (bila ada). Retur hanya tampil pada data lama sebagai "Dibuang (data lama)".
+- **Selisih dari toko** diisi sebagai jumlah **belum laku** (masih di rak + dibawa pulang) per produk.
+- Contoh (bayar tiap kunjungan, Kedai Dimas):
+  - Senin: Donat (tahan 2 hari, setor Rp4.000) 20 dan Keripik (tahan 30 hari, setor Rp9.600) 30 diantar.
+  - Rabu: hanya Donat dihitung, dibawa pulang 3 → laku 17 → nota Rp68.000. Keripik tetap 30 di rak.
+  - Nota Donat belum dikonfirmasi toko: Donat belum bisa dihitung lagi, Keripik boleh.
+  - Senin berikutnya: Keripik dihitung, 12 masih di rak, 0 dibawa pulang → laku 18 × Rp9.600 = Rp172.800. Rak Keripik tinggal 12.
+  - Saat masa titip Keripik habis: Keripik wajib dihitung dan 12 sisanya wajib dibawa pulang.
+  - Tafsiran teknis: database memakai mesin hitung sisa lama (masih di rak = sisa akhir, dibawa pulang = ditarik, retur 0).
 
 ## Perubahan 15 Des 2026 (umpan balik pemilik)
 
@@ -135,10 +154,10 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - Contoh ditarik: pengantaran yang sama, sisa 10, retur 0, ditarik 5. Sisa 10 dari pengantaran 8 Des. Dari pengantaran 1 Des: ditarik 5, laku 25 = Rp240.000. Dari pengantaran 8 Des: laku 10 = Rp100.000. Total 35 terjual, nota Rp340.000.
 - Nilai rupiah disimpan bulat. Nota menyimpan harga yang digunakan per baris sehingga perubahan harga sesudahnya tidak mengubah nota lama.
 - **Keputusan pemilik (10 Des), nomor nota:** nomor nota memakai satu urutan global untuk seluruh aplikasi: NT-0001, NT-0002, dan seterusnya. Nomor diberikan saat nota terbit dan tetap sama walau nota direvisi.
-- **Keputusan pemilik (10 Des), hitung sisa berurutan:** hitung sisa baru ditolak selama nota sebelumnya pada kemitraan yang sama masih menunggu konfirmasi atau disanggah. UMKM menyelesaikan revisi dan konfirmasi nota itu lebih dulu. Mengantar barang (surat titip) tetap boleh.
+- **Keputusan pemilik (10 Des), hitung sisa berurutan** (digantikan 16 Des: hanya produk yang masih di nota terbuka yang dikunci): hitung sisa baru ditolak selama nota sebelumnya pada kemitraan yang sama masih menunggu konfirmasi atau disanggah. UMKM menyelesaikan revisi dan konfirmasi nota itu lebih dulu. Mengantar barang (surat titip) tetap boleh.
 - **Keputusan pemilik (10 Des), sisa di rak:** sisa tiap item pengantaran diperbarui saat nota dikonfirmasi, bukan saat nota terbit atau direvisi. Sebelum itu beranda, peringatan kedaluwarsa, dan syarat mengakhiri kemitraan memakai sisa terakhir yang sudah dikonfirmasi. Dengan begitu pengurangan stok dari versi nota yang direvisi tidak terhitung dua kali.
 - **Keputusan pemilik (11 Des), produk nonaktif:** produk yang dinonaktifkan UMKM tidak bisa dimasukkan ke surat titip baru, walau masih tercantum di kontrak yang berlaku. UMKM perlu mengaktifkannya lagi di Produk saya untuk mengantarnya. Barang dari produk itu yang sudah ada di rak tetap dihitung seperti biasa saat hitung sisa.
-- **Keputusan pemilik (11 Des), isian hitung sisa lengkap:** saat hitung sisa, UMKM wajib mengisi sisa akhir, retur, dan ditarik untuk semua produk yang masih punya barang di rak toko itu. Produk yang tidak punya barang di rak toko itu tidak boleh diisi.
+- **Keputusan pemilik (11 Des), isian hitung sisa lengkap** (digantikan 16 Des: kunjungan sebagian): saat hitung sisa, UMKM wajib mengisi sisa akhir, retur, dan ditarik untuk semua produk yang masih punya barang di rak toko itu. Produk yang tidak punya barang di rak toko itu tidak boleh diisi.
 - **Keputusan pemilik (11 Des), nota Rp0:** nota tetap terbit walau tidak ada barang yang laku (total Rp0). Kunjungan, retur, dan barang ditarik tetap tercatat. Akibatnya saat nota dikonfirmasi diatur bersama alur konfirmasi.
 
 ### Lokasi kunjungan

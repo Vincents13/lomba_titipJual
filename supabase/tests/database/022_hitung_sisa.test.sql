@@ -402,10 +402,10 @@ select results_eq(
 select throws_ok(
   $$ select public.hitung_sisa(current_setting('uji.km_e')::uuid,
        jsonb_build_array(jsonb_build_object('produk_id', current_setting('uji.keripik'),
-         'sisa_akhir', 5, 'retur', 0, 'ditarik', 0)),
+         'sisa_akhir', 8, 'retur', 2, 'ditarik', 1)),
        null, null, null, null, gen_random_uuid()) $$,
-  '22023', 'Rempeyek Kacang masih ada di rak. Isi juga hitungannya.',
-  'produk di rak yang tidak diisi ditolak'
+  '22023', 'Keripik Tempe: sisa akhir, retur, dan ditarik (11) melebihi barang di rak (10).',
+  'keputusan 16 Des: produk lain boleh tidak dihitung; isian lolos sampai pemeriksaan jumlah'
 );
 
 select throws_ok(

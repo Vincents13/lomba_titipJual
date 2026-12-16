@@ -62,14 +62,44 @@ export function hitungKunjungan(diantar: number, kembali: number, hargaSetor: nu
   };
 }
 
-// Galat isian kunjungan dengan kalimat yang sama seperti database.
-export function galatKunjungan(diantar: number, kembali: number, dibuang: number): string | null {
-  if (!Number.isInteger(kembali) || kembali < 0 || kembali > diantar) {
-    return `Jumlah kembali harus 0 sampai ${diantar}.`;
+// Galat isian kunjungan per produk dengan kalimat yang sama seperti database
+// (privat.isian_kunjungan). tetap = sisa ditinggal di rak, kembali = dibawa pulang,
+// habis = barang yang masa titipnya sudah habis (wajib dibawa pulang).
+export function galatKunjungan(diRak: number, tetap: number, kembali: number, habis = 0): string | null {
+  if (![tetap, kembali].every((n) => Number.isInteger(n) && n >= 0)) {
+    return "Jumlah masih di rak dan dibawa pulang harus bilangan bulat 0 atau lebih.";
   }
-  if (!Number.isInteger(dibuang) || dibuang < 0) return "Jumlah dibuang harus 0 atau lebih.";
-  if (dibuang > kembali) return "Yang dibuang tidak boleh lebih dari yang kembali.";
+  if (tetap + kembali > diRak) return `Masih di rak dan dibawa pulang paling banyak ${diRak} jumlahnya.`;
+  if (tetap > diRak - habis) return `${habis} barang sudah habis masa titipnya, bawa pulang.`;
   return null;
+}
+
+// Pratinjau kunjungan satu produk, sama dengan privat.bagi_hitungan: yang tetap di rak dianggap
+// dari pengantaran TERBARU, yang dibawa pulang dari pengantaran TERTUA, sisanya laku dengan harga
+// setor pengantaran masing-masing. item harus urut dari pengantaran tertua.
+// Contoh: Keripik 30 di rak (setor Rp9.600), tetap 12, dibawa pulang 0 → laku 18, Rp172.800.
+export function pratinjauKunjungan(
+  item: readonly { sisa: number; hargaSetor: number }[],
+  tetap: number,
+  kembali: number,
+): { laku: number; tagihan: number } {
+  const tetapItem = item.map(() => 0);
+  let sisaTetap = Math.max(0, tetap);
+  for (let i = item.length - 1; i >= 0 && sisaTetap > 0; i--) {
+    tetapItem[i] = Math.min(sisaTetap, item[i].sisa);
+    sisaTetap -= tetapItem[i];
+  }
+  let sisaKembali = Math.max(0, kembali);
+  let laku = 0;
+  let tagihan = 0;
+  item.forEach((it, i) => {
+    const keluar = it.sisa - tetapItem[i];
+    const pulang = Math.min(sisaKembali, keluar);
+    sisaKembali -= pulang;
+    laku += keluar - pulang;
+    tagihan += (keluar - pulang) * it.hargaSetor;
+  });
+  return { laku, tagihan };
 }
 
 export const NAMA_HARI = ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"] as const;

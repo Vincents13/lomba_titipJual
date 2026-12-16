@@ -280,7 +280,22 @@ $$;
 -- Ubah isian kunjungan (kembali, dibuang) menjadi isian hitung sisa lama
 -- (sisa akhir 0, retur = dibuang, ditarik = kembali - dibuang), setelah memeriksa batasnya.
 -- p_item/p_sisa_awal: barang yang dihitung pada kunjungan ini.
-create function privat.isian_kunjungan(p_hitung jsonb, p_item uuid[], p_sisa_awal integer[])
+-- Isian kunjungan per produk (keputusan pemilik 16 Des: kunjungan sebagian, sisa boleh tetap di rak):
+--   {produk_id, tetap, kembali}: tetap = sisa yang ditinggal di rak, kembali = dibawa pulang.
+--   Dipetakan ke mesin hitung sisa: sisa_akhir = tetap, retur = 0, ditarik = kembali. Laku = di rak
+--   − tetap − kembali. Produk yang tidak ada di isian tidak tersentuh (tidak masuk nota).
+--   * Barang yang masa titipnya habis (kedaluwarsa = tanggal ambil <= p_tanggal) wajib dibawa pulang:
+--     tetap <= jumlah barang produk itu yang masa titipnya belum habis.
+--   * Produk yang punya barang dengan masa titip habis wajib dihitung.
+--   * p_wajib_semua (revisi): semua produk pada daftar item wajib diisi lagi.
+-- Contoh: Keripik 30 di rak, masa titip belum habis, tetap 12, kembali 0 → laku 18.
+create function privat.isian_kunjungan(
+  p_hitung jsonb,
+  p_item uuid[],
+  p_sisa_awal integer[],
+  p_tanggal date,
+  p_wajib_semua boolean default false
+)
 returns jsonb
 language plpgsql
 stable
@@ -289,53 +304,106 @@ set search_path = ''
 as $$
 declare
   v_r record;
+  v_kendala text;
   v_hasil jsonb;
 begin
-  if p_hitung is null or jsonb_typeof(p_hitung) <> 'array' then
-    raise exception 'Isi jumlah kembali setiap produk yang ada di rak.' using errcode = '22023';
+  if p_hitung is null or jsonb_typeof(p_hitung) <> 'array' or jsonb_array_length(p_hitung) = 0 then
+    raise exception 'Pilih minimal satu produk yang dihitung.' using errcode = '22023';
   end if;
   begin
-    perform 1 from jsonb_to_recordset(p_hitung) as x(produk_id uuid, kembali numeric, dibuang numeric);
+    perform 1 from jsonb_to_recordset(p_hitung) as x(produk_id uuid, tetap numeric, kembali numeric);
   exception when others then
-    raise exception 'Isian kunjungan tidak valid. Periksa jumlah kembali dan dibuang.' using errcode = '22023';
+    raise exception 'Isian kunjungan tidak valid. Periksa jumlah masih di rak dan dibawa pulang.' using errcode = '22023';
   end;
   if exists (
-    select 1 from jsonb_to_recordset(p_hitung) as x(produk_id uuid, kembali numeric, dibuang numeric)
+    select 1 from jsonb_to_recordset(p_hitung) as x(produk_id uuid, tetap numeric, kembali numeric)
      where x.produk_id is null or x.kembali is null
         or x.kembali <> trunc(x.kembali) or x.kembali < 0
-        or coalesce(x.dibuang, 0) <> trunc(coalesce(x.dibuang, 0)) or coalesce(x.dibuang, 0) < 0
+        or coalesce(x.tetap, 0) <> trunc(coalesce(x.tetap, 0)) or coalesce(x.tetap, 0) < 0
   ) then
-    raise exception 'Jumlah kembali dan dibuang harus bilangan bulat 0 atau lebih.' using errcode = '22023';
-  end if;
-  if exists (
-    select 1 from jsonb_to_recordset(p_hitung) as x(produk_id uuid, kembali numeric, dibuang numeric)
-     where coalesce(x.dibuang, 0) > x.kembali
-  ) then
-    raise exception 'Yang dibuang tidak boleh lebih dari yang kembali.' using errcode = '22023';
+    raise exception 'Jumlah masih di rak dan dibawa pulang harus bilangan bulat 0 atau lebih.' using errcode = '22023';
   end if;
 
-  select p.nama, s.di_rak into v_r
-    from jsonb_to_recordset(p_hitung) as x(produk_id uuid, kembali numeric)
-    join (select i.produk_id, sum(t.sisa_awal) as di_rak
-            from unnest(p_item, p_sisa_awal) as t(item_id, sisa_awal)
-            join public.surat_titip_item i on i.id = t.item_id
-           where t.sisa_awal > 0
-           group by i.produk_id) s on s.produk_id = x.produk_id
-    join public.produk p on p.id = x.produk_id
-   where x.kembali > s.di_rak
-   order by p.nama
+  -- Stok per produk (rak): di rak, dan yang masa titipnya sudah habis pada p_tanggal.
+  with rak as (
+    select i.produk_id, p.nama, sum(t.sisa_awal)::integer as di_rak,
+           coalesce(sum(t.sisa_awal) filter (where i.kedaluwarsa <= p_tanggal), 0)::integer as habis
+      from unnest(p_item, p_sisa_awal) as t(item_id, sisa_awal)
+      join public.surat_titip_item i on i.id = t.item_id
+      join public.produk p on p.id = i.produk_id
+     where t.sisa_awal > 0
+     group by i.produk_id, p.nama
+  )
+  select r.nama, r.di_rak into v_r
+    from jsonb_to_recordset(p_hitung) as x(produk_id uuid, tetap numeric, kembali numeric)
+    join rak r on r.produk_id = x.produk_id
+   where coalesce(x.tetap, 0) + x.kembali > r.di_rak
+   order by r.nama
    limit 1;
   if found then
-    raise exception '%: jumlah kembali harus 0 sampai %.', v_r.nama, v_r.di_rak using errcode = '22023';
+    raise exception '%: masih di rak dan dibawa pulang paling banyak % jumlahnya.', v_r.nama, v_r.di_rak
+      using errcode = '22023';
+  end if;
+
+  with rak as (
+    select i.produk_id, p.nama, sum(t.sisa_awal)::integer as di_rak,
+           coalesce(sum(t.sisa_awal) filter (where i.kedaluwarsa <= p_tanggal), 0)::integer as habis
+      from unnest(p_item, p_sisa_awal) as t(item_id, sisa_awal)
+      join public.surat_titip_item i on i.id = t.item_id
+      join public.produk p on p.id = i.produk_id
+     where t.sisa_awal > 0
+     group by i.produk_id, p.nama
+  )
+  select r.nama, r.habis into v_r
+    from jsonb_to_recordset(p_hitung) as x(produk_id uuid, tetap numeric, kembali numeric)
+    join rak r on r.produk_id = x.produk_id
+   where coalesce(x.tetap, 0) > r.di_rak - r.habis
+   order by r.nama
+   limit 1;
+  if found then
+    raise exception '%: % barang sudah habis masa titipnya, bawa pulang.', v_r.nama, v_r.habis
+      using errcode = '22023';
+  end if;
+
+  with rak as (
+    select i.produk_id, p.nama, sum(t.sisa_awal)::integer as di_rak,
+           coalesce(sum(t.sisa_awal) filter (where i.kedaluwarsa <= p_tanggal), 0)::integer as habis
+      from unnest(p_item, p_sisa_awal) as t(item_id, sisa_awal)
+      join public.surat_titip_item i on i.id = t.item_id
+      join public.produk p on p.id = i.produk_id
+     where t.sisa_awal > 0
+     group by i.produk_id, p.nama
+  )
+  -- Produk yang masih di nota belum dikonfirmasi tidak diwajibkan (ia belum bisa dihitung lagi).
+  select string_agg(r.nama, ', ' order by r.nama) into v_kendala
+    from rak r
+   where (p_wajib_semua
+          or (r.habis > 0 and not exists (
+                select 1
+                  from public.surat_titip_item i2
+                  join public.surat_titip s2 on s2.id = i2.surat_titip_id
+                  join public.nota n on n.kemitraan_id = s2.kemitraan_id
+                  join public.nota_versi nv on nv.nota_id = n.id and nv.versi = n.versi_berlaku
+                  join public.nota_input ni on ni.nota_versi_id = nv.id
+                 where i2.id = any (p_item) and i2.produk_id = r.produk_id
+                   and n.status in ('menunggu_konfirmasi', 'disanggah')
+                   and ni.produk_id = r.produk_id)))
+     and not exists (
+       select 1 from jsonb_to_recordset(p_hitung) as x(produk_id uuid) where x.produk_id = r.produk_id);
+  if v_kendala is not null then
+    if p_wajib_semua then
+      raise exception 'Isi juga hitungan %.', v_kendala using errcode = '22023';
+    end if;
+    raise exception 'Masa titip % sudah habis. Hitung dan bawa pulang sisanya.', v_kendala using errcode = '22023';
   end if;
 
   select coalesce(jsonb_agg(jsonb_build_object(
            'produk_id', x.produk_id,
-           'sisa_akhir', 0,
-           'retur', coalesce(x.dibuang, 0),
-           'ditarik', x.kembali - coalesce(x.dibuang, 0))), '[]'::jsonb)
+           'sisa_akhir', coalesce(x.tetap, 0),
+           'retur', 0,
+           'ditarik', x.kembali)), '[]'::jsonb)
     into v_hasil
-    from jsonb_to_recordset(p_hitung) as x(produk_id uuid, kembali integer, dibuang integer);
+    from jsonb_to_recordset(p_hitung) as x(produk_id uuid, tetap integer, kembali integer);
   return v_hasil;
 end;
 $$;
@@ -344,8 +412,148 @@ revoke execute on function
   privat.uuid_turunan(uuid, text),
   privat.tanggal_ambil(date, integer, smallint[]),
   privat.tulis_pengantaran(public.kemitraan, jsonb, double precision, double precision, numeric, text, uuid),
-  privat.isian_kunjungan(jsonb, uuid[], integer[])
+  privat.isian_kunjungan(jsonb, uuid[], integer[], date, boolean)
   from public, anon, authenticated;
+
+-- Isian hitung sisa tanpa syarat "semua produk" (keputusan 16 Des). Selebihnya sama dengan
+-- 20261211160215_konfirmasi_revisi.sql.
+create or replace function privat.periksa_isian_hitung(p_item uuid[], p_sisa_awal integer[], p_input jsonb)
+returns void
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_jumlah integer;
+  v_unik integer;
+  v_kosong integer;
+  v_salah integer;
+  v_kendala text;
+  v_r record;
+begin
+  if p_input is null or jsonb_typeof(p_input) <> 'array' then
+    raise exception 'Isi hitungan setiap produk yang ada di rak.' using errcode = '22023';
+  end if;
+
+  begin
+    select count(*),
+           count(distinct x.produk_id),
+           count(*) filter (where x.produk_id is null or x.sisa_akhir is null
+                              or x.retur is null or x.ditarik is null),
+           count(*) filter (where x.sisa_akhir <> trunc(x.sisa_akhir) or x.sisa_akhir not between 0 and 100000
+                              or x.retur <> trunc(x.retur) or x.retur not between 0 and 100000
+                              or x.ditarik <> trunc(x.ditarik) or x.ditarik not between 0 and 100000)
+      into v_jumlah, v_unik, v_kosong, v_salah
+      from jsonb_to_recordset(p_input) as x(produk_id uuid, sisa_akhir numeric, retur numeric, ditarik numeric);
+  exception when others then
+    raise exception 'Isian hitung sisa tidak valid. Periksa produk, sisa akhir, retur, dan ditarik.'
+      using errcode = '22023';
+  end;
+
+  if v_kosong > 0 then
+    raise exception 'Isi sisa akhir, retur, dan ditarik untuk setiap produk.' using errcode = '22023';
+  end if;
+  if v_salah > 0 then
+    raise exception 'Sisa akhir, retur, dan ditarik harus bilangan bulat 0 atau lebih.' using errcode = '22023';
+  end if;
+  if v_unik <> v_jumlah then
+    raise exception 'Ada produk yang tercantum lebih dari sekali.' using errcode = '22023';
+  end if;
+
+  -- Stok per produk dari daftar item (item dengan sisa awal > 0).
+  if exists (
+    select 1 from jsonb_to_recordset(p_input) as x(produk_id uuid)
+     where not exists (
+       select 1
+         from unnest(p_item, p_sisa_awal) as t(item_id, sisa_awal)
+         join public.surat_titip_item i on i.id = t.item_id
+        where t.sisa_awal > 0 and i.produk_id = x.produk_id)
+  ) then
+    raise exception 'Ada produk yang tidak punya barang di rak toko ini.' using errcode = '22023';
+  end if;
+
+  -- Keputusan 11 Des (setiap produk wajib diisi) digantikan keputusan 16 Des: kunjungan boleh
+  -- menghitung sebagian produk; aturan wajib hitung ada di privat.isian_kunjungan.
+  select p.nama, x.sisa_akhir + x.retur + x.ditarik as diisi, s.di_rak into v_r
+    from jsonb_to_recordset(p_input) as x(produk_id uuid, sisa_akhir numeric, retur numeric, ditarik numeric)
+    join (select i.produk_id, sum(t.sisa_awal) as di_rak
+            from unnest(p_item, p_sisa_awal) as t(item_id, sisa_awal)
+            join public.surat_titip_item i on i.id = t.item_id
+           where t.sisa_awal > 0
+           group by i.produk_id) s on s.produk_id = x.produk_id
+    join public.produk p on p.id = x.produk_id
+   where x.sisa_akhir + x.retur + x.ditarik > s.di_rak
+   order by p.nama
+   limit 1;
+  if found then
+    raise exception '%: sisa akhir, retur, dan ditarik (%) melebihi barang di rak (%).',
+      v_r.nama, v_r.diisi, v_r.di_rak using errcode = '22023';
+  end if;
+end;
+$$;
+
+revoke execute on function privat.periksa_isian_hitung(uuid[], integer[], jsonb) from public, anon, authenticated;
+
+-- Keputusan 16 Des: nota yang menunggu konfirmasi atau disanggah hanya mengunci produk yang ada
+-- di versinya. catat_kunjungan mengisi setelan transaksi titipjual.produk_hitung (daftar produk_id
+-- dipisah koma); bila kosong (pemanggil lama), semua nota terbuka tetap menghalangi seperti 10 Des.
+-- Aman karena stok item hanya berubah saat konfirmasi, dan konfirmasi memeriksa sisa awal tiap item.
+-- Contoh: NT-0101 (Donat) menunggu konfirmasi; kunjungan yang hanya menghitung Keripik tetap boleh.
+create or replace function privat.pastikan_tidak_ada_nota_terbuka(p_kemitraan_id uuid)
+returns void
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_produk text := nullif(current_setting('titipjual.produk_hitung', true), '');
+  v_nomor text;
+  v_status public.status_nota;
+  v_nama text;
+begin
+  if v_produk is null then
+    select n.nomor, n.status into v_nomor, v_status
+      from public.nota n
+     where n.kemitraan_id = p_kemitraan_id
+       and n.status in ('menunggu_konfirmasi', 'disanggah')
+     order by n.dihitung_pada, n.nomor
+     limit 1;
+    if not found then
+      return;
+    end if;
+    if v_status = 'menunggu_konfirmasi' then
+      raise exception 'Nota % masih menunggu konfirmasi toko. Selesaikan dulu sebelum menghitung sisa lagi.',
+        v_nomor using errcode = 'P0001';
+    end if;
+    raise exception 'Nota % sedang disanggah toko. Revisi atau selesaikan dulu sebelum menghitung sisa lagi.',
+      v_nomor using errcode = 'P0001';
+  end if;
+
+  select n.nomor, n.status, p.nama into v_nomor, v_status, v_nama
+    from public.nota n
+    join public.nota_versi nv on nv.nota_id = n.id and nv.versi = n.versi_berlaku
+    join public.nota_input ni on ni.nota_versi_id = nv.id
+    join public.produk p on p.id = ni.produk_id
+   where n.kemitraan_id = p_kemitraan_id
+     and n.status in ('menunggu_konfirmasi', 'disanggah')
+     and ni.produk_id::text = any (string_to_array(v_produk, ','))
+   order by n.dihitung_pada, n.nomor, p.nama
+   limit 1;
+  if not found then
+    return;
+  end if;
+  if v_status = 'menunggu_konfirmasi' then
+    raise exception '% masih di nota % yang menunggu konfirmasi toko. Hitung produk lain dulu, atau tunggu toko mengonfirmasi.',
+      v_nama, v_nomor using errcode = 'P0001';
+  end if;
+  raise exception '% masih di nota % yang disanggah toko. Revisi nota itu dulu.',
+    v_nama, v_nomor using errcode = 'P0001';
+end;
+$$;
+
+revoke execute on function privat.pastikan_tidak_ada_nota_terbuka(uuid) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 3. Titipan pertama: kirim (UMKM), terima atau tolak (toko)
@@ -674,10 +882,16 @@ begin
       from public.surat_titip_item i
       join public.surat_titip s on s.id = i.surat_titip_id
      where s.kemitraan_id = v_m.id and i.sisa > 0;
-    v_input := privat.isian_kunjungan(p_hitung, coalesce(v_item, '{}'), coalesce(v_sisa_awal, '{}'));
+    v_input := privat.isian_kunjungan(
+      p_hitung, coalesce(v_item, '{}'), coalesce(v_sisa_awal, '{}'), privat.hari_ini_wib(), false);
   else
     v_input := '[]'::jsonb;
   end if;
+
+  -- Nota yang belum dikonfirmasi hanya mengunci produknya sendiri (keputusan 16 Des): beri tahu
+  -- privat.pastikan_tidak_ada_nota_terbuka produk mana yang dihitung kali ini (sebatas transaksi).
+  perform set_config('titipjual.produk_hitung',
+    coalesce((select string_agg(e->>'produk_id', ',') from jsonb_array_elements(v_input) e), ''), true);
 
   v_nota := public.hitung_sisa(
     p_kemitraan_id, v_input, p_lat, p_lng, p_akurasi, p_catatan, p_id_permintaan);
@@ -717,8 +931,9 @@ declare
   v_umkm uuid;
   v_item uuid[];
   v_sisa_awal integer[];
+  v_tanggal date;
 begin
-  select k.umkm_id into v_umkm
+  select k.umkm_id, (n.dihitung_pada at time zone 'Asia/Jakarta')::date into v_umkm, v_tanggal
     from public.nota n join public.kemitraan k on k.id = n.kemitraan_id
    where n.id = p_nota_id;
   if v_saya is null or v_umkm is distinct from v_saya then
@@ -731,7 +946,7 @@ begin
     join public.nota_versi nv on nv.id = b.nota_versi_id
    where nv.nota_id = p_nota_id and nv.versi = 1;
   return public.revisi_hitung_sisa(
-    p_nota_id, p_versi, privat.isian_kunjungan(p_hitung, v_item, v_sisa_awal), p_alasan);
+    p_nota_id, p_versi, privat.isian_kunjungan(p_hitung, v_item, v_sisa_awal, v_tanggal, true), p_alasan);
 end;
 $$;
 

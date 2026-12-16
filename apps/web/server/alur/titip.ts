@@ -115,6 +115,11 @@ export type ProdukRak = {
   satuan: string;
   diantar: number;
   ambil: string;
+  // Barang yang masa titipnya habis hari ini atau sebelumnya: produk wajib dihitung dan barang ini
+  // wajib dibawa pulang (keputusan 16 Des).
+  habis: number;
+  // Produk masih ada di nota yang belum dikonfirmasi/disanggah: belum bisa dihitung lagi.
+  tertunda: { notaId: string; nomor: string; status: string } | null;
   item: ItemRak[];
 };
 
@@ -138,11 +143,21 @@ export async function ambilFormKunjungan(kemitraanId: string) {
       .select("id,produk_id,sisa,jumlah,harga_setor,kedaluwarsa,produk(nama,satuan),surat_titip!inner(kemitraan_id,diantar_pada)")
       .eq("surat_titip.kemitraan_id", m.id)
       .gt("sisa", 0),
-    db.from("nota").select("id,nomor,status").eq("kemitraan_id", m.id)
-      .in("status", ["menunggu_konfirmasi", "disanggah"]).limit(1).maybeSingle(),
+    db.from("nota").select("id,nomor,status,versi_berlaku,nota_versi(versi,nota_input(produk_id))").eq("kemitraan_id", m.id)
+      .in("status", ["menunggu_konfirmasi", "disanggah"]).order("dihitung_pada"),
     db.from("produk").select("id,nama,satuan,harga_jual,harga_setor_standar,masa_simpan_hari")
       .eq("umkm_id", pengguna.id).eq("aktif", true).order("nama"),
   ]);
+
+  // Nota yang belum selesai hanya mengunci produk di versinya (keputusan 16 Des).
+  const hariIni = hariIniWib();
+  const tertunda = new Map<string, NonNullable<ProdukRak["tertunda"]>>();
+  for (const n of terbuka ?? []) {
+    const versi = n.nota_versi.find((v) => v.versi === n.versi_berlaku);
+    for (const ni of versi?.nota_input ?? []) {
+      if (!tertunda.has(ni.produk_id)) tertunda.set(ni.produk_id, { notaId: n.id, nomor: n.nomor, status: n.status });
+    }
+  }
 
   const peta = new Map<string, ProdukRak>();
   for (const i of item ?? []) {
@@ -152,9 +167,12 @@ export async function ambilFormKunjungan(kemitraanId: string) {
       satuan: i.produk?.satuan ?? "bungkus",
       diantar: 0,
       ambil: i.kedaluwarsa,
+      habis: 0,
+      tertunda: tertunda.get(i.produk_id) ?? null,
       item: [],
     };
     p.diantar += i.sisa;
+    if (i.kedaluwarsa <= hariIni) p.habis += i.sisa;
     if (i.kedaluwarsa < p.ambil) p.ambil = i.kedaluwarsa;
     p.item.push({
       id: i.id, sisa: i.sisa, hargaSetor: i.harga_setor,
@@ -197,7 +215,8 @@ export async function ambilFormKunjungan(kemitraanId: string) {
     kemitraan: { id: m.id, status: m.status, mandiri, tokoMandiriId: m.toko_mandiri_id, tokoId: m.toko_id },
     namaToko,
     rak,
-    terbuka,
+    // Semua produk di rak masih menunggu nota lain: kunjungan belum bisa dicatat.
+    terbuka: rak.length > 0 && rak.every((p) => p.tertunda) ? rak[0].tertunda : null,
     isiUlang,
     syarat: {
       komisi,
@@ -205,6 +224,6 @@ export async function ambilFormKunjungan(kemitraanId: string) {
       hariBuka: m.toko?.hari_buka ?? null,
       ...(await jadwalKemitraan(db, m.id)),
     } satisfies SyaratToko,
-    hariIni: hariIniWib(),
+    hariIni,
   };
 }

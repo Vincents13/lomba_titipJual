@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bagianTokoPersen, cocokKomisi, galatKunjungan, hargaSetorMaks, hitungKunjungan, jatuhTempoMingguan,
-  masaTitipHari, tanggalAmbil, teksHariBuka,
+  masaTitipHari, pratinjauKunjungan, tanggalAmbil, teksHariBuka,
 } from "./aturan";
 import { laporanToko, laporanUmkm, rentangPeriode } from "@/lib/laporan/akuntansi";
 import { saranPerToko } from "@/lib/saran/produksi";
@@ -52,10 +52,27 @@ describe("kunjungan: laku = diantar − kembali", () => {
     expect(pisang.laku).toBe(12);
     expect(keripik.tagihan + pisang.tagihan).toBe(288000);
   });
-  it("galat kembali dan dibuang", () => {
-    expect(galatKunjungan(30, 31, 0)).toBe("Jumlah kembali harus 0 sampai 30.");
-    expect(galatKunjungan(30, 4, 5)).toBe("Yang dibuang tidak boleh lebih dari yang kembali.");
-    expect(galatKunjungan(30, 10, 4)).toBeNull();
+});
+
+describe("kunjungan sebagian (keputusan 16 Des)", () => {
+  it("Keripik 30 di rak, 12 tetap di rak, 0 dibawa pulang → laku 18, Rp172.800", () => {
+    expect(pratinjauKunjungan([{ sisa: 30, hargaSetor: 9600 }], 12, 0)).toEqual({ laku: 18, tagihan: 172800 });
+  });
+  it("Donat 20, dibawa pulang 3 → laku 17 × Rp4.000 = Rp68.000", () => {
+    expect(pratinjauKunjungan([{ sisa: 20, hargaSetor: 4000 }], 0, 3)).toEqual({ laku: 17, tagihan: 68000 });
+  });
+  it("tetap dari pengantaran terbaru, dibawa pulang dari tertua (harga berbeda)", () => {
+    // 1 Des 30 × Rp9.600, 8 Des 20 × Rp10.000. Tetap 12 (dari 8 Des), pulang 3 (dari 1 Des).
+    // Laku 27 × 9.600 + 8 × 10.000 = Rp339.200.
+    const item = [{ sisa: 30, hargaSetor: 9600 }, { sisa: 20, hargaSetor: 10000 }];
+    expect(pratinjauKunjungan(item, 12, 3)).toEqual({ laku: 35, tagihan: 339200 });
+  });
+  it("galat isian sama dengan database", () => {
+    expect(galatKunjungan(30, 20, 11)).toBe("Masih di rak dan dibawa pulang paling banyak 30 jumlahnya.");
+    expect(galatKunjungan(20, 5, 0, 20)).toBe("20 barang sudah habis masa titipnya, bawa pulang.");
+    expect(galatKunjungan(30, -1, 0)).toBe("Jumlah masih di rak dan dibawa pulang harus bilangan bulat 0 atau lebih.");
+    expect(galatKunjungan(30, 12, 0, 0)).toBeNull();
+    expect(galatKunjungan(20, 0, 3, 20)).toBeNull();
   });
 });
 

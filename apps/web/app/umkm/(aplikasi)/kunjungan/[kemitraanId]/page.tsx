@@ -9,7 +9,8 @@ import { kelasTombol } from "@/components/ui/gaya";
 import { adalahUuid } from "@/lib/kemitraan/skema";
 import { ambilFormKunjungan } from "@/server/alur/titip";
 
-// Kunjungan (SERAH-TERIMA alur E): hitung yang kembali (dibawa pulang), lalu isi ulang.
+// Kunjungan (SERAH-TERIMA alur E, diubah 16 Des): hitung produk yang dipilih (sisa boleh tetap di rak),
+// lalu isi ulang. Produk yang masih di nota belum dikonfirmasi ditampilkan terkunci.
 // Toko mandiri juga bisa memakai foto nota (?foto=1).
 export default async function HalamanKunjungan({
   params, searchParams,
@@ -39,8 +40,8 @@ export default async function HalamanKunjungan({
         <KeadaanKosong
           ikon="jam"
           judul={data.terbuka.status === "disanggah" ? "Kunjungan terakhir perlu revisi" : "Kunjungan terakhir belum dikonfirmasi"}
-          deskripsi="Selesaikan kunjungan sebelumnya dulu supaya hitungan rak tetap benar."
-          aksi={<Link href={`/umkm/nota/${data.terbuka.id}`} className={kelasTombol("utama")}>Lihat kunjungan {data.terbuka.nomor}</Link>}
+          deskripsi="Semua produk di rak masih ada di kunjungan yang belum selesai. Selesaikan dulu supaya hitungan rak tetap benar."
+          aksi={<Link href={`/umkm/nota/${data.terbuka.notaId}`} className={kelasTombol("utama")}>Lihat kunjungan {data.terbuka.nomor}</Link>}
         />
       </Halaman>
     );

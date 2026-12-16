@@ -8,24 +8,20 @@ import { Ikon } from "@/components/ui/ikon";
 import { Pesan } from "@/components/ui/pesan";
 import { gabung, kelasTombol } from "@/components/ui/gaya";
 import { rupiah } from "@/lib/format/angka";
-import { galatKunjungan } from "@/lib/titip/aturan";
+import { galatKunjungan, pratinjauKunjungan } from "@/lib/titip/aturan";
+import { tanggalPendek } from "@/lib/format/tanggal";
 import { catatKunjungan, revisiKunjungan, type HasilAksi } from "@/server/alur/actions";
 import type { ProdukRak, ProdukTitip, SyaratToko } from "@/server/alur/titip";
 
-// Tagihan satu produk: barang kembali diambil dari pengantaran tertua, sisanya laku
-// (sama dengan privat.bagi_hitungan: retur, ditarik, lalu laku dari item tertua).
-export function tagihanProduk(p: ProdukRak, kembali: number) {
-  let sisaKembali = Math.min(kembali, p.diantar);
-  let tagihan = 0;
-  for (const i of p.item) {
-    const keluar = Math.min(sisaKembali, i.sisa);
-    sisaKembali -= keluar;
-    tagihan += (i.sisa - keluar) * i.hargaSetor;
-  }
-  return tagihan;
-}
+// Isian per produk: hitung = ikut dihitung di kunjungan ini, tetap = sisa ditinggal di rak,
+// kembali = dibawa pulang. Laku = di rak − tetap − kembali (keputusan pemilik 16 Des).
+export type IsianProduk = { hitung: boolean; tetap: number; kembali: number };
+export type IsianAwal = Record<string, IsianProduk>;
 
-export type IsianAwal = Record<string, { kembali: number; dibuang: number }>;
+// Produk wajib dihitung bila ada barang yang masa titipnya habis (kecuali masih di nota lain).
+function wajib(p: ProdukRak) {
+  return p.habis > 0 && !p.tertunda;
+}
 
 export function FormKunjungan({
   kemitraanId, namaToko, mandiri, rak, isiUlang, syarat, hariIni, awal, revisi, fotoNota, tokoMandiriId, pola, ragu,
@@ -46,8 +42,14 @@ export function FormKunjungan({
 }) {
   const [status, kirim, sedang] = useActionState<HasilAksi, FormData>(revisi ? revisiKunjungan : catatKunjungan, {});
   const [isi, setIsi] = useState<IsianAwal>(() =>
-    Object.fromEntries(rak.map((p) => [p.produkId, awal?.[p.produkId] ?? { kembali: 0, dibuang: 0 }])),
+    Object.fromEntries(rak.map((p) => [p.produkId, awal?.[p.produkId] ?? {
+      // Bawaan: produk yang masa titipnya habis, atau satu-satunya produk di rak, ikut dihitung.
+      hitung: !p.tertunda && (wajib(p) || rak.length === 1 || !!revisi),
+      tetap: 0,
+      kembali: 0,
+    }])),
   );
+  const ubahIsi = (id: string, ubah: Partial<IsianProduk>) => setIsi((s) => ({ ...s, [id]: { ...s[id], ...ubah } }));
   const [isiUlangAktif, setIsiUlangAktif] = useState(!revisi);
   const ulang = useIsianTitip(isiUlang, syarat.komisi);
   const [catatan, setCatatan] = useState("");
@@ -57,22 +59,25 @@ export function FormKunjungan({
 
   const hasil = rak.map((p) => {
     const v = isi[p.produkId];
-    const galat = galatKunjungan(p.diantar, v.kembali, v.dibuang);
-    const laku = p.diantar - Math.min(v.kembali, p.diantar);
+    const dihitung = !p.tertunda && (v.hitung || wajib(p) || !!revisi);
+    const galat = dihitung ? galatKunjungan(p.diantar, v.tetap, v.kembali, revisi ? 0 : p.habis) : null;
+    const { laku, tagihan } = dihitung && !galat ? pratinjauKunjungan(p.item, v.tetap, v.kembali) : { laku: 0, tagihan: 0 };
     return {
-      p, ...v, galat, laku,
+      p, ...v, dihitung, galat, laku, tagihan,
       persen: p.diantar > 0 ? Math.round((laku / p.diantar) * 100) : 0,
-      tagihan: tagihanProduk(p, v.kembali),
     };
   });
-  const total = hasil.reduce((s, h) => s + h.tagihan, 0);
-  const totalLaku = hasil.reduce((s, h) => s + h.laku, 0);
-  const totalDiantar = hasil.reduce((s, h) => s + h.p.diantar, 0);
+  const dihitung = hasil.filter((h) => h.dihitung);
+  const total = dihitung.reduce((s, h) => s + h.tagihan, 0);
+  const totalLaku = dihitung.reduce((s, h) => s + h.laku, 0);
+  const totalDiantar = dihitung.reduce((s, h) => s + h.p.diantar, 0);
   const ulangDipilih = isiUlangAktif ? ulang.baris.filter((b) => b.jumlah > 0) : [];
   const galatUlang = ulangDipilih.some((b) => b.galat);
-  const samaDenganLama = revisi && total === revisi.totalLama && hasil.every((h) => (awal?.[h.p.produkId]?.kembali ?? 0) === h.kembali && (awal?.[h.p.produkId]?.dibuang ?? 0) === h.dibuang);
+  const samaDenganLama = revisi && total === revisi.totalLama && hasil.every((h) => (awal?.[h.p.produkId]?.kembali ?? 0) === h.kembali && (awal?.[h.p.produkId]?.tetap ?? 0) === h.tetap);
 
-  const alasan = hasil.some((h) => h.galat)
+  const alasan = dihitung.length === 0
+    ? "Pilih minimal satu produk yang dihitung."
+    : hasil.some((h) => h.galat)
     ? "Perbaiki jumlah yang merah dulu."
     : galatUlang ? "Ada produk isi ulang yang belum cocok dengan komisi toko. Ubah harganya di Produk saya atau kosongkan jumlahnya."
     : revisi && alasanRevisi.trim() === "" ? "Tulis alasan revisi dulu."
@@ -104,38 +109,74 @@ export function FormKunjungan({
         {pola && <input type="hidden" name="polaNota" value={JSON.stringify(pola)} />}
 
         <section aria-labelledby="judul-hitung" className="grid gap-3">
-          <h2 id="judul-hitung" className="text-lg font-bold">1. Hitung yang kembali</h2>
-          <p className="-mt-2 text-sm text-redup">Bawa pulang semua yang tidak laku. Laku = diantar − kembali.</p>
+          <h2 id="judul-hitung" className="text-lg font-bold">1. Hitung produk</h2>
+          <p className="-mt-2 text-sm text-redup">
+            Pilih produk yang kamu hitung hari ini. Sisa yang masih bagus boleh tetap di rak; yang masa titipnya habis wajib dibawa pulang.
+            Laku = di rak − masih di rak − dibawa pulang.
+          </p>
           <ul className="grid gap-3">
-            {hasil.map((h) => (
-              <li key={h.p.produkId} className={gabung("grid gap-3 rounded-2xl p-4", ragu?.includes(h.p.produkId) ? "bg-tunggu-latar" : "bg-white", h.galat && "ring-2 ring-bahaya/40")}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-semibold">{h.p.nama}</p>
-                  <p className="shrink-0 text-sm text-redup">diantar <strong className="text-tinta tabular-nums">{h.p.diantar}</strong></p>
-                </div>
-                <JumlahBarang
-                  label="Kembali" nilai={h.kembali} max={h.p.diantar}
-                  onChange={(n) => setIsi((s) => ({ ...s, [h.p.produkId]: { kembali: n, dibuang: 0 } }))}
-                />
-                {ragu?.includes(h.p.produkId) && (
-                  <p className="flex items-center gap-1.5 text-[13px] font-semibold text-tunggu"><Ikon nama="peringatan" ukuran={16} />Angka dari foto belum pasti. Cek dengan nota aslinya.</p>
-                )}
-                {h.galat ? (
-                  <p className="flex items-center gap-1.5 text-[13px] font-semibold text-bahaya"><Ikon nama="peringatan" ukuran={16} />{h.galat}</p>
-                ) : (
-                  <div className="grid gap-1.5">
-                    <div className="flex items-baseline justify-between text-sm">
-                      <span>Laku <strong className="tabular-nums">{h.laku}</strong> · {h.persen}%</span>
-                      <strong className="tabular-nums">{rupiah(h.tagihan)}</strong>
+            {hasil.map((h) => {
+              const bolehTetap = revisi ? h.p.diantar : h.p.diantar - h.p.habis;
+              const terkunci = !!revisi || wajib(h.p);
+              return (
+                <li key={h.p.produkId} className={gabung("grid gap-3 rounded-2xl p-4", ragu?.includes(h.p.produkId) ? "bg-tunggu-latar" : "bg-white", h.galat && "ring-2 ring-bahaya/40", !h.dihitung && "bg-white/60")}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="grid gap-0.5">
+                      <p className="font-semibold">{h.p.nama}</p>
+                      {!revisi && (
+                        <p className={gabung("text-[13px]", h.p.habis > 0 ? "font-semibold text-bahaya" : "text-redup")}>
+                          {h.p.tertunda
+                            ? `Menunggu konfirmasi toko di ${h.p.tertunda.nomor}`
+                            : h.p.habis > 0
+                              ? h.p.habis === h.p.diantar ? "Masa titip habis. Wajib dihitung dan dibawa pulang." : `${h.p.habis} ${h.p.satuan} masa titipnya habis. Wajib dibawa pulang.`
+                              : h.p.ambil ? `Ambil sisa paling lambat ${tanggalPendek(h.p.ambil)}` : null}
+                        </p>
+                      )}
                     </div>
-                    <BatangPersen persen={h.persen} />
+                    <p className="shrink-0 text-sm text-redup">di rak <strong className="text-tinta tabular-nums">{h.p.diantar}</strong></p>
                   </div>
-                )}
-                <input type="hidden" name="hitung_produk" value={h.p.produkId} />
-                <input type="hidden" name="kembali" value={h.kembali} />
-                <input type="hidden" name="dibuang" value={0} />
-              </li>
-            ))}
+                  {!h.p.tertunda && !revisi && (
+                    <label className={gabung("flex min-h-11 w-fit items-center gap-2 text-sm font-semibold", terkunci && "text-redup")}>
+                      <input type="checkbox" checked={h.dihitung} disabled={terkunci}
+                        onChange={(e) => ubahIsi(h.p.produkId, { hitung: e.currentTarget.checked })}
+                        className="size-5 accent-[#1e6b45]" />
+                      Hitung hari ini
+                    </label>
+                  )}
+                  {h.dihitung && (
+                    <>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {bolehTetap > 0 ? (
+                          <JumlahBarang label="Masih di rak" nilai={h.tetap} max={bolehTetap}
+                            onChange={(n) => ubahIsi(h.p.produkId, { tetap: n })} />
+                        ) : (
+                          <p className="self-center text-[13px] text-redup">Semua sisa wajib dibawa pulang.</p>
+                        )}
+                        <JumlahBarang label="Dibawa pulang" nilai={h.kembali} max={h.p.diantar}
+                          onChange={(n) => ubahIsi(h.p.produkId, { kembali: n })} />
+                      </div>
+                      {ragu?.includes(h.p.produkId) && (
+                        <p className="flex items-center gap-1.5 text-[13px] font-semibold text-tunggu"><Ikon nama="peringatan" ukuran={16} />Angka dari foto belum pasti. Cek dengan nota aslinya.</p>
+                      )}
+                      {h.galat ? (
+                        <p className="flex items-center gap-1.5 text-[13px] font-semibold text-bahaya"><Ikon nama="peringatan" ukuran={16} />{h.galat}</p>
+                      ) : (
+                        <div className="grid gap-1.5">
+                          <div className="flex items-baseline justify-between text-sm">
+                            <span>Laku <strong className="tabular-nums">{h.laku}</strong> · {h.persen}%</span>
+                            <strong className="tabular-nums">{rupiah(h.tagihan)}</strong>
+                          </div>
+                          <BatangPersen persen={h.persen} />
+                        </div>
+                      )}
+                      <input type="hidden" name="hitung_produk" value={h.p.produkId} />
+                      <input type="hidden" name="tetap" value={h.tetap} />
+                      <input type="hidden" name="kembali" value={h.kembali} />
+                    </>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
 
@@ -155,7 +196,7 @@ export function FormKunjungan({
                 ))}
               </ul>
             ) : (
-              <p className="rounded-2xl bg-white p-4 text-sm text-redup">Tidak mengisi ulang. Rak toko kosong setelah kunjungan ini.</p>
+              <p className="rounded-2xl bg-white p-4 text-sm text-redup">Tidak mengisi ulang hari ini.</p>
             )}
           </section>
         )}
@@ -180,7 +221,7 @@ export function FormKunjungan({
         <div className="mx-auto grid max-w-xl gap-2">
           <div className="hidden gap-1 text-sm lg:grid">
             <p className="font-bold">Ringkasan · {namaToko}</p>
-            <p className="text-redup">Laku {totalLaku} dari {totalDiantar} ({totalDiantar ? Math.round((totalLaku / totalDiantar) * 100) : 0}%)</p>
+            <p className="text-redup">{dihitung.length} produk dihitung · laku {totalLaku} dari {totalDiantar} ({totalDiantar ? Math.round((totalLaku / totalDiantar) * 100) : 0}%)</p>
             {!revisi && isiUlangAktif && <p className="text-redup">Isi ulang {ulangDipilih.reduce((s, b) => s + b.jumlah, 0)} barang</p>}
           </div>
           <div className="flex items-baseline justify-between">

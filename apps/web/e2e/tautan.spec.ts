@@ -24,7 +24,7 @@ test("tautan kunjungan toko terdaftar hanya bisa dilihat tanpa login", async ({ 
     await titip(umkm, TOKO_UJI, { "Keripik Tempe": 5, "Rempeyek Kacang": 0 });
     await umkm.goto("/umkm");
     await terlihat(umkm.getByRole("link", { name: "Kunjungan", exact: true })).click();
-    await isiJumlah(barisProduk(umkm, "Keripik Tempe").first(), "Kembali", 2);
+    await isiJumlah(barisProduk(umkm, "Keripik Tempe").first(), "Dibawa pulang", 2);
     await umkm.getByRole("checkbox", { name: "Isi ulang" }).uncheck();
     await terlihat(umkm.getByRole("button", { name: "Simpan & minta konfirmasi" })).click();
     await umkm.waitForURL(/\/umkm\/nota\/[0-9a-f-]{36}/);
@@ -75,7 +75,7 @@ test("kunjungan toko mandiri langsung tercatat dan masuk tagihan", async ({ brow
 
   await test.step("kunjungan: kembali 3, tanpa konfirmasi toko", async () => {
     await umkm.goto(`/umkm/kunjungan/${kemitraanId}`);
-    await isiJumlah(barisProduk(umkm, "Keripik Tempe").first(), "Kembali", 3);
+    await isiJumlah(barisProduk(umkm, "Keripik Tempe").first(), "Dibawa pulang", 3);
     await umkm.getByRole("checkbox", { name: "Isi ulang" }).uncheck();
     await terlihat(umkm.getByRole("button", { name: "Simpan kunjungan" })).click();
     await umkm.waitForURL(/\/umkm\/nota\/[0-9a-f-]{36}/);

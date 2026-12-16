@@ -137,31 +137,34 @@ export async function tolakTitipan(_s: HasilAksi, formData: FormData): Promise<H
 }
 
 // ---------------------------------------------------------------------------
-// UMKM: kunjungan (hitung yang kembali, lalu isi ulang) dan revisinya
+// UMKM: kunjungan (hitung produk yang dipilih, lalu isi ulang) dan revisinya
 // ---------------------------------------------------------------------------
 
-type IsianHitung = { produk_id: string; kembali: number; dibuang: number };
+// Per produk yang dihitung: tetap = sisa ditinggal di rak, kembali = dibawa pulang (keputusan
+// 16 Des). Produk yang tidak dicentang tidak dikirim dan tidak tersentuh.
+type IsianHitung = { produk_id: string; tetap: number; kembali: number };
 
 function bacaHitung(formData: FormData): IsianHitung[] | string {
   const produk = formData.getAll("hitung_produk");
+  const tetap = formData.getAll("tetap");
   const kembali = formData.getAll("kembali");
-  const dibuang = formData.getAll("dibuang");
-  if (kembali.length !== produk.length || dibuang.length !== produk.length) {
-    return "Isi jumlah kembali setiap produk.";
+  if (kembali.length !== produk.length || tetap.length !== produk.length) {
+    return "Isi jumlah masih di rak dan dibawa pulang setiap produk yang dihitung.";
   }
   const hasil: IsianHitung[] = [];
   const dilihat = new Set<string>();
   for (let i = 0; i < produk.length; i++) {
     const id = produk[i];
+    const t = bilanganBulat(tetap[i]);
     const k = bilanganBulat(kembali[i]);
-    // "Tidak layak jual" dihapus (keputusan pemilik 15 Des 2026): semua yang kembali dibawa pulang.
-    const d = 0;
-    if (!adalahUuid(id) || k === undefined) return "Isi jumlah kembali setiap produk dengan angka.";
+    if (!adalahUuid(id) || t === undefined || k === undefined) {
+      return "Isi jumlah masih di rak dan dibawa pulang dengan angka.";
+    }
     if (dilihat.has(id)) return "Ada produk yang tercantum lebih dari sekali.";
     dilihat.add(id);
-    if (d > k) return "Yang dibuang tidak boleh lebih dari yang kembali.";
-    hasil.push({ produk_id: id, kembali: k, dibuang: d });
+    hasil.push({ produk_id: id, tetap: t, kembali: k });
   }
+  if (hasil.length === 0) return "Pilih minimal satu produk yang dihitung.";
   return hasil;
 }
 
@@ -173,7 +176,6 @@ export async function catatKunjungan(_s: HasilAksi, formData: FormData): Promise
   if (!adalahUuid(idPermintaan)) return { pesan: "Muat ulang halaman, lalu coba lagi." };
   const hitung = bacaHitung(formData);
   if (typeof hitung === "string") return { pesan: hitung };
-  if (hitung.length === 0) return { pesan: "Belum ada barang di rak toko ini untuk dihitung." };
   const isiUlang = bacaItemTitip(formData, "isi_");
   if (typeof isiUlang === "string") return { pesan: isiUlang };
   const lokasi = bacaLokasi(formData);

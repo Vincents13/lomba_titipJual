@@ -11,7 +11,7 @@ import { hariIniWib } from "@/server/alur/umum";
 import type { ProdukRak } from "@/server/alur/titip";
 
 // Revisi kunjungan (SERAH-TERIMA alur G): toko menulis "ada yang tidak sesuai", UMKM memperbaiki
-// jumlah kembali dan dibuang, lalu toko mengonfirmasi lagi.
+// jumlah masih di rak dan dibawa pulang, lalu toko mengonfirmasi lagi.
 export default async function RevisiKunjungan({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!adalahUuid(id)) notFound();
@@ -29,12 +29,12 @@ export default async function RevisiKunjungan({ params }: { params: Promise<{ id
   const rak: ProdukRak[] = f.produk.map((p) => {
     const item = [...p.item].sort((a, b) => a.diantarPada.localeCompare(b.diantarPada) || a.id.localeCompare(b.id));
     return {
-      produkId: p.id, nama: p.nama, satuan: p.satuan, ambil: "",
+      produkId: p.id, nama: p.nama, satuan: p.satuan, ambil: "", habis: 0, tertunda: null,
       diantar: item.reduce((s, i) => s + i.sisaAwal, 0),
       item: item.map((i) => ({ id: i.id, sisa: i.sisaAwal, hargaSetor: i.hargaSetor, diantarPada: i.diantarPada, ambil: "" })),
     };
   });
-  const awal = Object.fromEntries(Object.entries(f.isian).map(([pid, v]) => [pid, { kembali: v.sisa + v.retur + v.ditarik, dibuang: v.retur }]));
+  const awal = Object.fromEntries(Object.entries(f.isian).map(([pid, v]) => [pid, { hitung: true, tetap: v.sisa, kembali: v.retur + v.ditarik }]));
   return (
     <Halaman>
       <JudulHalaman judul={`Revisi kunjungan ${f.namaToko}`} sub={`${f.nomor} · versi ${f.versi}`} kembali={{ href: `/umkm/nota/${id}`, label: "Kunjungan" }} />

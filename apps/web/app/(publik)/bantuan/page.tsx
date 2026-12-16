@@ -128,8 +128,9 @@ export default async function PusatBantuan({ searchParams }: { searchParams: Pro
           </Topik>
 
           <Topik id="kunjungan" judul="Apa yang dicatat saat kunjungan?" buka={topik === "kunjungan"}>
-            <p>Saat datang ke toko, hitung barang yang <strong>kembali</strong> (tidak laku) dan bawa pulang semuanya. Aplikasi menghitung <strong>laku = diantar − kembali</strong>, lalu tagihannya.</p>
-            <Contoh>Diantar 30 keripik, kembali 10, berarti laku 20. Dengan harga setor Rp9.600, tagihan ke toko Rp192.000.</Contoh>
+            <p>Saat datang ke toko, pilih produk yang kamu hitung hari ini. Untuk tiap produk, isi yang <strong>masih di rak</strong> (sisa yang masih bagus boleh ditinggal) dan yang <strong>dibawa pulang</strong>. Aplikasi menghitung <strong>laku = di rak − masih di rak − dibawa pulang</strong>, lalu tagihannya. Produk yang tidak dihitung tidak berubah dan tidak masuk tagihan kunjungan ini.</p>
+            <Contoh>Donat tahan 2 hari, Keripik tahan 30 hari. Rabu Bu Sri hanya menghitung Donat: 20 di rak, 3 dibawa pulang, laku 17. Senin berikutnya ia menghitung Keripik: 30 di rak, 12 masih bagus ditinggal, laku 18 × Rp9.600 = Rp172.800.</Contoh>
+            <p>Bila masa titip sebuah produk sudah habis, produk itu wajib dihitung dan sisanya wajib dibawa pulang. Produk yang masih menunggu konfirmasi toko di kunjungan lain belum bisa dihitung lagi, tetapi produk lain tetap bisa.</p>
             <p>Toko terdaftar mengonfirmasi jumlahnya atau menyanggah bila berbeda. Lokasi kunjungan dianggap sesuai bila GPS-mu dalam {a.radiusGps} meter dari pin toko.</p>
           </Topik>
 
