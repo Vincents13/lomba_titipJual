@@ -231,14 +231,14 @@ isOneToOne: false
                   ]
                 },"nota": {
                   Row: {
-                    "akurasi_m": number | null,"catatan": string | null,"dibuat_oleh": string,"dibuat_pada": string,"dihitung_pada": string,"dikonfirmasi_pada": string | null,"diubah_pada": string,"id": string,"id_permintaan": string,"jatuh_tempo": string | null,"kemitraan_id": string,"kontrak_id": string,"lokasi": unknown,"lunas_pada": string | null,"nomor": string,"status": Database["public"]['Enums']["status_nota"],"status_lokasi": Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan": number,"versi_berlaku": number,"foto_nota_path": string | null
+                    "akurasi_m": number | null,"catatan": string | null,"dibuat_oleh": string,"dibuat_pada": string,"dihitung_pada": string,"dikonfirmasi_pada": string | null,"diubah_pada": string,"id": string,"id_permintaan": string,"jatuh_tempo": string | null,"kemitraan_id": string,"kontrak_id": string,"lokasi": unknown,"lunas_pada": string | null,"nomor": string,"status": Database["public"]['Enums']["status_nota"],"status_lokasi": Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan": number,"versi_berlaku": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "akurasi_m"?: number | null,"catatan"?: string | null,"dibuat_oleh": string,"dibuat_pada"?: string,"dihitung_pada"?: string,"dikonfirmasi_pada"?: string | null,"diubah_pada"?: string,"id"?: string,"id_permintaan": string,"jatuh_tempo"?: string | null,"kemitraan_id": string,"kontrak_id": string,"lokasi"?: unknown,"lunas_pada"?: string | null,"nomor": string,"status"?: Database["public"]['Enums']["status_nota"],"status_lokasi"?: Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan"?: number,"versi_berlaku"?: number,"foto_nota_path"?: string | null
+                    "akurasi_m"?: number | null,"catatan"?: string | null,"dibuat_oleh": string,"dibuat_pada"?: string,"dihitung_pada"?: string,"dikonfirmasi_pada"?: string | null,"diubah_pada"?: string,"id"?: string,"id_permintaan": string,"jatuh_tempo"?: string | null,"kemitraan_id": string,"kontrak_id": string,"lokasi"?: unknown,"lunas_pada"?: string | null,"nomor": string,"status"?: Database["public"]['Enums']["status_nota"],"status_lokasi"?: Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan"?: number,"versi_berlaku"?: number
                   }
                   Update: {
-                    "akurasi_m"?: number | null,"catatan"?: string | null,"dibuat_oleh"?: string,"dibuat_pada"?: string,"dihitung_pada"?: string,"dikonfirmasi_pada"?: string | null,"diubah_pada"?: string,"id"?: string,"id_permintaan"?: string,"jatuh_tempo"?: string | null,"kemitraan_id"?: string,"kontrak_id"?: string,"lokasi"?: unknown,"lunas_pada"?: string | null,"nomor"?: string,"status"?: Database["public"]['Enums']["status_nota"],"status_lokasi"?: Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan"?: number,"versi_berlaku"?: number,"foto_nota_path"?: string | null
+                    "akurasi_m"?: number | null,"catatan"?: string | null,"dibuat_oleh"?: string,"dibuat_pada"?: string,"dihitung_pada"?: string,"dikonfirmasi_pada"?: string | null,"diubah_pada"?: string,"id"?: string,"id_permintaan"?: string,"jatuh_tempo"?: string | null,"kemitraan_id"?: string,"kontrak_id"?: string,"lokasi"?: unknown,"lunas_pada"?: string | null,"nomor"?: string,"status"?: Database["public"]['Enums']["status_nota"],"status_lokasi"?: Database["public"]['Enums']["status_lokasi"] | null,"total_tagihan"?: number,"versi_berlaku"?: number
                   }
                   Relationships: [
                     {
@@ -453,30 +453,6 @@ isOneToOne: false
                   }
                   Update: {
                     "catatan"?: string | null,"dibuat_pada"?: string,"id"?: string,"jumlah"?: number,"kategori"?: string,"pemilik_id"?: string,"tanggal"?: string
-                  }
-                  Relationships: []
-                },"pola_nota": {
-                  Row: {
-                    "diubah_pada": string,"pola": Json,"toko_mandiri_id": string,"umkm_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "diubah_pada"?: string,"pola"?: Json,"toko_mandiri_id": string,"umkm_id"?: string
-                  }
-                  Update: {
-                    "diubah_pada"?: string,"pola"?: Json,"toko_mandiri_id"?: string,"umkm_id"?: string
-                  }
-                  Relationships: []
-                },"baca_nota_log": {
-                  Row: {
-                    "berhasil": boolean,"dibuat_pada": string,"id": number,"umkm_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "berhasil"?: boolean,"dibuat_pada"?: string,"id"?: number,"umkm_id"?: string
-                  }
-                  Update: {
-                    "berhasil"?: boolean,"dibuat_pada"?: string,"id"?: number,"umkm_id"?: string
                   }
                   Relationships: []
                 },"pengaturan": {
@@ -851,7 +827,7 @@ isOneToOne: false
 { Args: { "p_alasan"?: string,"p_kemitraan_id": string }; Returns: undefined
                            },
 "catat_kunjungan":
-{ Args: { "p_akurasi": number | null,"p_catatan": string | null,"p_foto_nota"?: string,"p_hitung": Json,"p_id_permintaan": string,"p_isi_ulang": Json,"p_kemitraan_id": string,"p_lat": number | null,"p_lng": number | null }; Returns: string
+{ Args: { "p_akurasi": number | null,"p_catatan": string | null,"p_hitung": Json,"p_id_permintaan": string,"p_isi_ulang": Json,"p_kemitraan_id": string,"p_lat": number | null,"p_lng": number | null }; Returns: string
                            },
 "revisi_kunjungan":
 { Args: { "p_alasan": string,"p_hitung": Json,"p_nota_id": string,"p_versi": number }; Returns: number

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { FormKunjungan } from "@/components/alur/form-kunjungan";
 import { FormTitip } from "@/components/alur/form-titip";
-import { BacaFotoNota } from "@/components/alur/baca-foto-nota";
 import { Halaman, JudulHalaman } from "@/components/alur/bersama";
 import { KeadaanKosong } from "@/components/ui/keadaan-kosong";
 import { kelasTombol } from "@/components/ui/gaya";
@@ -11,14 +10,12 @@ import { ambilFormKunjungan } from "@/server/alur/titip";
 
 // Kunjungan (SERAH-TERIMA alur E, diubah 16 Des): hitung produk yang dipilih (sisa boleh tetap di rak),
 // lalu isi ulang. Produk yang masih di nota belum dikonfirmasi ditampilkan terkunci.
-// Toko mandiri juga bisa memakai foto nota (?foto=1).
 export default async function HalamanKunjungan({
-  params, searchParams,
+  params,
 }: {
   params: Promise<{ kemitraanId: string }>;
-  searchParams: Promise<{ foto?: string }>;
 }) {
-  const [{ kemitraanId }, { foto }] = await Promise.all([params, searchParams]);
+  const { kemitraanId } = await params;
   if (!adalahUuid(kemitraanId)) notFound();
   const data = await ambilFormKunjungan(kemitraanId);
   const kembali = { href: "/umkm", label: "Beranda" };
@@ -58,30 +55,12 @@ export default async function HalamanKunjungan({
     );
   }
 
-  if (foto === "1" && data.kemitraan.mandiri && data.kemitraan.tokoMandiriId) {
-    return (
-      <Halaman>
-        <JudulHalaman judul={`Foto nota ${data.namaToko}`} sub="Foto catatan penjualan dari toko. Periksa angka yang ditandai kuning sebelum menyimpan." kembali={kembali} />
-        <BacaFotoNota
-          kemitraanId={kemitraanId}
-          tokoMandiriId={data.kemitraan.tokoMandiriId}
-          namaToko={data.namaToko}
-          rak={data.rak}
-          isiUlang={data.isiUlang}
-          syarat={data.syarat}
-          hariIni={data.hariIni}
-        />
-      </Halaman>
-    );
-  }
-
   return (
     <Halaman>
       <JudulHalaman
         judul={`Kunjungan ${data.namaToko}`}
         sub={data.kemitraan.mandiri ? "Toko mandiri: kunjungan langsung tercatat tanpa konfirmasi." : "Toko akan mengonfirmasi angkanya."}
         kembali={kembali}
-        aksi={data.kemitraan.mandiri ? <Link href={`?foto=1`} className={kelasTombol("garis", false, "min-h-11 text-sm")}>Pakai foto nota</Link> : undefined}
       />
       <FormKunjungan
         kemitraanId={kemitraanId}

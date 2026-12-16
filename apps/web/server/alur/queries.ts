@@ -408,7 +408,7 @@ export async function riwayatKunjungan(peran: Peran, r: RentangRiwayat = {}) {
   const pengguna = await wajibPeran(peran);
   const db = await buatKlienServer();
   let k = db.from("nota")
-    .select("id,nomor,status,total_tagihan,dihitung_pada,foto_nota_path,kemitraan!inner(umkm_id,toko_id,toko(nama),toko_mandiri(nama),umkm(nama_usaha))")
+    .select("id,nomor,status,total_tagihan,dihitung_pada,kemitraan!inner(umkm_id,toko_id,toko(nama),toko_mandiri(nama),umkm(nama_usaha))")
     .eq(peran === "umkm" ? "kemitraan.umkm_id" : "kemitraan.toko_id", pengguna.id);
   if (r.dari) k = k.gte("dihitung_pada", awalHari(r.dari));
   if (r.sampai) k = k.lte("dihitung_pada", akhirHari(r.sampai));
@@ -419,7 +419,6 @@ export async function riwayatKunjungan(peran: Peran, r: RentangRiwayat = {}) {
     status: n.status,
     total: n.total_tagihan,
     pada: n.dihitung_pada,
-    foto: !!n.foto_nota_path,
     pihak: peran === "umkm" ? n.kemitraan.toko?.nama ?? n.kemitraan.toko_mandiri?.nama ?? "Toko" : n.kemitraan.umkm?.nama_usaha ?? "UMKM",
   }));
 }

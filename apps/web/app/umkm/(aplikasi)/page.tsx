@@ -123,15 +123,10 @@ export default async function BerandaUmkm({ searchParams }: { searchParams: Prom
                       Saran produksi untuk kunjungan berikutnya: <strong className="tabular-nums">{t.saran}</strong> barang
                     </p>
                   )}
-                  {t.status === "aktif" && !t.terbuka && t.diRak > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      <Link href={`/umkm/kunjungan/${t.kemitraanId}`} className={kelasTombol("utama", false, "flex-1")}>Kunjungan</Link>
-                      {t.mandiri && (
-                        <Link href={`/umkm/kunjungan/${t.kemitraanId}?foto=1`} className={kelasTombol("garis", false, "flex-1")}>
-                          <Ikon nama="kamera" ukuran={18} /> Foto nota
-                        </Link>
-                      )}
-                    </div>
+                  {/* Nota yang belum dikonfirmasi hanya mengunci produknya sendiri (keputusan 16 Des),
+                      jadi Kunjungan tetap bisa dibuka untuk produk lain. */}
+                  {t.status === "aktif" && t.diRak > 0 && (
+                    <Link href={`/umkm/kunjungan/${t.kemitraanId}`} className={kelasTombol(t.terbuka ? "garis" : "utama", true)}>Kunjungan</Link>
                   )}
                   {t.status === "aktif" && !t.terbuka && t.diRak === 0 && (
                     <Link href={t.mandiri ? `/umkm/kunjungan/${t.kemitraanId}` : `/umkm/titip/${t.tokoId}`} className={kelasTombol("garis", true)}>

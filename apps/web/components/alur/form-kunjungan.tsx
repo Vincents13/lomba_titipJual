@@ -24,7 +24,7 @@ function wajib(p: ProdukRak) {
 }
 
 export function FormKunjungan({
-  kemitraanId, namaToko, mandiri, rak, isiUlang, syarat, hariIni, awal, revisi, fotoNota, tokoMandiriId, pola, ragu,
+  kemitraanId, namaToko, mandiri, rak, isiUlang, syarat, hariIni, awal, revisi,
 }: {
   kemitraanId: string;
   namaToko: string;
@@ -35,10 +35,6 @@ export function FormKunjungan({
   hariIni: string;
   awal?: IsianAwal;
   revisi?: { notaId: string; versi: number; totalLama: number };
-  fotoNota?: string;
-  tokoMandiriId?: string | null;
-  pola?: Record<string, unknown>;
-  ragu?: string[];
 }) {
   const [status, kirim, sedang] = useActionState<HasilAksi, FormData>(revisi ? revisiKunjungan : catatKunjungan, {});
   const [isi, setIsi] = useState<IsianAwal>(() =>
@@ -104,9 +100,6 @@ export function FormKunjungan({
         <input type="hidden" name="kemitraanId" value={kemitraanId} />
         {revisi && <input type="hidden" name="notaId" value={revisi.notaId} />}
         {revisi && <input type="hidden" name="versi" value={revisi.versi} />}
-        {fotoNota && <input type="hidden" name="fotoNota" value={fotoNota} />}
-        {tokoMandiriId && <input type="hidden" name="tokoMandiriId" value={tokoMandiriId} />}
-        {pola && <input type="hidden" name="polaNota" value={JSON.stringify(pola)} />}
 
         <section aria-labelledby="judul-hitung" className="grid gap-3">
           <h2 id="judul-hitung" className="text-lg font-bold">1. Hitung produk</h2>
@@ -119,7 +112,7 @@ export function FormKunjungan({
               const bolehTetap = revisi ? h.p.diantar : h.p.diantar - h.p.habis;
               const terkunci = !!revisi || wajib(h.p);
               return (
-                <li key={h.p.produkId} className={gabung("grid gap-3 rounded-2xl p-4", ragu?.includes(h.p.produkId) ? "bg-tunggu-latar" : "bg-white", h.galat && "ring-2 ring-bahaya/40", !h.dihitung && "bg-white/60")}>
+                <li key={h.p.produkId} className={gabung("grid gap-3 rounded-2xl p-4", "bg-white", h.galat && "ring-2 ring-bahaya/40", !h.dihitung && "bg-white/60")}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="grid gap-0.5">
                       <p className="font-semibold">{h.p.nama}</p>
@@ -155,9 +148,6 @@ export function FormKunjungan({
                         <JumlahBarang label="Dibawa pulang" nilai={h.kembali} max={h.p.diantar}
                           onChange={(n) => ubahIsi(h.p.produkId, { kembali: n })} />
                       </div>
-                      {ragu?.includes(h.p.produkId) && (
-                        <p className="flex items-center gap-1.5 text-[13px] font-semibold text-tunggu"><Ikon nama="peringatan" ukuran={16} />Angka dari foto belum pasti. Cek dengan nota aslinya.</p>
-                      )}
                       {h.galat ? (
                         <p className="flex items-center gap-1.5 text-[13px] font-semibold text-bahaya"><Ikon nama="peringatan" ukuran={16} />{h.galat}</p>
                       ) : (

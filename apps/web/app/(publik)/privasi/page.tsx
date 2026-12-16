@@ -29,7 +29,6 @@ export default async function KebijakanPrivasi() {
             <li><strong>Profil toko:</strong> nama, jenis, alamat, titik lokasi, foto toko, jam buka, komisi, dan kategori yang dicari.</li>
             <li><strong>Transaksi:</strong> pengantaran, kunjungan, nota, tagihan, pembayaran, dan bukti transfer bila diunggah. Saat mencatat pengantaran atau kunjungan, lokasi GPS perangkat ikut disimpan sebagai bukti kunjungan bila kamu mengizinkan.</li>
             <li><strong>Verifikasi akun:</strong> foto KTP, NIK, dan nama sesuai KTP.</li>
-            <li><strong>Foto nota toko mandiri:</strong> foto yang kamu unggah untuk dibaca otomatis, disimpan sebagai bukti kunjungan.</li>
             <li><strong>Komunikasi:</strong> pesan ke CS, laporan pengguna, dan notifikasi.</li>
           </ul>
         </section>
@@ -58,7 +57,6 @@ export default async function KebijakanPrivasi() {
           <ul>
             <li><strong>Supabase:</strong> tempat basis data, berkas, dan login disimpan.</li>
             <li><strong>OpenStreetMap (Nominatim):</strong> saat kamu memilih titik di peta, koordinatnya dikirim dari peramban untuk mencari nama jalan, kelurahan, dan kota.</li>
-            <li><strong>Anthropic (Claude):</strong> foto nota toko mandiri dikirim untuk dibaca angkanya. Fitur ini hanya berjalan bila kamu memakainya.</li>
             <li><strong>WhatsApp:</strong> tombol chat dan tautan nota membuka WhatsApp di perangkatmu. TitipJual tidak membaca percakapan WhatsApp.</li>
           </ul>
         </section>

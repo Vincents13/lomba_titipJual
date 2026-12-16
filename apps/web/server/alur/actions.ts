@@ -179,7 +179,6 @@ export async function catatKunjungan(_s: HasilAksi, formData: FormData): Promise
   const isiUlang = bacaItemTitip(formData, "isi_");
   if (typeof isiUlang === "string") return { pesan: isiUlang };
   const lokasi = bacaLokasi(formData);
-  const foto = teks(formData.get("fotoNota"), 120);
 
   const db = await buatKlienServer();
   const { data, error } = await db.rpc("catat_kunjungan", {
@@ -191,25 +190,8 @@ export async function catatKunjungan(_s: HasilAksi, formData: FormData): Promise
     p_akurasi: lokasi?.akurasi ?? kosong<number>(),
     p_catatan: teks(formData.get("catatan")) ?? kosong<string>(),
     p_id_permintaan: idPermintaan,
-    ...(foto ? { p_foto_nota: foto } : {}),
   });
   if (error || !data) return { pesan: error ? pesanDariDatabase(error) : PESAN_GAGAL };
-
-  // Pola nota toko mandiri dari foto: pilihan UMKM disimpan untuk pembacaan berikutnya.
-  const tokoMandiriId = formData.get("tokoMandiriId");
-  const pola = formData.get("polaNota");
-  if (adalahUuid(tokoMandiriId) && typeof pola === "string" && pola.length < 15000) {
-    try {
-      const isi = JSON.parse(pola);
-      if (isi && typeof isi === "object" && !Array.isArray(isi)) {
-        const { data: lama } = await db.from("pola_nota").select("pola").eq("toko_mandiri_id", tokoMandiriId).maybeSingle();
-        const gabung = { ...((lama?.pola as Record<string, unknown>) ?? {}), ...isi };
-        await db.from("pola_nota").upsert({ toko_mandiri_id: tokoMandiriId, pola: gabung, diubah_pada: new Date().toISOString() });
-      }
-    } catch {
-      // Pola hanya bantuan; kunjungan sudah tersimpan.
-    }
-  }
 
   revalidatePath("/umkm", "layout");
   redirect(`/umkm/nota/${data}?terkirim=1`);

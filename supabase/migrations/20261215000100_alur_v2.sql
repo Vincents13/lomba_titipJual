@@ -15,7 +15,8 @@
 --     "tiap kunjungan" jatuh tempo hari konfirmasi; jadwal "mingguan" jatuh tempo hari bayar
 --     berikutnya, dan pindah ke minggu depan bila tagihan hari itu sudah ditandai bayar.
 --   * Kunjungan ke toko mandiri langsung dikonfirmasi (dicatat sepihak oleh UMKM).
---   * Baru: pengeluaran, penilaian toko/produk dari data nyata, foto nota, galeri foto.
+--   * Baru: pengeluaran, penilaian toko/produk dari data nyata, galeri foto. (Foto nota AI dihapus
+--     16 Des atas keputusan pemilik: semua kunjungan diisi manual.)
 
 -- ---------------------------------------------------------------------------
 -- 1. Syarat titip toko, galeri, dan data tambahan
@@ -49,11 +50,6 @@ grant insert (foto_paths), update (foto_paths) on public.produk to authenticated
 alter table public.umkm_privat alter column rentang_omzet drop not null;
 alter table public.umkm alter column lama_usaha drop not null;
 
--- Foto nota toko mandiri yang dibaca AI, disimpan sebagai bukti kunjungan.
-alter table public.nota
-  add column foto_nota_path text
-    check (foto_nota_path ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.(jpg|png|webp)$');
-
 -- Kontrak sekarang mendukung jadwal mingguan: jatuh_tempo_hari = hari ISO (1 Senin … 7 Minggu).
 alter table public.kontrak drop constraint kontrak_jatuh_tempo_sesuai;
 alter table public.kontrak add constraint kontrak_jatuh_tempo_sesuai check (
@@ -74,8 +70,7 @@ insert into public.pengaturan (kunci, nilai, keterangan) values
   ('penilaian_minimal_umkm', '3', 'Penilaian toko tampil bila ada minimal sekian UMKM berbeda.'),
   ('saran_cadangan_persen', '10', 'Cadangan saran produksi di atas rata-rata laku (persen).'),
   ('saran_minggu', '4', 'Jumlah minggu terakhir untuk rata-rata saran produksi.'),
-  ('saran_minimal_kunjungan', '3', 'Saran produksi muncul setelah sekian kunjungan.'),
-  ('baca_nota_per_hari', '30', 'Batas foto nota yang dibaca AI per UMKM per hari.')
+  ('saran_minimal_kunjungan', '3', 'Saran produksi muncul setelah sekian kunjungan.')
 on conflict (kunci) do nothing;
 
 -- ---------------------------------------------------------------------------
@@ -846,8 +841,7 @@ create function public.catat_kunjungan(
   p_lng double precision,
   p_akurasi numeric,
   p_catatan text,
-  p_id_permintaan uuid,
-  p_foto_nota text default null
+  p_id_permintaan uuid
 )
 returns uuid
 language plpgsql
@@ -862,7 +856,6 @@ declare
   v_input jsonb;
   v_nota uuid;
   v_status public.status_nota;
-  v_foto text := nullif(trim(p_foto_nota), '');
 begin
   if p_id_permintaan is null then
     raise exception 'Permintaan tidak memiliki kode unik. Muat ulang halaman.' using errcode = '22023';
@@ -870,9 +863,6 @@ begin
   select * into v_m from public.kemitraan where id = p_kemitraan_id;
   if not found or v_saya is null or v_m.umkm_id is distinct from v_saya then
     raise exception 'Toko tidak ditemukan.' using errcode = '42501';
-  end if;
-  if v_foto is not null and (v_m.toko_mandiri_id is null or v_foto not like v_saya::text || '/%') then
-    raise exception 'Foto nota tidak valid.' using errcode = '22023';
   end if;
 
   -- Pengiriman ulang: hitung_sisa mengembalikan nota lama; isi ulang memakai kode turunan.
@@ -895,10 +885,6 @@ begin
 
   v_nota := public.hitung_sisa(
     p_kemitraan_id, v_input, p_lat, p_lng, p_akurasi, p_catatan, p_id_permintaan);
-
-  if v_foto is not null then
-    update public.nota set foto_nota_path = v_foto where id = v_nota and foto_nota_path is null;
-  end if;
 
   if p_isi_ulang is not null and jsonb_typeof(p_isi_ulang) = 'array' and jsonb_array_length(p_isi_ulang) > 0 then
     perform 1 from public.kemitraan where id = v_m.id for share;
@@ -1311,56 +1297,8 @@ create policy "pengeluaran milik sendiri: hapus" on public.pengeluaran
   for delete to authenticated using (pemilik_id = (select auth.uid()));
 
 -- ---------------------------------------------------------------------------
--- 8. Foto nota (AI): pola nota per toko mandiri, log pemakaian, dan bucket bukti
+-- 8. (Foto nota AI dihapus 16 Des: kunjungan toko mandiri diisi manual.)
 -- ---------------------------------------------------------------------------
-
-create table public.pola_nota (
-  toko_mandiri_id uuid primary key references public.toko_mandiri (id) on delete cascade,
-  umkm_id uuid not null default auth.uid() references public.umkm (id) on delete cascade,
-  -- Contoh: {"Pisang ckl": {"produk_id": "...", "arti": "laku"}}
-  pola jsonb not null default '{}' check (jsonb_typeof(pola) = 'object' and pg_column_size(pola) <= 20000),
-  diubah_pada timestamptz not null default now()
-);
-alter table public.pola_nota enable row level security;
-revoke all on public.pola_nota from anon, authenticated;
-grant select, insert (toko_mandiri_id, pola, diubah_pada), update (toko_mandiri_id, pola, diubah_pada), delete on public.pola_nota to authenticated;
-grant all on public.pola_nota to service_role;
-create policy "pola nota milik sendiri" on public.pola_nota
-  for all to authenticated
-  using (umkm_id = (select auth.uid()))
-  with check (
-    umkm_id = (select auth.uid())
-    and exists (select 1 from public.toko_mandiri tm
-                 where tm.id = toko_mandiri_id and tm.umkm_id = (select auth.uid()))
-  );
-
-create table public.baca_nota_log (
-  id bigint generated always as identity primary key,
-  umkm_id uuid not null default auth.uid() references public.umkm (id) on delete cascade,
-  berhasil boolean not null default false,
-  dibuat_pada timestamptz not null default now()
-);
-create index baca_nota_log_umkm_idx on public.baca_nota_log (umkm_id, dibuat_pada desc);
-alter table public.baca_nota_log enable row level security;
-revoke all on public.baca_nota_log from anon, authenticated;
-grant select on public.baca_nota_log to authenticated;
-grant insert (berhasil) on public.baca_nota_log to authenticated;
-grant all on public.baca_nota_log to service_role;
-create policy "log baca nota milik sendiri: baca" on public.baca_nota_log
-  for select to authenticated using (umkm_id = (select auth.uid()));
-create policy "log baca nota milik sendiri: tambah" on public.baca_nota_log
-  for insert to authenticated with check (umkm_id = (select auth.uid()));
-
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('foto-nota', 'foto-nota', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
-on conflict (id) do nothing;
-
-create policy "foto nota dikelola pemilik: lihat" on storage.objects
-  for select to authenticated
-  using (bucket_id = 'foto-nota' and (storage.foldername(name))[1] = (select auth.uid())::text);
-create policy "foto nota dikelola pemilik: unggah" on storage.objects
-  for insert to authenticated
-  with check (bucket_id = 'foto-nota' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 -- Produk yang pernah dititip tetap terbaca toko walau tidak tercantum di kontrak lama.
 create policy "produk di pengantaran dibaca mitra" on public.produk
@@ -1658,7 +1596,7 @@ revoke execute on function
   public.tambah_toko_mandiri(text, text, text, text, double precision, double precision, text, integer),
   public.terima_titipan(uuid),
   public.tolak_titipan(uuid, text),
-  public.catat_kunjungan(uuid, jsonb, jsonb, double precision, double precision, numeric, text, uuid, text),
+  public.catat_kunjungan(uuid, jsonb, jsonb, double precision, double precision, numeric, text, uuid),
   public.revisi_kunjungan(uuid, integer, jsonb, text),
   public.bayar_tagihan(uuid, public.metode_bayar, text, text),
   public.terima_tagihan(uuid, public.metode_bayar),
@@ -1670,7 +1608,7 @@ grant execute on function
   public.tambah_toko_mandiri(text, text, text, text, double precision, double precision, text, integer),
   public.terima_titipan(uuid),
   public.tolak_titipan(uuid, text),
-  public.catat_kunjungan(uuid, jsonb, jsonb, double precision, double precision, numeric, text, uuid, text),
+  public.catat_kunjungan(uuid, jsonb, jsonb, double precision, double precision, numeric, text, uuid),
   public.revisi_kunjungan(uuid, integer, jsonb, text),
   public.bayar_tagihan(uuid, public.metode_bayar, text, text),
   public.terima_tagihan(uuid, public.metode_bayar),

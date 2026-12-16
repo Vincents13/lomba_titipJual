@@ -32,7 +32,7 @@ export function RiwayatKunjungan({ data, peran }: { data: Awaited<ReturnType<typ
         <li key={n.id}>
           <Link href={`/${peran}/nota/${n.id}`} className="grid gap-1 rounded-2xl bg-white p-4 hover:ring-2 hover:ring-aksen/20">
             <div className="flex items-start justify-between gap-3">
-              <span className="min-w-0"><strong className="block truncate">{n.pihak}</strong><span className="text-sm text-redup">{tglJam(n.pada)} · {n.nomor}{n.foto ? " · dari foto nota" : ""}</span></span>
+              <span className="min-w-0"><strong className="block truncate">{n.pihak}</strong><span className="text-sm text-redup">{tglJam(n.pada)} · {n.nomor}</span></span>
               <ChipStatus status={n.status} />
             </div>
             <p className="font-semibold tabular-nums">{rupiah(n.total)}</p>
