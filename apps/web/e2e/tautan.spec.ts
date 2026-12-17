@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { antar, aturStepper, buatKonteks, cekSemuaTab, masuk, salinTautan, terlihat, TOKO_UJI } from "./bantu";
+import { barisProduk, buatKonteks, isiJumlah, masuk, salinTautan, terlihat, titip, TOKO_UJI } from "./bantu";
 
-// Tautan nota WA (/n/<token>). Dijalankan setelah alur emas atau di database yang baru di-reset:
-// setiap tes mengantar barangnya sendiri dulu sehingga ada barang di rak untuk dihitung.
+// Tautan nota WA (/n/<token>) dan toko mandiri (alur v2). Dijalankan setelah alur emas pada
+// database yang baru di-reset: kemitraan Dapur Uji – Kedai Uji sudah aktif dan raknya kosong.
 
 test("token tidak berlaku menampilkan Tautan tidak berlaku", async ({ browser }) => {
   const konteks = await buatKonteks(browser);
@@ -14,25 +14,25 @@ test("token tidak berlaku menampilkan Tautan tidak berlaku", async ({ browser })
   await konteks.close();
 });
 
-test("tautan nota toko terdaftar hanya bisa dilihat tanpa login", async ({ browser }) => {
+test("tautan kunjungan toko terdaftar hanya bisa dilihat tanpa login", async ({ browser }) => {
   const kUmkm = await buatKonteks(browser, { lokasi: true, clipboard: true });
   const umkm = await kUmkm.newPage();
   let jalur = "";
 
-  await test.step("UMKM antar dan hitung sisa ke Kedai Uji (nota baru)", async () => {
+  await test.step("UMKM titip lalu mencatat kunjungan ke Kedai Uji", async () => {
     await masuk(umkm, "umkm");
-    await antar(umkm, TOKO_UJI, { "Keripik Tempe": 5 });
-    await terlihat(umkm.getByRole("link", { name: "Hitung sisa" })).click();
-    await expect(umkm.getByRole("heading", { name: "Hitung sisa", level: 1 })).toBeVisible();
-    await cekSemuaTab(umkm);
-    await terlihat(umkm.getByRole("button", { name: "Kirim ke toko untuk konfirmasi" })).click();
+    await titip(umkm, TOKO_UJI, { "Keripik Tempe": 5, "Rempeyek Kacang": 0 });
+    await umkm.goto("/umkm");
+    await terlihat(umkm.getByRole("link", { name: "Kunjungan", exact: true })).click();
+    await isiJumlah(barisProduk(umkm, "Keripik Tempe").first(), "Dibawa pulang", 2);
+    await umkm.getByRole("checkbox", { name: "Isi ulang" }).uncheck();
+    await terlihat(umkm.getByRole("button", { name: "Simpan & minta konfirmasi" })).click();
     await umkm.waitForURL(/\/umkm\/nota\/[0-9a-f-]{36}/);
     await expect(umkm.getByText("Toko membuka tautan lalu masuk ke akunnya untuk menanggapi.")).toBeVisible();
   });
 
   await test.step("Salin tautan", async () => {
     jalur = await salinTautan(umkm);
-    // Token tidak boleh masuk alamat halaman UMKM.
     expect(umkm.url()).not.toContain(jalur.slice(3));
   });
 
@@ -40,7 +40,7 @@ test("tautan nota toko terdaftar hanya bisa dilihat tanpa login", async ({ brows
     const kTamu = await buatKonteks(browser);
     const tamu = await kTamu.newPage();
     await tamu.goto(jalur);
-    await expect(tamu.getByRole("heading", { name: "Konfirmasi hitung sisa", level: 1 })).toBeVisible();
+    await expect(tamu.getByRole("heading", { name: "Konfirmasi kunjungan", level: 1 })).toBeVisible();
     await expect(tamu.getByRole("link", { name: "Masuk untuk menanggapi" })).toBeVisible();
     await expect(tamu.getByRole("button", { name: "Sesuai, konfirmasi" })).toHaveCount(0);
     await expect(tamu.getByRole("button", { name: "Ada yang tidak sesuai" })).toHaveCount(0);
@@ -50,45 +50,41 @@ test("tautan nota toko terdaftar hanya bisa dilihat tanpa login", async ({ brows
   await kUmkm.close();
 });
 
-test("toko mandiri mengonfirmasi lewat tautan tanpa login", async ({ browser }) => {
-  const kUmkm = await buatKonteks(browser, { lokasi: true, clipboard: true });
+test("kunjungan toko mandiri langsung tercatat dan masuk tagihan", async ({ browser }) => {
+  const kUmkm = await buatKonteks(browser, { lokasi: true });
   const umkm = await kUmkm.newPage();
   // Nama unik agar tes dapat diulang tanpa reset.
   const namaToko = `Warung Uji ${Date.now().toString().slice(-6)}`;
   let kemitraanId = "";
-  let jalur = "";
 
-  await test.step("UMKM mencatat toko mandiri dengan Keripik Tempe", async () => {
+  await test.step("UMKM mencatat toko mandiri tanpa kontrak", async () => {
     await masuk(umkm, "umkm");
     await umkm.goto("/umkm/toko-mandiri/baru");
-    await expect(umkm.getByRole("heading", { name: "Catat toko mandiri", level: 1 })).toBeVisible();
     await umkm.getByLabel("Nama toko").fill(namaToko);
-    await umkm.getByRole("checkbox", { name: /Keripik Tempe/ }).check();
     await terlihat(umkm.getByRole("button", { name: "Simpan toko" })).click();
-    await umkm.waitForURL(/\/umkm\/toko-mandiri\/[0-9a-f-]{36}/);
+    await umkm.waitForURL(/\/umkm\/kemitraan\/[0-9a-f-]{36}/);
     kemitraanId = new URL(umkm.url()).pathname.split("/").pop() ?? "";
   });
 
-  await test.step("antar 10 dan hitung sisa 7", async () => {
-    await antar(umkm, namaToko, { "Keripik Tempe": 10 }, kemitraanId);
-    await umkm.goto(`/umkm/titipan/${kemitraanId}/hitung`);
-    await expect(umkm.getByRole("heading", { name: "Hitung sisa", level: 1 })).toBeVisible();
-    await aturStepper(umkm, "Sisa di rak", 7);
-    await terlihat(umkm.getByRole("button", { name: "Kirim ke toko untuk konfirmasi" })).click();
-    await umkm.waitForURL(/\/umkm\/nota\/[0-9a-f-]{36}/);
-    await expect(umkm.getByText("Toko dapat membuka tautan dan mengonfirmasi tanpa akun.")).toBeVisible();
-    jalur = await salinTautan(umkm);
+  await test.step("antar 10 Keripik (rak kosong membuka form pengantaran)", async () => {
+    await umkm.goto(`/umkm/kunjungan/${kemitraanId}`);
+    await isiJumlah(barisProduk(umkm, "Keripik Tempe").first(), "Jumlah (bungkus)", 10);
+    await terlihat(umkm.getByRole("button", { name: "Simpan pengantaran" })).click();
+    await umkm.waitForURL((url) => url.pathname === "/umkm");
   });
 
-  await test.step("toko mandiri membuka tautan tanpa login dan mengonfirmasi", async () => {
-    const kTamu = await buatKonteks(browser);
-    const tamu = await kTamu.newPage();
-    await tamu.goto(jalur);
-    await expect(tamu.getByRole("heading", { name: "Konfirmasi hitung sisa" })).toBeVisible();
-    await tamu.getByRole("button", { name: "Sesuai, konfirmasi" }).click();
-    await expect(tamu.getByText("Nota dikonfirmasi. Terima kasih.")).toBeVisible();
-    await expect(tamu.getByRole("heading", { name: "Nota setoran" })).toBeVisible();
-    await kTamu.close();
+  await test.step("kunjungan: kembali 3, tanpa konfirmasi toko", async () => {
+    await umkm.goto(`/umkm/kunjungan/${kemitraanId}`);
+    await isiJumlah(barisProduk(umkm, "Keripik Tempe").first(), "Dibawa pulang", 3);
+    await umkm.getByRole("checkbox", { name: "Isi ulang" }).uncheck();
+    await terlihat(umkm.getByRole("button", { name: "Simpan kunjungan" })).click();
+    await umkm.waitForURL(/\/umkm\/nota\/[0-9a-f-]{36}/);
+    await expect(umkm.getByText(`Kunjungan ke ${namaToko} tersimpan dan masuk tagihan.`)).toBeVisible();
+  });
+
+  await test.step("tagihan toko mandiri tampil di daftar Tagihan", async () => {
+    await umkm.goto("/umkm/tagihan");
+    await expect(terlihat(umkm.getByText(namaToko).first())).toBeVisible();
   });
 
   await kUmkm.close();

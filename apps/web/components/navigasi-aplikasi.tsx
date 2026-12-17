@@ -16,80 +16,23 @@ type Menu = {
   tersedia?: boolean;
 };
 
+// Menu utama alur v2 (SERAH-TERIMA bagian 3). Menu lain ada di menu akun (ikon di kepala).
 const MENU_UMKM: Menu[] = [
-  {
-    nama: "Beranda",
-    namaPendek: "Beranda",
-    href: "/umkm",
-    ikon: "beranda",
-    tersedia: true,
-  },
-  {
-    nama: "Cari toko",
-    namaPendek: "Cari",
-    href: "/umkm/cari",
-    ikon: "cari",
-    tersedia: true,
-  },
-  {
-    nama: "Titipan",
-    namaPendek: "Titipan",
-    href: "/umkm/titipan",
-    ikon: "paket",
-    tersedia: true,
-  },
-  {
-    nama: "Nota",
-    namaPendek: "Nota",
-    href: "/umkm/nota",
-    ikon: "nota",
-    tersedia: true,
-  },
-  {
-    nama: "Akun",
-    namaPendek: "Akun",
-    href: "/umkm/akun",
-    ikon: "akun",
-    tersedia: true,
-  },
+  { nama: "Beranda", namaPendek: "Beranda", href: "/umkm", ikon: "beranda", tersedia: true },
+  { nama: "Cari toko", namaPendek: "Cari", href: "/umkm/cari", ikon: "cari", tersedia: true },
+  { nama: "Tagihan", namaPendek: "Tagihan", href: "/umkm/tagihan", ikon: "uang", tersedia: true },
+  { nama: "Laporan", namaPendek: "Laporan", href: "/umkm/laporan", ikon: "grafik", tersedia: true },
+  { nama: "Riwayat", namaPendek: "Riwayat", href: "/umkm/riwayat", ikon: "jam", tersedia: true },
 ];
 
 const MENU_TOKO: Menu[] = [
-  {
-    nama: "Beranda",
-    namaPendek: "Beranda",
-    href: "/toko",
-    ikon: "beranda",
-    tersedia: true,
-  },
-  {
-    nama: "Cari produk",
-    namaPendek: "Cari",
-    href: "/toko/cari",
-    ikon: "cari",
-    tersedia: true,
-  },
-  {
-    nama: "Titipan di rak",
-    namaPendek: "Titipan",
-    href: "/toko/titipan",
-    ikon: "paket",
-    tersedia: true,
-  },
-  {
-    nama: "Setoran",
-    namaPendek: "Setoran",
-    href: "/toko/setoran",
-    ikon: "nota",
-    tersedia: true,
-  },
-  {
-    nama: "Akun",
-    namaPendek: "Akun",
-    href: "/toko/akun",
-    ikon: "akun",
-    tersedia: true,
-  },
+  // Sama dengan UMKM: menu yang dipakai tiap hari ada di navigasi bawah HP. Profil toko jarang diubah,
+  // jadi pindah ke menu tambahan (sidebar laptop dan halaman Akun di HP).
+  { nama: "Beranda", namaPendek: "Beranda", href: "/toko", ikon: "beranda", tersedia: true },
+  { nama: "Cari produk", namaPendek: "Cari", href: "/toko/cari", ikon: "cari", tersedia: true },
+  { nama: "Tagihan", namaPendek: "Tagihan", href: "/toko/tagihan", ikon: "uang", tersedia: true },
+  { nama: "Laporan", namaPendek: "Laporan", href: "/toko/laporan", ikon: "grafik", tersedia: true },
+  { nama: "Riwayat", namaPendek: "Riwayat", href: "/toko/riwayat", ikon: "jam", tersedia: true },
 ];
 
 // titik: jalur menu yang diberi titik merah karena ada pengajuan atau usulan yang menunggu tanggapan.
@@ -98,15 +41,19 @@ export function NavigasiAplikasi({ peran, titik = [] }: { peran: Peran; titik?: 
   const menu = peran === "umkm" ? MENU_UMKM : MENU_TOKO;
 
   const menuTambahan: Menu[] = peran === "umkm"
-    ? [{ nama: "Kemitraan", namaPendek: "Mitra", href: "/umkm/kemitraan", ikon: "dokumen", tersedia: true },
-       { nama: "Toko mandiri", namaPendek: "Mandiri", href: "/umkm/toko-mandiri", ikon: "toko", tersedia: true }]
-    : [{ nama: "Pengajuan", namaPendek: "Pengajuan", href: "/toko/pengajuan", ikon: "dokumen", tersedia: true },
-       { nama: "Aturan titipan", namaPendek: "Aturan", href: "/toko/profil", ikon: "toko", tersedia: true }];
+    ? [{ nama: "Produk saya", namaPendek: "Produk", href: "/umkm/akun/produk", ikon: "paket", tersedia: true },
+       { nama: "Toko mandiri", namaPendek: "Mandiri", href: "/umkm/toko-mandiri", ikon: "toko", tersedia: true },
+       { nama: "Akun", namaPendek: "Akun", href: "/umkm/akun", ikon: "akun", tersedia: true },
+       { nama: "Bantuan", namaPendek: "Bantuan", href: "/bantuan", ikon: "bantuan", tersedia: true }]
+    : [{ nama: "Profil toko", namaPendek: "Profil", href: "/toko/profil", ikon: "toko", tersedia: true },
+       { nama: "Akun", namaPendek: "Akun", href: "/toko/akun", ikon: "akun", tersedia: true },
+       { nama: "Bantuan", namaPendek: "Bantuan", href: "/bantuan", ikon: "bantuan", tersedia: true }];
 
   function aktif(href: string) {
     if (href === `/${peran}`) {
       return pathname === href;
     }
+    if (href === `/${peran}/akun`) return pathname === href;
 
     return pathname === href || pathname.startsWith(`${href}/`);
   }
@@ -188,7 +135,7 @@ export function NavigasiAplikasi({ peran, titik = [] }: { peran: Peran; titik?: 
       {/* Bottom navigation untuk HP dan tablet */}
       <nav
         aria-label="Navigasi utama mobile"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 border-t border-garis bg-white px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-halus lg:hidden"
+        className={gabung("fixed inset-x-0 bottom-0 z-30 grid gap-1 border-t border-garis bg-white px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden", menu.length === 5 ? "grid-cols-5" : "grid-cols-4")}
       >
         {menu.map((item) => renderMenu(item, true))}
       </nav>

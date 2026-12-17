@@ -4,7 +4,43 @@ Aplikasi konsinyasi makanan dan minuman untuk UMKM dan toko. Mulai dari [PRD](do
 
 ## Status
 
-Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan Tailwind CSS. Isinya sejauh ini:
+Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan Tailwind CSS.
+
+### Alur v2 (14–15 Des 2026)
+
+Aturan bisnisnya ada di [PRD § Alur v2](docs/PRD.md#alur-v2-keputusan-pemilik-14-des-2026). Bila bertentangan dengan butir lama di bawah, butir alur v2 ini yang berlaku. Database: `supabase/migrations/20261215000000_jadwal_mingguan.sql` dan `20261215000100_alur_v2.sql`.
+
+- **Navigasi baru.** UMKM: Beranda · Cari toko · Tagihan · Laporan · Riwayat. Toko: Beranda · Syarat titip · Laporan · Riwayat. Menu lain (Produk saya, Toko mandiri, Cari produk, Tagihan toko, Notifikasi) ada di menu Akun.
+- **Katalog publik** `/jelajah` (tab toko dan produk), `/jelajah/toko/<id>` (galeri, syarat, penilaian, tombol Titip/WhatsApp/Laporkan), dan `/jelajah/umkm/<id>`. Tamu diarahkan ke masuk lalu kembali ke toko yang sama. Tautan lama `/profil/...` dan `/umkm/cari/<id>` dialihkan ke sini.
+- **Titip** `/umkm/titip/<tokoId>`: harga setor per produk dicek terhadap komisi minimal, tanggal ambil sisa tampil per produk. Titipan pertama diterima atau ditolak toko dari Beranda toko.
+- **Kunjungan** `/umkm/kunjungan/<kemitraanId>`: pilih produk yang dihitung hari ini, isi jumlah masih di rak dan dibawa pulang (produk yang masa titipnya habis wajib dihitung), isi ulang rak, lokasi, lalu **Simpan & minta konfirmasi**. Produk yang masih di nota belum dikonfirmasi ditampilkan terkunci. Toko mandiri langsung tercatat. Revisi setelah toko menyanggah ada di `/umkm/nota/<id>/revisi`.
+- **Tagihan** `/umkm/tagihan`, `/toko/tagihan` dan detailnya: dikelompokkan per toko dan jatuh tempo (tiap kunjungan atau mingguan), dengan Sudah saya bayar, Uang sudah diterima, Belum diterima, dan tombol WhatsApp.
+- **Laporan** `/umkm/laporan`, `/toko/laporan` (minggu ini, bulan ini, bulan lalu) dengan pengeluaran manual. **Riwayat** `/umkm/riwayat`, `/toko/riwayat` dengan tab.
+- **Syarat titip** `/toko/syarat` (juga langkah 2 onboarding toko) dan galeri foto toko. Onboarding UMKM tanpa omzet, pin dulu, dan kelurahan/kota terisi dari OpenStreetMap Nominatim.
+- **Detail mitra** `/umkm/kemitraan/<id>` dan `/toko/pengajuan/<id>`: rak, tagihan, WhatsApp, dan Akhiri kemitraan (rak kosong dan semua lunas).
+- **Saran produksi** dan **penilaian** toko/produk dari data nyata; label Sedang Merintis dengan aturan baru; pengingat masa titip habis menggantikan peringatan kedaluwarsa. Chat di aplikasi dihapus.
+- **Seed:** demo Bu Sri sudah menitip ke Kedai Dimas (bayar mingguan tiap Jumat, sudah diterima) dan punya toko mandiri Warung Bu Yani. `seed_e2e.sql` kini belum bermitra; tes e2e dimulai dari titipan pertama.
+- **Galeri foto** toko (`/toko/syarat`) dan produk (`/umkm/akun/produk/<id>`), maksimal 8 foto, tampil di Jelajah. Penilaian produk menampilkan % laku di toko sejenis.
+- **Catatan:** riwayat di `seed_ramai.sql` masih dibuat dengan RPC alur lama (tetap jalan, dan syarat titip toko dummy sudah diisi). Seed ini hanya untuk lokal.
+
+### Umpan balik 15 Des 2026
+
+Aturannya di [PRD § Perubahan 15 Des 2026](docs/PRD.md#perubahan-15-des-2026-umpan-balik-pemilik); bila bertentangan dengan butir di atas, butir ini yang berlaku. Database: `20261215000100_alur_v2.sql` (diubah, belum dipakai tim) dan `20261216000000_verifikasi_nik_dan_bantuan.sql` (baru).
+
+- **Jelajah** `/jelajah` tanpa tab: produk UMKM langsung tampil, toko muncul bila dicari atau saat filter toko dipakai. Panel filter (lembar bawah di HP, kolom samping di layar lebar) dan kartu baru dipakai juga di **Cari toko** `/umkm/cari` (perkiraan untung, peta, bandingkan 2–3 toko) dan **Cari produk** `/toko/cari`.
+- **Harga sama di semua toko:** form titip dan isi ulang tidak lagi punya isian harga; harga diambil dari Produk saya. Komisi toko menjadi syarat cocok, ditampilkan di Cari toko sebagai "Harga … cocok" atau "Toko minta komisi 25%, harga … memberi 20%".
+- **Lama titip dan jadwal bayar** dipilih UMKM di form titip pertama. Toko tidak lagi mengisinya. Detail mitra menampilkan kesepakatan per kemitraan.
+- **Profil toko** `/toko/profil` (lokasi, identitas, komisi, foto, penerimaan titipan, galeri). `/toko/syarat` dan `/toko/akun/profil` dialihkan ke sini. Onboarding toko satu langkah, dimulai dari pin GPS, dan bisa mengunggah lebih dari satu foto.
+- **Pin lokasi** langsung menampilkan peta dan mencari GPS; pin bisa digeser. Onboarding UMKM: nama usaha dulu, lama usaha dihapus.
+- **Toko mandiri** dicatat tanpa kontrak (`/umkm/toko-mandiri/baru`), lalu dibuka di `/umkm/kemitraan/<id>`.
+- **Kunjungan** tanpa isian tidak layak jual. Sejak 16 Des: kunjungan sebagian, sisa boleh tetap di rak, dan nota hanya menampilkan Di rak, Laku, Masih di rak, Dibawa pulang (Retur hanya untuk data lama).
+- **Verifikasi akun** meminta NIK dan nama sesuai KTP; NIK disamarkan setelah diputuskan.
+- **Pusat bantuan** `/bantuan` (kotak cari, topik populer, topik per kelompok, jam layanan CS) dan **chat CS** `/bantuan/chat` (langsung ruang chat, topik dipilih lewat balasan cepat, pesan masuk realtime, bisa melampirkan foto atau video) dengan status Menunggu CS / Dibalas / Selesai di Pertanyaanku `/bantuan/chat/riwayat`; admin membalas dan menandai selesai di `/admin/bantuan`. **Kebijakan Privasi** `/privasi` dan **Syarat Layanan** `/syarat` ditautkan dari kaki halaman publik dan form daftar. Menu Bantuan ada di sidebar UMKM dan toko, dan ikon tanda tanya di kepala aplikasi HP.
+- **Alamat lengkap UMKM** di profil usaha, terisi otomatis dari pin dan disimpan privat (`umkm_privat.alamat`, parameter baru `p_alamat` di `simpan_profil_umkm`).
+- **Riwayat** bisa disaring tanggal. **Laporan** bisa memakai tanggal pilihan sendiri dan diunduh PDF lewat `/umkm/cetak/laporan` atau `/toko/cetak/laporan`.
+- **Admin lokal:** setelah `npx supabase db reset`, masuk dengan `admin.lokal@contoh.test` (kata sandi sama dengan akun demo di `supabase/seed.sql`). Akun ini dibuat `seed_ramai.sql`, jadi hanya ada di database lokal.
+
+Butir di bawah ini adalah status sebelum alur v2:
 
 - **Skema awal database:** migrasi di `supabase/migrations/` untuk akun, katalog, kemitraan dan kontrak berversi, chat, surat titip, nota berversi, pembayaran, tautan nota, notifikasi, pengaturan, label, dan Storage. Semua tabel memakai RLS.
 - **Tes database:** tes pgTAP untuk trigger profil, peran, RLS, profil awal, serta kemitraan dan kontrak di `supabase/tests/database/`.
@@ -17,7 +53,7 @@ Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan 
   update public.profiles set is_admin = true
    where id = (select id from auth.users where email = '<email akun admin>');
   ```
-  Pakai akun yang didaftarkan khusus untuk admin dan berhenti di layar pilih peran; setelah ditandai admin, akun itu langsung masuk ke `/admin`.
+  Pakai akun yang didaftarkan khusus untuk admin dan berhenti di layar pilih peran; setelah ditandai admin, akun itu langsung masuk ke `/admin`. Untuk database lokal sudah ada `admin.lokal@contoh.test` dari `seed_ramai.sql`.
 - **Mode demo:** akun demo Dapur Bu Sri (UMKM) dan Kedai Dimas (toko) dibuat oleh `supabase/seed.sql` (email dan kata sandi ada di file itu). Akun demo menampilkan bilah **Mode demo** dengan tombol pindah ke akun pasangan tanpa keluar-masuk. Membutuhkan `SUPABASE_SECRET_KEY` di `apps/web/.env`. Reset terjadwal data demo menyusul setelah alur nota.
 - **Data dummy ramai:** `supabase/seed_ramai.sql` (jalan setelah `seed.sql`) menambah 8 UMKM dan 6 toko fiktif di Surabaya beserta riwayat sekitar 7 minggu: 22 kemitraan aktif, ±65 nota dengan berbagai status, pembayaran, chat, dan notifikasi, sehingga reputasi tampil. Akun demo ikut diberi riwayat: Bu Sri punya nota jatuh tempo hari ini, nota menunggu dicek uangnya, barang hampir kedaluwarsa, ajakan titip, dan toko mandiri; Kedai Dimas punya 2 pengajuan baru. Email akun dummy berakhiran `@contoh.titipjual.test`, kata sandinya sama dengan akun demo.
 - **Toko mandiri (UMKM):** `/umkm/toko-mandiri` untuk mencatat toko langganan tanpa akun beserta kesepakatan harga setor dan jatuh tempo. Kesepakatan langsung berlaku, bisa diubah menjadi versi baru, dan hanya terlihat oleh UMKM pembuatnya.

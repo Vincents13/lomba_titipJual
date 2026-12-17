@@ -15,7 +15,7 @@ export type InfoAkun = {
 
 // Nama orang, nama usaha/toko, peran, dan nomor WA untuk sekumpulan akun.
 // Admin boleh membaca semua profil (RLS "profil dibaca pemiliknya atau admin").
-async function infoAkun(db: Klien, ids: string[]): Promise<Map<string, InfoAkun>> {
+export async function infoAkun(db: Klien, ids: string[]): Promise<Map<string, InfoAkun>> {
   const unik = [...new Set(ids.filter(Boolean))];
   if (!unik.length) return new Map();
   const [profil, umkm, toko] = await Promise.all([
@@ -35,17 +35,18 @@ async function infoAkun(db: Klien, ids: string[]): Promise<Map<string, InfoAkun>
   );
 }
 
-const TANPA_NAMA = (id: string): InfoAkun => ({ id, nama: "Akun terhapus", usaha: "Akun terhapus", peran: null, noWa: null });
+export const TANPA_NAMA = (id: string): InfoAkun => ({ id, nama: "Akun terhapus", usaha: "Akun terhapus", peran: null, noWa: null });
 
 // Jumlah antrean untuk lencana di navigasi admin.
 export const antreanAdmin = cache(async () => {
   await wajibAdmin();
   const db = await buatKlienServer();
-  const [v, l] = await Promise.all([
+  const [v, l, b] = await Promise.all([
     db.from("verifikasi_akun").select("id", { count: "exact", head: true }).eq("status", "menunggu"),
     db.from("laporan").select("id", { count: "exact", head: true }).eq("status", "baru"),
+    db.from("percakapan_bantuan").select("id", { count: "exact", head: true }).eq("status", "menunggu"),
   ]);
-  return { verifikasi: v.count ?? 0, laporan: l.count ?? 0 };
+  return { verifikasi: v.count ?? 0, laporan: l.count ?? 0, bantuan: b.count ?? 0 };
 });
 
 const KALIMAT_AKSI: Record<string, string> = {
@@ -100,7 +101,7 @@ export async function antreanVerifikasi() {
   const db = await buatKlienServer();
   const [menunggu, riwayat, umkmV, tokoV] = await Promise.all([
     db.from("verifikasi_akun")
-      .select("id, pengguna_id, ktp_path, no_wa, alamat, diajukan_pada")
+      .select("id, pengguna_id, ktp_path, no_wa, alamat, nik, nama_ktp, diajukan_pada")
       .eq("status", "menunggu")
       .order("diajukan_pada"),
     db.from("verifikasi_akun")
@@ -135,6 +136,8 @@ export async function antreanVerifikasi() {
       akun: info(v.pengguna_id),
       noWa: v.no_wa,
       alamat: v.alamat,
+      nik: v.nik,
+      namaKtp: v.nama_ktp,
       diajukanPada: v.diajukan_pada,
       urlKtp: v.ktp_path ? (urlFoto.get(v.ktp_path) ?? null) : null,
     })),

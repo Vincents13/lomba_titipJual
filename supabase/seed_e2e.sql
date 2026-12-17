@@ -1,5 +1,5 @@
 -- Pasangan akun khusus tes end-to-end (apps/web/e2e): Dapur Uji (UMKM) dan Kedai Uji (toko),
--- kemitraan aktif tanpa pengantaran. Produk, harga, dan pin toko sama dengan pasangan demo, jadi
+-- belum bermitra (tes dimulai dari titipan pertama). Produk, harga, dan pin toko sama dengan pasangan demo, jadi
 -- angka di tes Playwright sama dengan contoh PRD. Akun demo tidak dipakai tes karena
 -- seed_ramai.sql mengisinya dengan riwayat agar terlihat ramai.
 --
@@ -12,7 +12,6 @@ declare
   v_sandi constant text := 'pass1234';
   v_umkm constant uuid := '7d7d0000-0000-4000-8000-0000000e2e01';
   v_toko constant uuid := '7d7d0000-0000-4000-8000-0000000e2e02';
-  v_kemitraan uuid;
 begin
   if exists (select 1 from auth.users where id in (v_umkm, v_toko)) then
     raise notice 'Akun e2e sudah ada, seed dilewati.';
@@ -50,19 +49,11 @@ begin
                                     '{camilan,kue_kering,minuman}', -7.2790, 112.7520,
                                     20::smallint, 'mingguan', '30_50');
 
-  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_umkm, 'role', 'authenticated')::text, true);
-  v_kemitraan := public.ajukan_kemitraan(
-    v_toko,
-    (select jsonb_agg(jsonb_build_object('produk_id', id, 'harga_jual', harga_jual,
-                                         'harga_setor', harga_setor_standar) order by nama)
-       from public.produk where umkm_id = v_umkm),
-    'h_plus', 7, null, null, null, null);
-
-  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_toko, 'role', 'authenticated')::text, true);
-  perform public.setujui_kontrak((select id from public.kontrak where kemitraan_id = v_kemitraan and versi = 1));
+  -- Kedai Uji menerima titipan dengan komisi 20%. Lama titip dan jadwal bayar dipilih UMKM saat titip.
+  update public.toko set menerima_titipan = true where id = v_toko;
 
   perform set_config('request.jwt.claims', '', true);
-  -- Notifikasi pengajuan dan persetujuan ditandai dibaca agar layar tes bersih.
+  -- Notifikasi awal ditandai dibaca agar layar tes bersih.
   update public.notifikasi set dibaca_pada = now() where penerima_id in (v_umkm, v_toko);
 
   raise notice 'Akun e2e dibuat: e2e.umkm@contoh.test dan e2e.toko@contoh.test.';

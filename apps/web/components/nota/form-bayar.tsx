@@ -22,6 +22,8 @@ type Props = {
   alasanBelumDiterima: string | null;
   // false di dalam Lembar, yang sudah berjudul "Bayar nota <nomor>".
   denganKepalaKecil?: boolean;
+  // true bila halaman sudah menampilkan total dan status sendiri (detail tagihan).
+  tanpaTotal?: boolean;
   // false di halaman tautan: tandai bayar tanpa login tidak memakai bukti (keputusan 12 Des).
   denganBukti?: boolean;
 };
@@ -38,6 +40,7 @@ export function FormBayar({
   statusTampil,
   alasanBelumDiterima,
   denganKepalaKecil = true,
+  tanpaTotal = false,
   denganBukti = true,
 }: Props) {
   const [status, kirimAksi, sedangKirim] = useActionState<StatusBayar, FormData>(aksi, {});
@@ -56,13 +59,13 @@ export function FormBayar({
       {Object.entries(isian).map(([nama, nilai]) => (
         <input key={nama} type="hidden" name={nama} value={nilai} />
       ))}
-      <div className="grid gap-1">
+      {!tanpaTotal && <div className="grid gap-1">
         {denganKepalaKecil && <p className="text-[13px] font-bold text-aksen-tua">Bayar nota {nomor}</p>}
         <p className="text-[32px] leading-10 font-extrabold tabular-nums">{rupiah(total)}</p>
         <div>
           <LencanaNota status={statusTampil} peran="toko" />
         </div>
-      </div>
+      </div>}
 
       {statusTampil === "bermasalah" && (
         <Pesan jenis="galat">

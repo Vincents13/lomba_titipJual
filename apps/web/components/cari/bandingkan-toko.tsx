@@ -1,39 +1,42 @@
 import Link from "next/link";
-import { LABEL_JENIS_TOKO, LABEL_JADWAL_SETOR, LABEL_KAPASITAS_RAK, LABEL_KATEGORI_PRODUK } from "@/lib/profil/pilihan";
-import { teksReputasi } from "@/lib/reputasi/format";
+import { tautanDetailToko } from "./hasil-cari";
 import { kelasTombol } from "@/components/ui/gaya";
-import type { TokoCari } from "@/server/cari/queries";
+import { cocokKomisi } from "@/lib/titip/aturan";
+import { teksJarak } from "@/lib/katalog/filter";
+import { LABEL_JENIS_TOKO, LABEL_KATEGORI_PRODUK } from "@/lib/profil/pilihan";
+import type { TokoKatalog } from "@/server/alur/jelajah";
 
-type Props = {
-  toko: TokoCari[];
-  produk: { id: string; kategori: string };
-  radius: number;
-};
+type Produk = { kategori: string; satuan: string; harga_jual: number; harga_setor_standar: number; modal: number | null };
 
-export function BandingkanToko({ toko, produk, radius }: Props) {
-  const baris: { label: string; nilai: (t: TokoCari) => string }[] = [
-    { label: "Jenis toko", nilai: t => LABEL_JENIS_TOKO[t.jenis] },
-    { label: "Jarak", nilai: t => `${(t.jarak_m / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} km` },
-    { label: "Reputasi", nilai: t => teksReputasi(t.reputasi, "toko") },
-    { label: "Jadwal setor", nilai: t => t.jadwal_setor ? LABEL_JADWAL_SETOR[t.jadwal_setor] : "Belum diisi" },
-    { label: "Kapasitas rak", nilai: t => t.kapasitas_rak ? LABEL_KAPASITAS_RAK[t.kapasitas_rak] : "Belum diisi" },
-    { label: "Komisi acuan", nilai: t => t.komisi_persen == null ? "Belum diisi" : `${t.komisi_persen}%` },
-    { label: "Kategori diterima", nilai: t => t.kategori_diterima.map(k => LABEL_KATEGORI_PRODUK[k]).join(", ") || "Belum diisi" },
-    { label: "Kecocokan produk", nilai: t => t.kategori_diterima.some(k => k === produk.kategori) ? "Kategori sesuai" : "Periksa kecocokan" },
-    { label: "Pengunjung", nilai: t => t.tipe_pengunjung.map(v => v.replaceAll("_", " ")).join(", ") || "Belum diisi" },
-    { label: "Aturan retur", nilai: t => t.aturan_retur || "Belum diisi" },
-    { label: "Status", nilai: t => t.menerima_titipan ? "Menerima titipan" : "Tidak menerima titipan" },
+export function BandingkanToko({ toko, produk, kueri }: { toko: TokoKatalog[]; produk: Produk | null; kueri: string }) {
+  const baris: { label: string; nilai: (t: TokoKatalog) => string }[] = [
+    { label: "Jenis", nilai: (t) => LABEL_JENIS_TOKO[t.jenis] },
+    { label: "Jarak", nilai: (t) => (t.jarakKm === null ? "-" : teksJarak(t.jarakKm)) },
+    { label: "Komisi minimal", nilai: (t) => `${t.komisi_persen ?? 0}%` },
+    { label: "Harga produkmu", nilai: (t) => { const k = produk ? cocokKomisi(produk.harga_jual, produk.harga_setor_standar, t.komisi_persen) : null; return k ? (k.cocok ? "Cocok" : `Belum cocok (memberi ${k.beri}%)`) : "-"; } },
+    { label: "Barang laku", nilai: (t) => (t.nilai?.cukup ? `${t.nilai.persenLaku}%` : "Belum cukup data") },
+    { label: "Bayar tepat waktu", nilai: (t) => (t.nilai?.cukup ? `${t.nilai.persenTepat}%` : "-") },
+    { label: "Kategori dicari", nilai: (t) => t.kategori_diterima.map((k) => LABEL_KATEGORI_PRODUK[k]).join(", ") || "Semua" },
+    { label: "Terverifikasi", nilai: (t) => (t.terverifikasi_pada ? "Ya" : "Belum") },
+    { label: "Status", nilai: (t) => (t.menerima_titipan ? "Menerima titipan" : "Tidak menerima") },
   ];
   return (
-    <section className="min-w-0 rounded-2xl bg-white p-4 shadow-halus" aria-labelledby="judul-perbandingan">
+    <section className="min-w-0 rounded-2xl bg-white p-4" aria-labelledby="judul-perbandingan">
       <h2 id="judul-perbandingan" className="text-lg font-bold">Perbandingan toko</h2>
-      <p className="my-2 text-sm text-redup">Geser tabel ke samping jika diperlukan. Jarak merupakan garis lurus. Komisi hanya acuan, harga final mengikuti kesepakatan kontrak.</p>
-      <div className="max-w-full overflow-x-auto rounded-lg border border-garis" tabIndex={0} role="region" aria-label="Tabel perbandingan toko yang dapat digeser">
+      <p className="mt-1 mb-3 text-sm text-redup">Harga jual dan harga setor produkmu sama di semua toko. Toko yang komisinya lebih tinggi dari yang diberikan produkmu belum bisa dititipi.</p>
+      <div className="max-w-full overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel perbandingan toko yang dapat digeser">
         <table className="w-full min-w-max border-collapse text-left text-sm">
-          <thead className="bg-krem"><tr><th scope="col" className="sticky left-0 z-10 w-28 bg-krem p-3">Aspek</th>{toko.map(t => <th scope="col" key={t.id} className="p-3"><div className="w-44 whitespace-normal break-words">{t.nama}</div></th>)}</tr></thead>
+          <thead><tr className="border-b-2 border-tinta"><th scope="col" className="sticky left-0 bg-white py-2 pr-3">Aspek</th>{toko.map((t) => <th scope="col" key={t.id} className="px-3 py-2"><div className="w-40 whitespace-normal">{t.nama}</div></th>)}</tr></thead>
           <tbody>
-            {baris.map(b => <tr key={b.label} className="border-t border-garis align-top"><th scope="row" className="sticky left-0 z-10 bg-white p-3 font-semibold">{b.label}</th>{toko.map(t => <td key={t.id} className="p-3"><div className="w-44 whitespace-normal break-words">{b.nilai(t)}</div></td>)}</tr>)}
-            <tr className="border-t border-garis"><th scope="row" className="sticky left-0 z-10 bg-white p-3">Detail</th>{toko.map(t => <td key={t.id} className="p-3"><Link href={`/umkm/cari/${t.id}?produk=${produk.id}&radius=${radius}`} className={kelasTombol("garis", true)} aria-label={`Lihat detail ${t.nama}`}>Lihat detail</Link></td>)}</tr>
+            {baris.map((b) => (
+              <tr key={b.label} className="border-b border-dashed border-garis align-top">
+                <th scope="row" className="sticky left-0 bg-white py-2 pr-3 font-normal text-redup">{b.label}</th>
+                {toko.map((t) => <td key={t.id} className="px-3 py-2 font-semibold tabular-nums"><div className="w-40 whitespace-normal">{b.nilai(t)}</div></td>)}
+              </tr>
+            ))}
+            <tr><th scope="row" className="sticky left-0 bg-white py-3 pr-3" /><td colSpan={toko.length} className="py-3">
+              <div className="flex gap-2">{toko.map((t) => <Link key={t.id} href={tautanDetailToko(t.id, kueri)} className={kelasTombol("garis", false, "min-h-10 w-40 px-3 text-sm")}>Lihat {t.nama}</Link>)}</div>
+            </td></tr>
           </tbody>
         </table>
       </div>

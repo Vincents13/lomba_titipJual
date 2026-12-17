@@ -25,7 +25,7 @@ export default async function LayoutAplikasiToko({
       penggunaId={pengguna.id}
       jumlahBelumDibaca={await jumlahBelumDibaca()}
       bilahDemo={pengguna.isDemo ? <BilahDemo /> : null}
-      titik={perlu.length > 0 ? ["/toko", "/toko/pengajuan"] : []}
+      titik={perlu.length > 0 ? ["/toko"] : []}
     >
       {children}
     </RuangAplikasi>

@@ -94,7 +94,7 @@ export function PanelKonfirmasi({
         Ada yang tidak sesuai
       </button>
 
-      <Lembar terbuka={lembar} onTutup={() => setLembar(false)} kecil="Laporkan selisih" judul="Sisa di rak menurut toko">
+      <Lembar terbuka={lembar} onTutup={() => setLembar(false)} kecil="Laporkan selisih" judul="Barang belum laku menurut toko">
         <form action={kirimSanggah} className="grid gap-4">
           {isianTersembunyi}
           {produk.map((p) => (
@@ -102,14 +102,14 @@ export function PanelKonfirmasi({
               <input type="hidden" name="produk" value={p.kunci} />
               <input type="hidden" name="sisa" value={sisa[p.kunci]} />
               <Stepper
-                label={produk.length > 1 ? p.nama : "Sisa di rak"}
+                label={produk.length > 1 ? p.nama : "Belum laku"}
                 nilai={sisa[p.kunci]}
                 onChange={(nilai) => setSisa((lama) => ({ ...lama, [p.kunci]: nilai }))}
                 min={0}
                 max={p.dititip}
               />
               <p className="text-[13px] text-redup tabular-nums">
-                Versi UMKM {p.sisaUmkm} {p.satuan}
+                Dicatat UMKM belum laku {p.sisaUmkm} {p.satuan} dari {p.dititip} (masih di rak + dibawa pulang)
               </p>
             </div>
           ))}

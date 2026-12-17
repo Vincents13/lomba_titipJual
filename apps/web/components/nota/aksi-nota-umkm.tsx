@@ -66,7 +66,7 @@ export function AksiNotaUmkm({
         <Pesan jenis="galat">Toko menyanggah hitungan{alasanSanggah ? `: ${alasanSanggah}` : "."}</Pesan>
         <Link href={hrefRevisi} className={kelasTombol("utama", true)}>
           <Ikon nama="pensil" />
-          Revisi hitungan
+          Revisi kunjungan
         </Link>
       </div>
     );
@@ -143,17 +143,14 @@ export function AksiNotaUmkm({
   }
 
   // belum_dibayar (termasuk yang tampil terlambat) dan bermasalah: UMKM menerima langsung.
+  // Aksi ini berlaku untuk seluruh tagihan (semua kunjungan dengan jatuh tempo yang sama).
   return (
     <div className="grid gap-3">
       {status === "bermasalah" && (
         <Pesan jenis="info">
-          {tautanChat ? (
-            <Link href={tautanChat} className="underline">
-              Selesaikan lewat chat dengan toko.
-            </Link>
-          ) : (
-            "Selesaikan lewat chat dengan toko."
-          )}
+          <Link href={`/umkm/tagihan/${notaId}`} className="underline">
+            Buka tagihan untuk menghubungi toko lewat WhatsApp.
+          </Link>
         </Pesan>
       )}
       <button type="button" onClick={() => setLembar("terima")} className={kelasTombol("utama", true)}>

@@ -1,4 +1,5 @@
 import "server-only";
+import { titikDariEwkb } from "@/lib/peta/titik";
 import { cache } from "react";
 import { buatKlienServer } from "@/server/supabase/server";
 
@@ -9,7 +10,7 @@ export const ambilProfilUmkm = cache(async (penggunaId: string) => {
   const supabase = await buatKlienServer();
   const { data } = await supabase
     .from("umkm")
-    .select("nama_usaha, lama_usaha, kelurahan, kota, umkm_privat(rentang_omzet, lokasi)")
+    .select("nama_usaha, lama_usaha, kelurahan, kota, umkm_privat(rentang_omzet, lokasi, alamat)")
     .eq("id", penggunaId)
     .maybeSingle();
   if (!data) return null;
@@ -18,7 +19,8 @@ export const ambilProfilUmkm = cache(async (penggunaId: string) => {
   const privat = Array.isArray(data.umkm_privat) ? data.umkm_privat[0] : data.umkm_privat;
   return {
     namaUsaha: data.nama_usaha as string,
-    lamaUsaha: data.lama_usaha as string,
+    lamaUsaha: (data.lama_usaha ?? undefined) as string | undefined,
+    alamat: (privat?.alamat as string | null) ?? "",
     kelurahan: data.kelurahan as string,
     kota: data.kota as string,
     rentangOmzet: (privat?.rentang_omzet as string | undefined) ?? "",
@@ -63,6 +65,7 @@ export const ambilProfilToko = cache(async (penggunaId: string) => {
     jadwalSetor: (data.jadwal_setor as string | null) ?? "",
     kapasitasRak: (data.kapasitas_rak as string | null) ?? "",
     adaLokasi: data.lokasi != null,
+    titik: titikDariEwkb(data.lokasi),
   };
 });
 

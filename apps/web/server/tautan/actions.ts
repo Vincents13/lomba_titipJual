@@ -50,13 +50,13 @@ export async function sanggahLewatTautan(_sebelumnya: StatusAksiNota, formData: 
 
   const produk = formData.getAll("produk");
   const sisa = formData.getAll("sisa");
-  if (sisa.length !== produk.length) return { pesan: "Isi sisa di rak untuk setiap produk." };
+  if (sisa.length !== produk.length) return { pesan: "Isi jumlah kembali untuk setiap produk." };
   const menurutToko = new Map<string, number>();
   for (let i = 0; i < produk.length; i++) {
     const nama = produk[i];
     const nilai = bilanganBulat(sisa[i]);
     if (typeof nama !== "string" || nama === "" || nilai === undefined) {
-      return { pesan: "Sisa di rak harus bilangan bulat 0 atau lebih." };
+      return { pesan: "Jumlah kembali harus bilangan bulat 0 atau lebih." };
     }
     if (menurutToko.has(nama)) return { pesan: "Ada produk yang tercantum lebih dari sekali." };
     menurutToko.set(nama, nilai);
@@ -64,21 +64,21 @@ export async function sanggahLewatTautan(_sebelumnya: StatusAksiNota, formData: 
 
   const nota = await lihatTautan(isian.token);
   if (!nota) return { pesan: PESAN_TAUTAN };
-  // Sisa versi UMKM per produk (produk dengan dua harga dijumlahkan).
+  // Jumlah kembali versi UMKM per produk (produk dengan dua harga dijumlahkan).
   const versiUmkm = new Map<string, number>();
-  for (const b of nota.baris) versiUmkm.set(b.nama, (versiUmkm.get(b.nama) ?? 0) + b.sisa);
+  for (const b of nota.baris) versiUmkm.set(b.nama, (versiUmkm.get(b.nama) ?? 0) + b.dititip - b.terjual);
 
   const kalimat: string[] = [];
   for (const [nama, umkm] of [...versiUmkm].sort(([x], [y]) => x.localeCompare(y, "id"))) {
     const toko = menurutToko.get(nama);
     if (toko !== undefined && toko !== umkm) {
-      kalimat.push(`${nama}: sisa di rak menurut toko ${toko}, versi UMKM ${umkm}.`);
+      kalimat.push(`${nama}: kembali menurut toko ${toko}, versi UMKM ${umkm}.`);
     }
   }
   // Titik di akhir catatan dibuang agar tidak menjadi "..".
   const catatanBersih = catatan.replace(/[.\s]+$/, "");
   if (catatanBersih) kalimat.push(`Catatan: ${catatanBersih}.`);
-  if (kalimat.length === 0) return { pesan: "Ubah sisa di rak atau tulis catatan dulu." };
+  if (kalimat.length === 0) return { pesan: "Ubah jumlah kembali atau tulis catatan dulu." };
   const alasan = kalimat.join(" ");
   if (alasan.length > 500) return { pesan: "Catatan terlalu panjang." };
 

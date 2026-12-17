@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Ikon } from "./ikon";
-import { gabung, kelasTombol } from "./gaya";
+import { gabung } from "./gaya";
 import { Peta, type Koordinat } from "../peta/peta";
 
 type Titik = { lat: number; lng: number; akurasi: number | null };
@@ -11,52 +11,48 @@ type Props = {
   judul: string;
   keterangan: string;
   wajib?: boolean;
-  // Lokasi sudah tersimpan di database. Bila pengguna tidak menandai ulang, input dikirim
+  // Lokasi sudah tersimpan di database. Bila pengguna tidak memindahkan pin, input dikirim
   // kosong dan fungsi database mempertahankan lokasi lama.
   sudahAda?: boolean;
+  // Titik tersimpan (mode ubah), ditampilkan sebagai pin awal tanpa ikut dikirim.
+  awal?: Koordinat | null;
   galat?: string;
+  // Dipanggil setiap titik dipilih (GPS atau pin), misalnya untuk mengisi kelurahan dan kota.
+  onPilih?: (titik: { lat: number; lng: number }) => void;
+  // false: GPS tidak dicari otomatis (misalnya pin toko mandiri yang dicatat dari rumah).
+  otomatis?: boolean;
 };
 
 const PESAN_GAGAL: Record<number, string> = {
-  1: "Izin lokasi ditolak. Izinkan lokasi untuk situs ini di pengaturan browser, lalu coba lagi.",
-  2: "Lokasi belum ditemukan. Pastikan GPS menyala, lalu coba lagi.",
-  3: "Pencarian lokasi terlalu lama. Coba lagi di tempat yang lebih terbuka.",
+  1: "Izin lokasi ditolak. Ketuk peta untuk menaruh pin, atau izinkan lokasi di pengaturan browser.",
+  2: "Lokasi belum ditemukan. Ketuk peta untuk menaruh pin, atau coba lagi di tempat terbuka.",
+  3: "Pencarian lokasi terlalu lama. Ketuk peta untuk menaruh pin.",
 };
 
-// GPS dan pin manual memakai input tersembunyi lat/lng yang sama.
-export function PilihLokasi({ judul, keterangan, wajib = false, sudahAda = false, galat }: Props) {
-  const [titik, setTitik] = useState<Titik | null>(null);
+const SURABAYA: Koordinat = { lat: -7.257472, lng: 112.752088 };
+
+// Peta langsung tampil. GPS dicari otomatis saat halaman dibuka (kecuali lokasi sudah tersimpan),
+// lalu pin bisa digeser atau dipindah dengan mengetuk peta. Lat/lng dikirim lewat input tersembunyi.
+export function PilihLokasi({ judul, keterangan, wajib = false, sudahAda = false, awal = null, galat, onPilih, otomatis = true }: Props) {
+  const [titik, setTitikMentah] = useState<Titik | null>(null);
   const [sedangCari, setSedangCari] = useState(false);
   const [gagal, setGagal] = useState<string | null>(null);
+  const onPilihRef = useRef(onPilih);
+  onPilihRef.current = onPilih;
 
-  const [bukaPeta, setBukaPeta] = useState(false);
-  const [latManual, setLatManual] = useState("");
-  const [lngManual, setLngManual] = useState("");
-  const [galatManual, setGalatManual] = useState("");
-
-  function pilihPin(posisi: Koordinat) {
-    const lat = Number(posisi.lat.toFixed(6));
-    const lng = Number(posisi.lng.toFixed(6));
-    setTitik({ lat, lng, akurasi: null });
-    setLatManual(String(lat));
-    setLngManual(String(lng));
-    setGagal(null);
-    setGalatManual("");
+  function setTitik(t: Titik) {
+    setTitikMentah(t);
+    onPilihRef.current?.({ lat: t.lat, lng: t.lng });
   }
 
-  function simpanManual() {
-    const lat = Number(latManual);
-    const lng = Number(lngManual);
-    if (!latManual.trim() || !lngManual.trim() || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
-      setGalatManual("Masukkan lintang -90 sampai 90 dan bujur -180 sampai 180.");
-      return;
-    }
-    pilihPin({ lat, lng });
+  function pilihPin(posisi: Koordinat) {
+    setGagal(null);
+    setTitik({ lat: Number(posisi.lat.toFixed(6)), lng: Number(posisi.lng.toFixed(6)), akurasi: null });
   }
 
   function cariLokasi() {
     if (!("geolocation" in navigator)) {
-      setGagal("Browser ini tidak mendukung lokasi. Coba buka dari Chrome atau Safari terbaru.");
+      setGagal("Browser ini tidak mendukung lokasi. Ketuk peta untuk menaruh pin.");
       return;
     }
     setSedangCari(true);
@@ -68,9 +64,6 @@ export function PilihLokasi({ judul, keterangan, wajib = false, sudahAda = false
           lng: Number(posisi.coords.longitude.toFixed(6)),
           akurasi: Math.round(posisi.coords.accuracy),
         });
-        setLatManual(String(Number(posisi.coords.latitude.toFixed(6))));
-        setLngManual(String(Number(posisi.coords.longitude.toFixed(6))));
-        setGalatManual("");
         setSedangCari(false);
       },
       (galatGps) => {
@@ -81,92 +74,58 @@ export function PilihLokasi({ judul, keterangan, wajib = false, sudahAda = false
     );
   }
 
-  // Galat dari server tidak relevan lagi setelah pin baru berhasil ditempatkan.
+  // Cari GPS sekali saat dibuka bila belum ada lokasi tersimpan.
+  const sudahDicari = useRef(false);
+  useEffect(() => {
+    if (sudahDicari.current || sudahAda || !otomatis) return;
+    sudahDicari.current = true;
+    cariLokasi();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const pesanGalat = gagal ?? (titik ? undefined : galat);
-  const adaPin = titik !== null || sudahAda;
+  const tampil = titik ?? awal;
 
   return (
-    <div className="grid gap-1.5">
-      <p className="text-sm font-semibold text-tinta">
-        {judul}
-        {wajib && (
-          <span className="text-bahaya" aria-hidden="true">
-            {" "}
-            *
-          </span>
-        )}
-      </p>
-      <div
-        className={gabung(
-          "flex items-center gap-3 rounded-2xl border bg-white p-3 shadow-halus",
-          pesanGalat ? "border-bahaya" : "border-transparent lg:border-garis lg:shadow-none",
-        )}
-      >
-        <span
-          className={gabung(
-            "flex size-12 shrink-0 items-center justify-center rounded-full",
-            adaPin ? "bg-aksen text-white" : "bg-aksen-lembut text-aksen-tua",
-          )}
-        >
-          <Ikon nama="pin" ukuran={22} />
-        </span>
-        <span className="min-w-0 flex-1" aria-live="polite">
-          <span className="block font-semibold text-tinta">
-            {adaPin ? "Pin sudah ditempatkan" : "Belum ada pin"}
-          </span>
-          <span className="block text-[13px] leading-[18px] text-redup">
-            {sedangCari
-              ? "Mencari lokasi…"
-              : titik
-                ? titik.akurasi === null ? "Pin dipilih manual" : `Ketelitian ± ${titik.akurasi} m`
-                : sudahAda
-                  ? "Lokasi tersimpan sebelumnya"
-                  : "Gunakan GPS atau pilih pin pada peta"}
-          </span>
-        </span>
-        <button
-          type="button"
-          onClick={cariLokasi}
-          disabled={sedangCari}
-          className={kelasTombol("teks", false, "shrink-0")}
-        >
-          {sedangCari ? (
-            <Ikon nama="putar" className="animate-spin" />
-          ) : adaPin ? (
-            "GPS"
-          ) : (
-            <>
-              <Ikon nama="target" ukuran={18} />
-              Tandai
-            </>
-          )}
-        </button>
+    <div className="grid gap-2">
+      <div className="flex items-end justify-between gap-3">
+        <p className="text-sm font-semibold text-tinta">
+          {judul}
+          {wajib && <span className="text-bahaya" aria-hidden="true"> *</span>}
+        </p>
+        <p className="text-[13px] text-redup" aria-live="polite">
+          {sedangCari
+            ? "Mencari lokasimu…"
+            : titik
+              ? titik.akurasi === null ? "Pin dipindah manual" : `GPS · ketelitian ± ${titik.akurasi} m`
+              : sudahAda ? "Lokasi tersimpan" : "Belum ada pin"}
+        </p>
       </div>
-      <button type="button" className={kelasTombol("garis", true)} aria-expanded={bukaPeta} onClick={() => setBukaPeta((v) => !v)}>
-        {bukaPeta ? "Tutup peta" : "Pilih lokasi di peta"}
-      </button>
-      {bukaPeta && (
-        <div className="grid gap-3 rounded-xl border border-garis bg-white p-3">
-          <p className="text-sm text-redup">Ketuk peta atau geser pin. Pusat awal Surabaya hanya panduan, bukan lokasi tersimpan.</p>
-          <Peta pusat={titik ?? { lat: -7.257472, lng: 112.752088 }} pilihan={titik} onPilih={sedangCari ? undefined : pilihPin} />
-          <div className="grid grid-cols-2 gap-2">
-            <label className="grid gap-1 text-sm">Lintang<input className="min-w-0 rounded-lg border border-garis p-2" inputMode="decimal" value={latManual} onChange={(e) => setLatManual(e.target.value)} /></label>
-            <label className="grid gap-1 text-sm">Bujur<input className="min-w-0 rounded-lg border border-garis p-2" inputMode="decimal" value={lngManual} onChange={(e) => setLngManual(e.target.value)} /></label>
+      <div className={gabung("relative", pesanGalat && "rounded-xl ring-2 ring-bahaya")}>
+        <Peta pusat={tampil ?? SURABAYA} pilihan={tampil} onPilih={sedangCari ? undefined : pilihPin} zoomMin={tampil ? 16 : undefined} />
+        {sedangCari && (
+          <div className="pointer-events-none absolute inset-x-0 top-3 z-[500] mx-auto flex w-fit items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-semibold shadow-halus">
+            <Ikon nama="putar" ukuran={16} className="animate-spin" />Mencari lokasimu…
           </div>
-          <button type="button" disabled={sedangCari} className={kelasTombol("garis", true)} onClick={simpanManual}>Gunakan koordinat</button>
-          {galatManual && <p role="alert" className="text-sm text-bahaya">{galatManual}</p>}
-          {titik && <p className="text-xs text-redup">Pin terpilih: {titik.lat}, {titik.lng}. Lokasi disimpan saat form dikirim.</p>}
-        </div>
-      )}
+        )}
+      </div>
       {pesanGalat ? (
         <p role="alert" className="flex items-start gap-1.5 text-[13px] leading-[18px] font-medium text-bahaya">
           <Ikon nama="peringatan" ukuran={16} className="mt-px shrink-0" />
-          {pesanGalat}
+          <span>
+            {pesanGalat}{" "}
+            {gagal && <button type="button" onClick={cariLokasi} className="font-semibold underline">Coba GPS lagi</button>}
+          </span>
         </p>
       ) : (
-        <p className="flex items-start gap-1.5 text-[13px] leading-[18px] font-medium text-redup">
+        <p className="flex items-start gap-1.5 text-[13px] leading-[18px] text-redup">
           <Ikon nama="pin" ukuran={16} className="mt-px shrink-0" />
-          {keterangan}
+          <span>
+            {keterangan} Geser pin atau ketuk peta bila kurang tepat.{" "}
+            {!sedangCari && (!otomatis || sudahAda) && (
+              <button type="button" onClick={cariLokasi} className="font-semibold text-hijau-tua underline underline-offset-2">Pakai lokasiku sekarang</button>
+            )}
+          </span>
         </p>
       )}
       <input type="hidden" name="lat" value={titik?.lat ?? ""} />

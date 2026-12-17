@@ -12,9 +12,9 @@ const MASALAH: { ikon: NamaIkon; judul: string; isi: string }[] = [
 ];
 const TAHAP: typeof MASALAH = [
   { ikon: "pin", judul: "Temukan", isi: "Cari toko yang cocok dengan produk dan jarak aman." },
-  { ikon: "centang", judul: "Sepakati", isi: "Simpan harga setor, jadwal bayar, dan aturan retur." },
-  { ikon: "surat", judul: "Kelola", isi: "Hitung sisa dan buat nota yang bisa dikonfirmasi." },
-  { ikon: "lencana", judul: "Nilai", isi: "Bangun rekam jejak dari kerja sama yang selesai." },
+  { ikon: "centang", judul: "Titip", isi: "Lihat syarat toko, isi harga setor, lalu kirim titipan." },
+  { ikon: "surat", judul: "Kunjungi", isi: "Hitung yang kembali, toko mengonfirmasi dan membayar." },
+  { ikon: "lencana", judul: "Untung", isi: "Laporan laba dan penilaian dari data titipan nyata." },
 ];
 const JUDUL_KECIL = "text-xs font-bold tracking-wider text-terra-800 uppercase";
 const JUDUL = "mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl";
@@ -25,7 +25,7 @@ function Pratinjau() {
     <div className="mx-auto mt-7 grid max-w-3xl gap-4 sm:grid-cols-3">
       {[
         { judul: "Beranda UMKM", label: "Agenda hari ini", baris: ["Kedai Kopi Sore Teduh", "Kantin Sehat Darmo"], keterangan: "Agenda dan tindakan penting dalam satu tampilan." },
-        { judul: "Hitung sisa", label: "Dititip 30 bungkus", baris: ["Sisa di rak 8", "Retur 2 · Terjual 20"], keterangan: "Hitung sisa langsung di depan rak." },
+        { judul: "Kunjungan", label: "Diantar 30 bungkus", baris: ["Kembali 10", "Laku 20 · isi ulang 30"], keterangan: "Catat yang kembali langsung di depan rak." },
         { judul: "Nota NT-0087", label: "Total setoran", baris: ["Rp192.000", "Menunggu konfirmasi"], keterangan: "Nota rapi dan siap dikonfirmasi toko." },
       ].map((p) => (
         <figure key={p.judul} className="mx-auto w-full max-w-56">
@@ -60,6 +60,7 @@ export default function Home() {
           <a href="#simulasi" className="py-2 hover:text-terra-800">Simulasi untung</a>
         </nav>
         <div className="flex items-center gap-2">
+          <Link href="/jelajah" className={kelasTombol("teks")}>Jelajah</Link>
           <Link href="/masuk" className={kelasTombol("teks")}>Masuk</Link>
           <Link href="/daftar" className={kelasTombol()}>Daftar</Link>
         </div>
@@ -72,6 +73,7 @@ export default function Home() {
             <p className="mt-5 max-w-lg leading-7 text-redup">Temukan toko, sepakati aturan, catat titipan, dan rapikan setoran dalam satu alur yang mudah dipahami.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/daftar" className={kelasTombol()}><Ikon nama="tas" /> Daftar</Link>
+              <Link href="/jelajah" className={kelasTombol("garis")}>Lihat toko dan produk</Link>
               <a href="#cara-kerja" className={kelasTombol("garis")}>Lihat cara kerja <Ikon nama="panahKanan" /></a>
             </div>
           </div>
@@ -96,7 +98,7 @@ export default function Home() {
           <h2 className={JUDUL}>Layar yang mengikuti pekerjaan di lapangan</h2>
           <Pratinjau />
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {[{ peran: "UMKM", judul: "Dari dapur ke lebih banyak rak", daftar: ["Cari toko yang sesuai", "Hitung sisa di rak", "Pantau setoran"], kelas: "bg-terra-50", aksen: "text-terra-800" }, { peran: "Toko", judul: "Terima produk dengan aturan yang jelas", daftar: ["Terima pengajuan", "Konfirmasi hitung sisa", "Tandai pembayaran"], kelas: "bg-teal-50", aksen: "text-teal-800" }].map((p) => <article key={p.peran} className={`rounded-2xl p-5 sm:p-6 ${p.kelas}`}><p className={`text-xs font-bold ${p.aksen}`}>Untuk {p.peran}</p><h3 className="mt-2 text-xl font-bold">{p.judul}</h3><ul className="mt-4 grid gap-3 text-sm">{p.daftar.map((d) => <li key={d} className="flex items-center gap-2"><Ikon nama="centang" className={p.aksen} />{d}</li>)}</ul></article>)}
+            {[{ peran: "UMKM", judul: "Dari dapur ke lebih banyak rak", daftar: ["Cari toko terdekat dan lihat seberapa laku", "Catat kunjungan dan isi ulang", "Pantau tagihan dan laba"], kelas: "bg-terra-50", aksen: "text-terra-800" }, { peran: "Toko", judul: "Terima produk dengan aturan yang jelas", daftar: ["Pasang profil toko dan komisi", "Konfirmasi kunjungan", "Bayar tagihan tepat waktu"], kelas: "bg-teal-50", aksen: "text-teal-800" }].map((p) => <article key={p.peran} className={`rounded-2xl p-5 sm:p-6 ${p.kelas}`}><p className={`text-xs font-bold ${p.aksen}`}>Untuk {p.peran}</p><h3 className="mt-2 text-xl font-bold">{p.judul}</h3><ul className="mt-4 grid gap-3 text-sm">{p.daftar.map((d) => <li key={d} className="flex items-center gap-2"><Ikon nama="centang" className={p.aksen} />{d}</li>)}</ul></article>)}
           </div>
         </section>
         <section id="simulasi" className={`${BAGIAN} grid items-center gap-6 lg:grid-cols-[2fr_3fr]`}>
@@ -105,7 +107,7 @@ export default function Home() {
         </section>
         <p className="mb-10 rounded-xl bg-krem p-3 text-xs text-redup">Nama toko dan angka pada ilustrasi halaman ini adalah data contoh.</p>
       </main>
-      <footer className="bg-tinta text-white"><div className="mx-auto grid max-w-6xl gap-6 px-5 py-9 sm:grid-cols-2 lg:px-8"><div><div className="flex items-center gap-2 font-extrabold"><span className="rounded-lg bg-terra-600 p-2"><Ikon nama="tas" /></span>TitipJual</div><p className="mt-3 text-sm text-white/75">Kerja sama titip jual yang lebih jelas untuk dapur, warung, dan rak lokal.</p></div><nav className="flex flex-wrap items-start gap-5 text-sm sm:justify-end" aria-label="Navigasi footer"><Link href="/masuk" className="hover:underline">Masuk</Link><a href="#cara-kerja" className="hover:underline">Cara kerja</a><a href="#simulasi" className="hover:underline">Simulasi untung</a></nav></div></footer>
+      <footer className="bg-tinta text-white"><div className="mx-auto grid max-w-6xl gap-6 px-5 py-9 sm:grid-cols-2 lg:px-8"><div><div className="flex items-center gap-2 font-extrabold"><span className="rounded-lg bg-terra-600 p-2"><Ikon nama="tas" /></span>TitipJual</div><p className="mt-3 text-sm text-white/75">Kerja sama titip jual yang lebih jelas untuk dapur, warung, dan rak lokal.</p></div><nav className="flex flex-wrap items-start gap-5 text-sm sm:justify-end" aria-label="Navigasi footer"><Link href="/jelajah" className="hover:underline">Jelajah</Link><Link href="/masuk" className="hover:underline">Masuk</Link><a href="#cara-kerja" className="hover:underline">Cara kerja</a><a href="#simulasi" className="hover:underline">Simulasi untung</a></nav></div></footer>
     </div>
   );
 }

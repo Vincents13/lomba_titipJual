@@ -284,6 +284,12 @@ begin
   perform pg_temp.buat_akun(v_kopkar, 'kopkar.sukolilo@contoh.titipjual.test', 'Bu Ratna', 'toko', '6281200000205', v_sandi);
   perform pg_temp.buat_akun(v_senja, 'sinar.senja@contoh.titipjual.test', 'Mbak Laras', 'toko', '6281200000206', v_sandi);
 
+  -- Admin khusus lokal untuk mencoba panel admin dan chat CS (keputusan pemilik 15 Des 2026).
+  -- seed_ramai.sql tidak pernah dijalankan di produksi, jadi akun ini tidak ada di server asli.
+  perform pg_temp.buat_akun('7d7d0000-0000-4000-8000-0000000009a1', 'admin.lokal@contoh.test', 'Admin Lokal',
+                            null, null, v_sandi);
+  update public.profiles set is_admin = true where id = '7d7d0000-0000-4000-8000-0000000009a1';
+
   -- Profil dan produk UMKM ----------------------------------------------------
   perform pg_temp.sebagai(v_darmi);
   perform public.simpan_profil_umkm('Sambal Mbok Darmi', 'lebih_2_tahun', '5_25_juta', 'Wonokromo', 'Surabaya', -7.3005, 112.7370);
@@ -487,6 +493,20 @@ begin
     'saat_kunjungan', null, null, null, null, 'Mak Yah', '6281200000301', 'Gg. Rungkut Lor III No. 5',
     -7.3240, 112.7740, 'Warung kelontong depan musala, buka pagi.');
   perform pg_temp.antar(v_km, 15, now() - interval '5 days');
+
+  -- Hari buka toko dummy (alur v2), bervariasi supaya katalog /jelajah menarik.
+  update public.toko set hari_buka = '{1,2,3,4,5}'
+   where id = v_kantin;
+  update public.toko set hari_buka = '{1,2,3,4,5,6,7}'
+   where id = v_pojok;
+  update public.toko set hari_buka = '{1,2,3,4,5,6,7}'
+   where id = v_sarirasa;
+  update public.toko set hari_buka = '{1,2,3,4,5,6,7}'
+   where id = v_berkah;
+  update public.toko set hari_buka = '{1,2,3,4,5}'
+   where id = v_kopkar;
+  update public.toko set hari_buka = '{2,3,4,5,6,7}'
+   where id = v_senja;
 
   perform pg_temp.sebagai(null);
   raise notice 'Data dummy ramai dibuat: 8 UMKM, 6 toko, riwayat nota sekitar 7 minggu.';

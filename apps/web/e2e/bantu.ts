@@ -96,22 +96,32 @@ export function idNotaDari(url: string): string {
   return cocok[1];
 }
 
-// Antar barang dari form /umkm/titipan/antar. `produk`: nama produk → jumlah.
-export async function antar(page: Page, toko: string, produk: Record<string, number>, mitraId?: string): Promise<void> {
-  await page.goto(mitraId ? `/umkm/titipan/antar?mitra=${mitraId}` : "/umkm/titipan/antar");
-  await expect(page.getByRole("heading", { name: "Buat surat titip", level: 1 })).toBeVisible();
-  await page.getByRole("combobox", { name: "Toko tujuan", exact: true }).selectOption({ label: toko });
-  const daftar = Object.entries(produk);
-  for (const [i, [nama, jumlah]] of daftar.entries()) {
-    if (i > 0) await page.getByRole("button", { name: "Tambah produk" }).click();
-    // Peran + nama aksesibel: teks <label> kolom wajib memuat "*" (aria-hidden), sehingga
-    // getByLabel("Produk", { exact: true }) tidak menemukan apa pun.
-    await page.getByRole("combobox", { name: "Produk", exact: true }).nth(i).selectOption({ label: nama });
-    const grup = page.getByRole("group", { name: "Jumlah dititip", exact: true }).nth(i);
-    await aturStepperGrup(grup, "Jumlah dititip", jumlah);
+// Isi angka pada JumlahBarang (alur v2) di dalam satu baris produk.
+export async function isiJumlah(baris: Locator, label: string, nilai: number): Promise<void> {
+  const kotak = baris.getByRole("textbox", { name: label, exact: true });
+  await kotak.fill(String(nilai));
+  await kotak.blur();
+  await expect(kotak).toHaveValue(String(nilai));
+}
+
+// Baris produk (li) dengan nama produk tertentu.
+export function barisProduk(page: Page | Locator, nama: string): Locator {
+  return page.getByRole("listitem").filter({ has: page.getByText(nama, { exact: true }) });
+}
+
+// Titip ke toko terdaftar lewat katalog /jelajah (alur v2). Titipan pertama menunggu toko;
+// titipan berikutnya langsung tercatat.
+export async function titip(page: Page, toko: string, produk: Record<string, number>): Promise<void> {
+  await page.goto(`/jelajah?q=${encodeURIComponent(toko)}`);
+  await terlihat(page.getByRole("link", { name: new RegExp(toko) })).click();
+  await terlihat(page.getByRole("link", { name: "Titip ke toko ini" })).click();
+  await expect(page.getByRole("heading", { name: `Titip ke ${toko}`, level: 1 })).toBeVisible();
+  for (const [nama, jumlah] of Object.entries(produk)) {
+    await isiJumlah(barisProduk(page, nama), "Jumlah (bungkus)", jumlah);
   }
-  await terlihat(page.getByRole("button", { name: "Simpan surat titip" })).click();
-  await expect(page.getByText("Surat titip tersimpan.")).toBeVisible();
+  await terlihat(page.getByRole("button", { name: "Kirim titipan" })).click();
+  // Titipan pertama → ?terkirim (menunggu toko). Kemitraan sudah aktif dan rak kosong → ?diantar.
+  await page.waitForURL((url) => url.pathname === "/umkm" && (url.searchParams.has("terkirim") || url.searchParams.has("diantar")));
 }
 
 // Stepper tertentu (misalnya baris produk ke-n di form antar).
