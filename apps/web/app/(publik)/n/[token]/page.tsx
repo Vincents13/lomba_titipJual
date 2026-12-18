@@ -9,6 +9,7 @@ import { Ikon } from "@/components/ui/ikon";
 import { KerangkaTautan, TautanTidakBerlaku } from "@/components/nota/kerangka-tautan";
 import { Kartu } from "@/components/ui/kartu";
 import { Pesan } from "@/components/ui/pesan";
+import { PesanSekali } from "@/components/ui/pesan-sekali";
 import { lihatTautan, type NotaTautan } from "@/server/tautan/queries";
 
 type Props = {
@@ -69,9 +70,7 @@ export default async function HalamanNotaTautan({ params, searchParams }: Props)
           </header>
 
           {typeof berhasil === "string" && PESAN_BERHASIL[berhasil] && (
-            <Pesan jenis="sukses" className="print:hidden">
-              {PESAN_BERHASIL[berhasil]}
-            </Pesan>
+            <PesanSekali hapus={["berhasil"]}>{PESAN_BERHASIL[berhasil]}</PesanSekali>
           )}
 
           <StrukNota nota={nota} peran="toko" />

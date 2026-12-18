@@ -8,6 +8,7 @@ import { Ikon } from "@/components/ui/ikon";
 import { Pesan } from "@/components/ui/pesan";
 import { gabung, kelasTombol } from "@/components/ui/gaya";
 import { rupiah } from "@/lib/format/angka";
+import { selesaiDihitung } from "@/lib/laporan/akuntansi";
 import { galatKunjungan, pratinjauKunjungan } from "@/lib/titip/aturan";
 import { tanggalPendek } from "@/lib/format/tanggal";
 import { catatKunjungan, revisiKunjungan, type HasilAksi } from "@/server/alur/actions";
@@ -23,10 +24,19 @@ function wajib(p: ProdukRak) {
   return p.habis > 0 && !p.tertunda;
 }
 
+// Harga setor barang yang ada di rak. Bila pengantaran memakai harga berbeda, tampil sebagai rentang.
+function teksHargaSetor(item: { hargaSetor: number; sisa: number }[]): string {
+  const harga = [...new Set(item.filter((i) => i.sisa > 0).map((i) => i.hargaSetor))].sort((a, b) => a - b);
+  if (harga.length === 0) return "-";
+  return harga.length === 1 ? rupiah(harga[0]!) : `${rupiah(harga[0]!)}–${rupiah(harga[harga.length - 1]!)}`;
+}
+
 export function FormKunjungan({
-  kemitraanId, namaToko, mandiri, rak, isiUlang, syarat, hariIni, awal, revisi,
+  kemitraanId, namaToko, mandiri, rak, isiUlang, syarat, hariIni, awal, revisi, dari,
 }: {
   kemitraanId: string;
+  // Halaman asal form (?dari=…), dibawa ke nota setelah tersimpan agar tautan kembali tetap benar.
+  dari?: string;
   namaToko: string;
   mandiri: boolean;
   rak: ProdukRak[];
@@ -58,15 +68,18 @@ export function FormKunjungan({
     const dihitung = !p.tertunda && (v.hitung || wajib(p) || !!revisi);
     const galat = dihitung ? galatKunjungan(p.diantar, v.tetap, v.kembali, revisi ? 0 : p.habis) : null;
     const { laku, tagihan } = dihitung && !galat ? pratinjauKunjungan(p.item, v.tetap, v.kembali) : { laku: 0, tagihan: 0 };
+    // Persen laku memakai rumus yang sama dengan laporan dan penilaian: laku ÷ barang yang selesai
+    // dihitung (laku + dibawa pulang). Barang yang masih di rak dihitung di kunjungan berikutnya.
+    const selesai = selesaiDihitung({ laku, retur: 0, ditarik: v.kembali });
     return {
-      p, ...v, dihitung, galat, laku, tagihan,
-      persen: p.diantar > 0 ? Math.round((laku / p.diantar) * 100) : 0,
+      p, ...v, dihitung, galat, laku, tagihan, selesai,
+      persen: selesai > 0 ? Math.round((laku / selesai) * 100) : 0,
     };
   });
   const dihitung = hasil.filter((h) => h.dihitung);
   const total = dihitung.reduce((s, h) => s + h.tagihan, 0);
   const totalLaku = dihitung.reduce((s, h) => s + h.laku, 0);
-  const totalDiantar = dihitung.reduce((s, h) => s + h.p.diantar, 0);
+  const totalSelesai = dihitung.reduce((s, h) => s + h.selesai, 0);
   const ulangDipilih = isiUlangAktif ? ulang.baris.filter((b) => b.jumlah > 0) : [];
   const galatUlang = ulangDipilih.some((b) => b.galat);
   const samaDenganLama = revisi && total === revisi.totalLama && hasil.every((h) => (awal?.[h.p.produkId]?.kembali ?? 0) === h.kembali && (awal?.[h.p.produkId]?.tetap ?? 0) === h.tetap);
@@ -98,6 +111,7 @@ export function FormKunjungan({
     <form onSubmit={kirimForm} className="grid gap-4 pb-36 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:pb-0">
       <div className="grid gap-4">
         <input type="hidden" name="kemitraanId" value={kemitraanId} />
+        {dari && !revisi && <input type="hidden" name="dari" value={dari} />}
         {revisi && <input type="hidden" name="notaId" value={revisi.notaId} />}
         {revisi && <input type="hidden" name="versi" value={revisi.versi} />}
 
@@ -126,7 +140,11 @@ export function FormKunjungan({
                         </p>
                       )}
                     </div>
-                    <p className="shrink-0 text-sm text-redup">di rak <strong className="text-tinta tabular-nums">{h.p.diantar}</strong></p>
+                    <div className="shrink-0 text-right text-sm text-redup">
+                      <p>di rak <strong className="text-tinta tabular-nums">{h.p.diantar}</strong></p>
+                      {/* Harga setor terkunci saat barang diantar, jadi bisa beda dengan harga di Produk saya. */}
+                      <p className="text-[13px] tabular-nums" title="Harga setor saat barang diantar">setor {teksHargaSetor(h.p.item)}/{h.p.satuan}</p>
+                    </div>
                   </div>
                   {!h.p.tertunda && !revisi && (
                     <label className={gabung("flex min-h-11 w-fit items-center gap-2 text-sm font-semibold", terkunci && "text-redup")}>
@@ -153,7 +171,7 @@ export function FormKunjungan({
                       ) : (
                         <div className="grid gap-1.5">
                           <div className="flex items-baseline justify-between text-sm">
-                            <span>Laku <strong className="tabular-nums">{h.laku}</strong> · {h.persen}%</span>
+                            <span>Laku <strong className="tabular-nums">{h.laku}</strong> dari {h.selesai} selesai dihitung{h.selesai > 0 ? ` · ${h.persen}%` : ""}{h.tetap > 0 ? ` · ${h.tetap} masih di rak` : ""}</span>
                             <strong className="tabular-nums">{rupiah(h.tagihan)}</strong>
                           </div>
                           <BatangPersen persen={h.persen} />
@@ -211,7 +229,7 @@ export function FormKunjungan({
         <div className="mx-auto grid max-w-xl gap-2">
           <div className="hidden gap-1 text-sm lg:grid">
             <p className="font-bold">Ringkasan · {namaToko}</p>
-            <p className="text-redup">{dihitung.length} produk dihitung · laku {totalLaku} dari {totalDiantar} ({totalDiantar ? Math.round((totalLaku / totalDiantar) * 100) : 0}%)</p>
+            <p className="text-redup">{dihitung.length} produk dihitung · laku {totalLaku} dari {totalSelesai} yang selesai dihitung ({totalSelesai ? Math.round((totalLaku / totalSelesai) * 100) : 0}%)</p>
             {!revisi && isiUlangAktif && <p className="text-redup">Isi ulang {ulangDipilih.reduce((s, b) => s + b.jumlah, 0)} barang</p>}
           </div>
           <div className="flex items-baseline justify-between">

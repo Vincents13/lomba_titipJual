@@ -11,9 +11,11 @@ import { LABEL_JENIS_TOKO, LABEL_KATEGORI_PRODUK, type JenisToko, type KategoriP
 // bergaris pemisah. Angka laku memakai satu meter tipis yang sama di semua tempat.
 
 export function MeterLaku({ persen, cukup }: { persen: number | null | undefined; cukup: boolean | undefined }) {
-  if (!cukup || persen === null || persen === undefined) {
+  if (persen === null || persen === undefined) {
     return <p className="text-[13px] text-samar">Belum ada data laku</p>;
   }
+  // Ada data, tetapi kunjungan atau mitranya belum mencapai batas minimal penilaian.
+  if (!cukup) return <p className="text-[13px] text-samar">Data laku belum cukup</p>;
   return (
     <p className="flex items-center gap-2 text-[13px]">
       <span aria-hidden className="h-1.5 w-14 overflow-hidden rounded-full bg-garis">

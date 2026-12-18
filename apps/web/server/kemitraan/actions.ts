@@ -4,6 +4,7 @@
 // memvalidasi isian, lalu memanggil fungsi database yang menjaga semua aturan
 // (siapa boleh menyetujui, versi mana yang berlaku) di dalam satu transaksi.
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { StatusForm } from "@/lib/auth/skema";
 import { adalahUuid, bacaItemKontrak, skemaKetentuanKontrak, skemaTokoMandiri } from "@/lib/kemitraan/skema";
@@ -272,7 +273,7 @@ export async function tambahTokoMandiri(_sebelumnya: StatusKontrak, formData: Fo
     p_lama_titip: lama ?? undefined,
   });
   if (error || !id) return { pesan: error ? pesanDariDatabase(error) : PESAN_GAGAL, nilai };
-  redirect(`/umkm/kemitraan/${id}?baru=1`);
+  redirect(`/umkm/kemitraan/${id}?baru=1&dari=toko-mandiri`);
 }
 
 // Ubah nama, kontak, alamat, pin, dan catatan toko mandiri.
@@ -355,6 +356,9 @@ export async function ajakTitip(_sebelumnya: StatusAjakan, formData: FormData): 
     p_pesan: pesan,
   });
   if (error) return { pesan: pesanDariDatabase(error) };
+  // Satu ajakan berlaku untuk semua produk UMKM itu: muat ulang kartu lain agar ikut "Ajakan terkirim".
+  revalidatePath("/toko/cari", "layout");
+  revalidatePath("/jelajah/umkm/[id]", "page");
   return { berhasil: true };
 }
 

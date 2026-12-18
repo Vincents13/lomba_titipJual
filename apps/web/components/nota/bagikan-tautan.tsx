@@ -47,7 +47,7 @@ export function BagikanTautan({ notaId, nomor, total, namaToko, namaUmkm, tokoTe
   }, []);
 
   function pesanWa(url: string) {
-    return `Halo ${namaToko}, ini nota setoran ${nomor} dari ${namaUmkm}: total ${rupiah(total)}. Cek dan konfirmasi di sini: ${url}`;
+    return `Halo ${namaToko}, ini nota setoran ${nomor} dari ${namaUmkm}: total ${rupiah(total)}. ${tokoTerdaftar ? "Cek dan konfirmasi" : "Lihat notanya"} di sini: ${url}`;
   }
 
   async function ambilToken(): Promise<string | null> {
@@ -138,7 +138,7 @@ export function BagikanTautan({ notaId, nomor, total, namaToko, namaUmkm, tokoTe
       <Pesan jenis="info">
         {tokoTerdaftar
           ? "Toko membuka tautan lalu masuk ke akunnya untuk menanggapi."
-          : "Toko dapat membuka tautan dan mengonfirmasi tanpa akun."}
+          : "Toko dapat membuka tautan tanpa akun untuk melihat nota dan menandai sudah dibayar."}
       </Pesan>
       {tautanAktif && !adaToken && (
         <p className="text-[13px] leading-[18px] text-redup">

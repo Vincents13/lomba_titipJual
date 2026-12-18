@@ -59,16 +59,18 @@ export function TombolWa({ noWa, pesan, label = "Chat WhatsApp", kecil = false }
   );
 }
 
-export function JudulHalaman({ judul, sub, kembali, aksi }: {
+export function JudulHalaman({ judul, sub, kembali, kembaliHpSaja = false, aksi }: {
   judul: string;
   sub?: ReactNode;
   kembali?: { href: string; label: string };
+  // Halaman menu utama: di laptop menunya ada di sidebar, jadi tautan kembali hanya untuk HP.
+  kembaliHpSaja?: boolean;
   aksi?: ReactNode;
 }) {
   return (
     <header className="grid gap-1">
       {kembali && (
-        <Link href={kembali.href} className="-ml-1 inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-aksen-tua">
+        <Link href={kembali.href} className={`-ml-1 inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-aksen-tua${kembaliHpSaja ? " lg:hidden" : ""}`}>
           <Ikon nama="kembali" ukuran={18} />
           {kembali.label}
         </Link>

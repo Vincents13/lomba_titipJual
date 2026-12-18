@@ -30,7 +30,7 @@ export function RiwayatKunjungan({ data, peran }: { data: Awaited<ReturnType<typ
     <Daftar kosong={data.length === 0}>
       {data.map((n) => (
         <li key={n.id}>
-          <Link href={`/${peran}/nota/${n.id}`} className="grid gap-1 rounded-2xl bg-white p-4 hover:ring-2 hover:ring-aksen/20">
+          <Link href={`/${peran}/nota/${n.id}?dari=riwayat`} className="grid gap-1 rounded-2xl bg-white p-4 hover:ring-2 hover:ring-aksen/20">
             <div className="flex items-start justify-between gap-3">
               <span className="min-w-0"><strong className="block truncate">{n.pihak}</strong><span className="text-sm text-redup">{tglJam(n.pada)} · {n.nomor}</span></span>
               <ChipStatus status={n.status} />
@@ -50,7 +50,7 @@ export function RiwayatPembayaran({ data, peran }: { data: Awaited<ReturnType<ty
     <Daftar kosong={data.length === 0}>
       {data.map((p) => (
         <li key={p.id}>
-          <Link href={`/${peran}/tagihan/${p.notaId}`} className="grid gap-1 rounded-2xl bg-white p-4 hover:ring-2 hover:ring-aksen/20">
+          <Link href={`/${peran}/tagihan/${p.notaId}?dari=riwayat-bayar`} className="grid gap-1 rounded-2xl bg-white p-4 hover:ring-2 hover:ring-aksen/20">
             <div className="flex justify-between gap-3"><strong className="truncate">{p.pihak}</strong><span className="shrink-0 text-sm text-redup">{tglJam(p.pada)}</span></div>
             <p className="text-sm text-redup">{p.metode === "transfer" ? "Transfer" : "Tunai"} · {LABEL_BAYAR[p.status] ?? p.status} · {p.nomor}</p>
             <p className="font-semibold tabular-nums">{rupiah(p.jumlah)}</p>

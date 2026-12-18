@@ -7,6 +7,10 @@ import { gabung, kelasTombol } from "@/components/ui/gaya";
 import { rupiah } from "@/lib/format/angka";
 import { berandaUmkm } from "@/server/alur/queries";
 import { TombolTolakAjakan } from "@/components/kemitraan/ajakan";
+import { namaSapaan } from "@/lib/format/sapaan";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Beranda UMKM · TitipJual" };
 
 // Beranda UMKM (SERAH-TERIMA alur E/F): yang perlu dikerjakan hari ini lebih dulu,
 // lalu daftar toko dengan tombol Kunjungan dan saran produksi.
@@ -19,7 +23,7 @@ export default async function BerandaUmkm({ searchParams }: { searchParams: Prom
     <Halaman>
       <header>
         <p className="text-sm text-redup">{tglPendek(data.hariIni)}</p>
-        <h1 className="text-[28px] leading-9 font-bold">Halo, {data.nama.split(" ")[0]}</h1>
+        <h1 className="text-[28px] leading-9 font-bold">Halo, {namaSapaan(data.nama)}</h1>
       </header>
 
       {terkirim && <PesanSekali hapus={["terkirim"]}>Titipan terkirim. Toko akan menerima atau menolak titipan pertamamu.</PesanSekali>}
@@ -42,7 +46,7 @@ export default async function BerandaUmkm({ searchParams }: { searchParams: Prom
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/umkm/titip/${a.tokoId}`} className={kelasTombol("utama", false, "min-h-11 px-4 text-sm")}>Terima, titip barang</Link>
+                  <Link href={`/umkm/titip/${a.tokoId}?dari=beranda`} className={kelasTombol("utama", false, "min-h-11 px-4 text-sm")}>Terima, titip barang</Link>
                   <Link href={`/umkm/cari/${a.tokoId}`} className={kelasTombol("garis", false, "min-h-11 bg-white px-4 text-sm")}>Lihat toko</Link>
                   <TombolTolakAjakan ajakanId={a.id} namaToko={a.namaToko} />
                 </div>
@@ -50,7 +54,7 @@ export default async function BerandaUmkm({ searchParams }: { searchParams: Prom
             ))}
             {revisi.map((t) => (
               <li key={`r-${t.kemitraanId}`}>
-                <Link href={`/umkm/nota/${t.terbuka!.id}`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-bahaya-latar p-4">
+                <Link href={`/umkm/nota/${t.terbuka!.id}?dari=beranda`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-bahaya-latar p-4">
                   <Ikon nama="peringatan" className="text-bahaya-teks" />
                   <span className="flex-1"><strong className="block">{t.nama} minta revisi</strong><span className="text-sm text-redup">Cek alasan toko lalu perbaiki angkanya.</span></span>
                   <Ikon nama="chevronKanan" />
@@ -59,7 +63,7 @@ export default async function BerandaUmkm({ searchParams }: { searchParams: Prom
             ))}
             {data.perluDicek.map((t) => (
               <li key={`b-${t.notaId}`}>
-                <Link href={`/umkm/tagihan/${t.notaId}`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-info-latar p-4">
+                <Link href={`/umkm/tagihan/${t.notaId}?dari=beranda`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-info-latar p-4">
                   <Ikon nama="uang" className="text-info" />
                   <span className="flex-1"><strong className="block">{t.pihak} sudah bayar {rupiah(t.total)}</strong><span className="text-sm text-redup">Cek uangnya, lalu tandai diterima.</span></span>
                   <Ikon nama="chevronKanan" />
@@ -68,7 +72,7 @@ export default async function BerandaUmkm({ searchParams }: { searchParams: Prom
             ))}
             {tugasAmbil.map((t) => (
               <li key={`a-${t.kemitraanId}`}>
-                <Link href={`/umkm/kunjungan/${t.kemitraanId}`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-tunggu-latar p-4">
+                <Link href={`/umkm/kunjungan/${t.kemitraanId}?dari=beranda`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-tunggu-latar p-4">
                   <Ikon nama="kalender" className="text-tunggu" />
                   <span className="flex-1"><strong className="block">Ambil sisa di {t.nama}</strong><span className="text-sm text-redup">Masa titip habis {tglPendek(t.ambil)} · {t.diRak} barang di rak</span></span>
                   <Ikon nama="chevronKanan" />
@@ -109,7 +113,7 @@ export default async function BerandaUmkm({ searchParams }: { searchParams: Prom
                 <li key={t.kemitraanId} className="grid gap-3 rounded-2xl bg-white p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <Link href={`/umkm/kemitraan/${t.kemitraanId}`} className="block truncate font-bold hover:underline">{t.nama}</Link>
+                      <Link href={`/umkm/kemitraan/${t.kemitraanId}?dari=beranda`} className="block truncate font-bold hover:underline">{t.nama}</Link>
                       <p className="text-sm text-redup">
                         {t.mandiri ? "Toko mandiri · " : ""}{t.diRak} barang di rak
                         {t.ambil && <> · ambil <span className={gabung(habis && "font-semibold text-bahaya-teks")}>{tglPendek(t.ambil)}</span></>}
@@ -126,15 +130,15 @@ export default async function BerandaUmkm({ searchParams }: { searchParams: Prom
                   {/* Nota yang belum dikonfirmasi hanya mengunci produknya sendiri (keputusan 16 Des),
                       jadi Kunjungan tetap bisa dibuka untuk produk lain. */}
                   {t.status === "aktif" && t.diRak > 0 && (
-                    <Link href={`/umkm/kunjungan/${t.kemitraanId}`} className={kelasTombol(t.terbuka ? "garis" : "utama", true)}>Kunjungan</Link>
+                    <Link href={`/umkm/kunjungan/${t.kemitraanId}?dari=beranda`} className={kelasTombol(t.terbuka ? "garis" : "utama", true)}>Kunjungan</Link>
                   )}
                   {t.status === "aktif" && !t.terbuka && t.diRak === 0 && (
-                    <Link href={t.mandiri ? `/umkm/kunjungan/${t.kemitraanId}` : `/umkm/titip/${t.tokoId}`} className={kelasTombol("garis", true)}>
+                    <Link href={t.mandiri ? `/umkm/kunjungan/${t.kemitraanId}?dari=beranda` : `/umkm/titip/${t.tokoId}?dari=beranda`} className={kelasTombol("garis", true)}>
                       Antar titipan
                     </Link>
                   )}
                   {t.terbuka && (
-                    <Link href={`/umkm/nota/${t.terbuka.id}`} className={kelasTombol("teks", false, "justify-start px-0")}>
+                    <Link href={`/umkm/nota/${t.terbuka.id}?dari=beranda`} className={kelasTombol("teks", false, "justify-start px-0")}>
                       Lihat kunjungan terakhir <Ikon nama="chevronKanan" ukuran={18} />
                     </Link>
                   )}

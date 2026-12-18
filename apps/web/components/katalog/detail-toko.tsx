@@ -31,7 +31,7 @@ export async function IsiDetailToko({ id, lapor, kembali, bungkus }: {
   const komisi = t.komisi_persen ?? 20;
   const syarat: Array<[string, string]> = [
     ["Komisi minimal", `${komisi}% · produk cocok bila harga setornya paling tinggi ${100 - komisi}% dari harga jual (jual ${rupiah(10000)} → setor ≤ ${rupiah(hargaSetorMaks(10000, komisi))})`],
-    ["Sisa barang", "Semua yang tidak laku dibawa pulang saat kunjungan"],
+    ["Sisa barang", "Yang masih bagus boleh tetap di rak; yang masa titipnya habis dibawa pulang UMKM"],
     ["Kategori dicari", t.kategori_diterima.map((k) => LABEL_KATEGORI_PRODUK[k]).join(", ") || "Semua"],
     ["Buka", `${teksHariBuka(t.hari_buka)}${t.jam_buka ? `, ${t.jam_buka}` : ""}`],
     ["Pengunjung", t.tipe_pengunjung.map((k) => LABEL_TIPE_PENGUNJUNG[k as TipePengunjung] ?? k).join(", ") || "-"],

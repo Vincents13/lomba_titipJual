@@ -2,6 +2,9 @@ import Link from "next/link";
 import { LabelStatusBantuan } from "@/components/bantuan/label-status";
 import { LABEL_TOPIK_BANTUAN, STATUS_BANTUAN, adalahStatus } from "@/lib/bantuan/layanan";
 import { daftarPercakapan } from "@/server/bantuan/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Chat CS · Panel admin · TitipJual" };
 
 const WAKTU = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 

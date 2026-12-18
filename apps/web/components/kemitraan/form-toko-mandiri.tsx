@@ -9,7 +9,7 @@ import type { StatusKontrak } from "@/server/kemitraan/actions";
 const PILIHAN_LAMA = [3, 5, 7, 14] as const;
 
 // Toko mandiri dicatat tanpa kesepakatan kontrak (keputusan pemilik 15 Des 2026): cukup data toko
-// dan lama titip. Bayar tiap kunjungan; harga setor diisi saat mengantar.
+// dan lama titip. Bayar tiap kunjungan; harga jual dan harga setor mengikuti Produk saya.
 export function FormTokoMandiri({ aksi }: { aksi: (s: StatusKontrak, f: FormData) => Promise<StatusKontrak> }) {
   const [hasil, kirim, sibuk] = useActionState(aksi, {});
   const [lama, setLama] = useState<string>("7");
@@ -35,7 +35,7 @@ export function FormTokoMandiri({ aksi }: { aksi: (s: StatusKontrak, f: FormData
           ))}
         </div>
         {galat.lamaTitip && <p className="text-[13px] font-medium text-bahaya">{galat.lamaTitip}</p>}
-        <p className="text-[13px] text-redup">Bayar tiap kunjungan. Harga setor kamu isi saat mengantar barang.</p>
+        <p className="text-[13px] text-redup">Bayar tiap kunjungan. Harga jual dan harga setor mengikuti Produk saya, sama seperti di toko lain.</p>
       </fieldset>
       <button className={kelasTombol("utama", true)} disabled={sibuk}>{sibuk ? "Menyimpan…" : "Simpan toko"}</button>
     </form>

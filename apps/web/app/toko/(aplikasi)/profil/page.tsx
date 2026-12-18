@@ -6,6 +6,7 @@ import { FormSyarat } from "@/components/alur/form-syarat";
 import { GaleriToko } from "@/components/alur/galeri-toko";
 import { FormProfilToko } from "@/app/toko/mulai/form-profil-toko";
 import { wajibPeran } from "@/server/auth/sesi";
+import { bacaAsal, tautanAsal } from "@/lib/navigasi/asal";
 import { ambilProfilToko } from "@/server/profil/queries";
 import { buatKlienServer } from "@/server/supabase/server";
 
@@ -13,9 +14,9 @@ export const metadata: Metadata = { title: "Profil toko · TitipJual" };
 
 // Profil toko satu halaman (keputusan pemilik 15 Des 2026): identitas, lokasi, komisi, dan kategori;
 // operasional (menerima titipan, hari dan jam buka); serta galeri foto. Pengganti halaman Syarat titip.
-export default async function ProfilToko({ searchParams }: { searchParams: Promise<{ tersimpan?: string }> }) {
+export default async function ProfilToko({ searchParams }: { searchParams: Promise<{ tersimpan?: string; dari?: string }> }) {
   const pengguna = await wajibPeran("toko");
-  const [profil, { tersimpan }] = await Promise.all([ambilProfilToko(pengguna.id), searchParams]);
+  const [profil, { tersimpan, dari }] = await Promise.all([ambilProfilToko(pengguna.id), searchParams]);
   if (!profil) redirect("/toko/mulai");
   const db = await buatKlienServer();
   const { data: t } = await db.from("toko")
@@ -26,7 +27,7 @@ export default async function ProfilToko({ searchParams }: { searchParams: Promi
 
   return (
     <Halaman sempit>
-      <JudulHalaman judul="Profil toko" sub="UMKM melihat profil ini di Jelajah sebelum menitipkan produk." kembali={{ href: "/toko/akun", label: "Akun" }} />
+      <JudulHalaman judul="Profil toko" sub="UMKM melihat profil ini di Jelajah sebelum menitipkan produk." kembali={tautanAsal("toko", bacaAsal(dari), "akun")} kembaliHpSaja={!bacaAsal(dari)} />
       {tersimpan && <PesanSekali hapus={["tersimpan"]}>Profil toko tersimpan.</PesanSekali>}
 
       <section aria-labelledby="judul-identitas" className="grid gap-2">

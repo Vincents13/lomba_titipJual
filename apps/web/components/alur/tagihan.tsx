@@ -65,7 +65,7 @@ export function RincianTagihan({
           <article key={n.id} className="grid gap-2 rounded-2xl bg-white p-4">
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="font-bold">Kunjungan {tglJam(n.dihitungPada)}</h3>
-              <Link href={`/${peran}/nota/${n.id}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-aksen-tua">
+              <Link href={`/${peran}/nota/${n.id}?dari=tagihan`} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-aksen-tua">
                 {n.nomor} <Ikon nama="chevronKanan" ukuran={16} />
               </Link>
             </div>

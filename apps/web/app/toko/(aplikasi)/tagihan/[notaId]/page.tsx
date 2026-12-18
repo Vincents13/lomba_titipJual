@@ -5,23 +5,27 @@ import { RincianTagihan } from "@/components/alur/tagihan";
 import { FormBayar } from "@/components/nota/form-bayar";
 import { rupiah } from "@/lib/format/angka";
 import { adalahUuid } from "@/lib/kemitraan/skema";
+import { bacaAsal, tautanAsal } from "@/lib/navigasi/asal";
 import { detailTagihan } from "@/server/alur/queries";
 import { tandaiSudahBayar } from "@/server/nota/actions";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Detail tagihan · TitipJual" };
 
 export default async function DetailTagihanToko({
   params, searchParams,
 }: {
   params: Promise<{ notaId: string }>;
-  searchParams: Promise<{ dibayar?: string }>;
+  searchParams: Promise<{ dibayar?: string; dari?: string }>;
 }) {
-  const [{ notaId }, { dibayar }] = await Promise.all([params, searchParams]);
+  const [{ notaId }, { dibayar, dari }] = await Promise.all([params, searchParams]);
   if (!adalahUuid(notaId)) notFound();
   const t = await detailTagihan("toko", notaId);
   if (!t) notFound();
   const bisaBayar = t.status === "belum_dibayar" || t.status === "terlambat" || t.status === "bermasalah";
   return (
     <Halaman>
-      <JudulHalaman judul={`Tagihan ${t.pihak}`} sub={`Jatuh tempo ${tglPendek(t.jatuhTempo)}`} kembali={{ href: "/toko/tagihan", label: "Tagihan" }} />
+      <JudulHalaman judul={`Tagihan ${t.pihak}`} sub={`Jatuh tempo ${tglPendek(t.jatuhTempo)}`} kembali={tautanAsal("toko", bacaAsal(dari), "tagihan")} />
       {dibayar === "1" && <PesanSekali hapus={["dibayar"]}>Tercatat sudah dibayar. Menunggu UMKM menandai uang diterima.</PesanSekali>}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <RincianTagihan tagihan={t} rincian={t.rincian} peran="toko" />

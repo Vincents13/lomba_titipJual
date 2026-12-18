@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(34);
+select plan(36);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a9', 'admin9@contoh.test', '{"nama": "Admin"}'),
@@ -245,6 +245,17 @@ select results_eq(
                and sasaran = 'pengingat_lunas_hari' order by id desc limit 1) $$,
   $$ values ('[2, 5]'::jsonb, '[2, 5]'::jsonb) $$,
   'hari pengingat diurutkan dan perubahan tercatat di log admin'
+);
+
+-- Batas pendapatan 30 hari label Sedang Merintis bisa diubah admin (uji akhir 18 Des).
+select lives_ok(
+  $$ select public.ubah_pengaturan('label_omzet_maks', '30000000') $$,
+  'admin mengubah batas pendapatan 30 hari label Sedang Merintis'
+);
+select throws_ok(
+  $$ select public.ubah_pengaturan('label_omzet_maks', '500000') $$,
+  '22023', null,
+  'batas pendapatan di bawah Rp1 juta ditolak'
 );
 
 reset role;

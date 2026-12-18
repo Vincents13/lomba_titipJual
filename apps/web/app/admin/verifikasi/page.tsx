@@ -4,6 +4,9 @@ import { LencanaStatus } from "@/components/ui/lencana-status";
 import { normalisasiNoWa } from "@/lib/format/angka";
 import { tanggalJam, tanggalPendek } from "@/lib/format/tanggal";
 import { antreanVerifikasi, type InfoAkun } from "@/server/admin/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Verifikasi · Panel admin · TitipJual" };
 
 function NamaAkun({ akun }: { akun: InfoAkun }) {
   return (

@@ -1,37 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Ikon } from "@/components/ui/ikon";
 import { gabung, kelasMasukan, kelasTombol } from "@/components/ui/gaya";
 import { Pesan } from "@/components/ui/pesan";
 import { TombolKirim } from "@/components/ui/tombol-kirim";
 import { ajakTitip, tolakAjakan } from "@/server/kemitraan/actions";
+import type { HubunganToko } from "@/server/kemitraan/ajakan";
 
-// Toko: tombol "Ajak titip" pada kartu produk di Cari produk. Tekan pertama membuka kolom pesan
-// singkat; setelah terkirim, kartu menunjukkan bahwa ajakan sedang menunggu jawaban UMKM.
+// Toko: tombol "Ajak titip" pada kartu produk di Cari produk. Tombol membuka pop-up berisi pesan
+// singkat (<dialog> bawaan: fokus terkunci, Esc dan klik di luar menutup), jadi kartu di sebelahnya
+// tidak ikut memanjang. Setelah terkirim, kartu menunjukkan ajakan menunggu jawaban UMKM.
 export function AjakTitip({
   umkmId,
   produkId,
   namaUmkm,
+  namaProduk,
   hubungan,
   menerimaTitipan,
 }: {
   umkmId: string;
   produkId: string;
   namaUmkm: string;
-  hubungan?: "menunggu" | "bermitra";
+  namaProduk?: string;
+  hubungan?: HubunganToko;
   menerimaTitipan: boolean;
 }) {
   const [status, aksi] = useActionState(ajakTitip, {});
-  const [buka, setBuka] = useState(false);
   const [panjang, setPanjang] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const tutup = () => dialog.current?.close();
+
+  useEffect(() => {
+    if (status.berhasil) dialog.current?.close();
+  }, [status.berhasil]);
 
   if (hubungan === "bermitra") {
     return (
       <p className="flex min-h-10 items-center gap-1.5 text-[13px] font-semibold text-sukses">
         <Ikon nama="centang" ukuran={16} /> Sudah bermitra
       </p>
+    );
+  }
+  if (hubungan === "diajukan") {
+    return (
+      <Link href="/toko" className="flex min-h-10 items-center gap-1.5 text-[13px] font-semibold text-tunggu underline-offset-2 hover:underline">
+        <Ikon nama="jam" ukuran={16} className="shrink-0" /> Titipan menunggu jawabanmu
+      </Link>
     );
   }
   if (hubungan === "menunggu" || status.berhasil) {
@@ -46,42 +62,45 @@ export function AjakTitip({
     // Pemberitahuan ada di atas halaman; kartu tidak mengulanginya.
     return null;
   }
-  if (!buka) {
-    return (
-      <button type="button" onClick={() => setBuka(true)} className={kelasTombol("garis", true, "min-h-10 text-sm")}>
+  const idJudul = `judul-ajak-${produkId}`;
+  return (
+    <>
+      <button type="button" onClick={() => dialog.current?.showModal()} className={kelasTombol("garis", true, "min-h-10 text-sm")}>
         Ajak titip
       </button>
-    );
-  }
-  return (
-    <form action={aksi} className="grid gap-2 rounded-xl border border-garis bg-white p-3">
-      <input type="hidden" name="umkmId" value={umkmId} />
-      <input type="hidden" name="produkId" value={produkId} />
-      <label className="grid gap-1.5">
-        <span className="text-sm font-semibold">Pesan <span className="font-normal text-redup">(opsional)</span></span>
-        <textarea
-          name="pesan"
-          rows={3}
-          maxLength={300}
-          onChange={(e) => setPanjang(e.target.value.length)}
-          placeholder="Contoh: Rak camilan kami masih kosong."
-          className={gabung(kelasMasukan, "min-h-20 resize-none px-3 py-2.5 text-sm leading-5")}
-        />
-        <span className="text-xs text-redup">
-          {panjang}/300 · {namaUmkm} memutuskan mau titip atau tidak.
-        </span>
-      </label>
-      {status.pesan && <Pesan jenis="galat">{status.pesan}</Pesan>}
-      {/* Kartu produk sempit: tombol ditumpuk supaya tulisannya tetap satu baris. */}
-      <div className="grid gap-1.5 [&_button]:whitespace-nowrap">
-        <TombolKirim ikon="kirim" teksProses="Mengirim…">
-          Kirim ajakan
-        </TombolKirim>
-        <button type="button" onClick={() => setBuka(false)} className={kelasTombol("teks", true, "min-h-10 text-sm")}>
-          Batal
-        </button>
-      </div>
-    </form>
+      <dialog ref={dialog} aria-labelledby={idJudul}
+        onClick={(e) => { if (e.target === e.currentTarget) tutup(); }}
+        className="m-auto w-[min(92vw,440px)] rounded-2xl bg-white p-0 text-tinta backdrop:bg-tinta/50">
+        <form action={aksi} className="grid gap-4 p-5">
+          <input type="hidden" name="umkmId" value={umkmId} />
+          <input type="hidden" name="produkId" value={produkId} />
+          <div className="grid gap-1.5">
+            <h2 id={idJudul} className="text-lg font-bold">Ajak {namaUmkm} titip</h2>
+            <p className="text-sm text-redup">
+              {namaProduk ? <>Untuk produk <strong className="text-tinta">{namaProduk}</strong>. </> : null}
+              {namaUmkm} memutuskan mau titip atau tidak.
+            </p>
+          </div>
+          <label className="grid gap-1.5">
+            <span className="text-sm font-semibold">Pesan <span className="font-normal text-redup">(opsional)</span></span>
+            <textarea
+              name="pesan"
+              rows={3}
+              maxLength={300}
+              onChange={(e) => setPanjang(e.target.value.length)}
+              placeholder="Contoh: Rak camilan kami masih kosong."
+              className={gabung(kelasMasukan, "min-h-20 resize-none px-3 py-2.5 text-sm leading-5")}
+            />
+            <span className="text-xs text-redup">{panjang}/300</span>
+          </label>
+          {status.pesan && <Pesan jenis="galat">{status.pesan}</Pesan>}
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={tutup} className={kelasTombol("garis", true)}>Batal</button>
+            <TombolKirim ikon="kirim" teksProses="Mengirim…">Kirim ajakan</TombolKirim>
+          </div>
+        </form>
+      </dialog>
+    </>
   );
 }
 

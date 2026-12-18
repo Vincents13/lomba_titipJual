@@ -31,7 +31,7 @@ function Tabel({ judul, kolom, baris }: { judul: string; kolom: string[]; baris:
   );
 }
 
-const barisPer = (r: RingkasPer) => [r.nama, r.diantar, r.laku, `${r.persen}%`, rupiah(r.pendapatan)];
+const barisPer = (r: RingkasPer) => [r.nama, r.selesai, r.laku, `${r.persen}%`, rupiah(r.pendapatan)];
 
 // Laporan siap cetak. Tombol memanggil dialog cetak browser; pilih "Simpan sebagai PDF" untuk
 // mendapatkan berkas PDF. Tanpa pustaka tambahan, angka sama persis dengan halaman Laporan.
@@ -47,7 +47,7 @@ export function LaporanCetak({ data, namaUsaha, namaPemilik }: { data: Data; nam
       <header className="grid gap-1 border-b-2 border-black pb-3">
         <p className="text-sm font-bold">TitipJual</p>
         <h1 className="text-2xl font-bold">Laporan {data.peran === "umkm" ? "usaha" : "titipan toko"}: {namaUsaha}</h1>
-        <p className="text-sm">Periode {tglPendek(data.awal)} – {tglPendek(data.akhir)} · {namaPemilik}</p>
+        <p className="text-sm">Periode {tglPendek(data.awal)} – {tglPendek(data.akhir)} · Pemilik: {namaPemilik}</p>
         <p className="text-[12px] text-neutral-600">Dihitung dari kunjungan yang sudah dikonfirmasi. Dibuat {DIBUAT.format(new Date())} WIB.</p>
       </header>
 
@@ -63,11 +63,11 @@ export function LaporanCetak({ data, namaUsaha, namaPemilik }: { data: Data; nam
               <Baris label="Pengeluaran" nilai={u.pengeluaran} minus />
               <Baris label="Laba bersih" nilai={u.labaBersih} tebal />
             </tbody></table>
-            <p className="mt-2 text-[13px]">Barang laku {u.laku} dari {u.diantar} ({u.persenLaku}%). Piutang belum dibayar saat ini {rupiah(data.piutang)}.</p>
+            <p className="mt-2 text-[13px]">Barang laku {u.laku} dari {u.selesai} yang selesai dihitung ({u.persenLaku}%). Barang yang masih di rak dihitung di kunjungan berikutnya. Piutang belum dibayar saat ini {rupiah(data.piutang)}.</p>
             {u.modalKosong && <p className="mt-1 text-[12px] text-neutral-600">Sebagian produk belum punya modal per unit, jadi HPP dan laba belum lengkap.</p>}
           </section>
-          <Tabel judul="Per produk" kolom={["Produk", "Diantar", "Laku", "Laku %", "Pendapatan"]} baris={u.perProduk.map(barisPer)} />
-          <Tabel judul="Per toko" kolom={["Toko", "Diantar", "Laku", "Laku %", "Pendapatan"]} baris={u.perToko.map(barisPer)} />
+          <Tabel judul="Per produk" kolom={["Produk", "Selesai dihitung", "Laku", "Laku %", "Pendapatan"]} baris={u.perProduk.map(barisPer)} />
+          <Tabel judul="Per toko" kolom={["Toko", "Selesai dihitung", "Laku", "Laku %", "Pendapatan"]} baris={u.perToko.map(barisPer)} />
         </>
       )}
 
@@ -82,10 +82,10 @@ export function LaporanCetak({ data, namaUsaha, namaPemilik }: { data: Data; nam
               <Baris label="Pengeluaran" nilai={t.pengeluaran} minus />
               <Baris label="Laba bersih" nilai={t.labaBersih} tebal />
             </tbody></table>
-            <p className="mt-2 text-[13px]">Barang laku {t.laku} dari {t.diantar} ({t.persenLaku}%). Hutang ke UMKM saat ini {rupiah(data.piutang)}.</p>
+            <p className="mt-2 text-[13px]">Barang laku {t.laku} dari {t.selesai} yang selesai dihitung ({t.persenLaku}%). Hutang ke UMKM saat ini {rupiah(data.piutang)}.</p>
           </section>
-          <Tabel judul="Per produk" kolom={["Produk · UMKM", "Diantar", "Laku", "Laku %", "Penjualan"]}
-            baris={t.perProduk.map((p) => [`${p.nama} · ${p.umkm}`, p.diantar, p.laku, `${p.persen}%`, rupiah(p.pendapatan)])} />
+          <Tabel judul="Per produk" kolom={["Produk · UMKM", "Selesai dihitung", "Laku", "Laku %", "Penjualan"]}
+            baris={t.perProduk.map((p) => [`${p.nama} · ${p.umkm}`, p.selesai, p.laku, `${p.persen}%`, rupiah(p.pendapatan)])} />
         </>
       )}
 

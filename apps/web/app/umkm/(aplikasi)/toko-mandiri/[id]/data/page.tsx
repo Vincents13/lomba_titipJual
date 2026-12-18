@@ -16,7 +16,7 @@ export default async function HalamanUbahDataToko({ params }: { params: Promise<
 
   return (
     <main className="mx-auto grid max-w-3xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10">
-      <TautanKembali href={`/umkm/kemitraan/${id}`}>Kembali ke {k.toko.nama}</TautanKembali>
+      <TautanKembali href={`/umkm/kemitraan/${id}?dari=toko-mandiri`}>Kembali ke {k.toko.nama}</TautanKembali>
       <h1 className="text-2xl leading-8 font-bold tracking-[-0.3px]">Ubah data toko</h1>
       <FormDataToko
         kemitraanId={k.id}

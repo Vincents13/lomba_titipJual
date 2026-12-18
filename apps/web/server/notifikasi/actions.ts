@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { wajibMasuk } from "@/server/auth/sesi";
 import { buatKlienServer } from "@/server/supabase/server";
+import { denganAsal } from "@/lib/navigasi/asal";
 
 function jalurNotifikasi(peran: string | null) {
   return peran === "toko" ? "/toko/notifikasi" : "/umkm/notifikasi";
@@ -33,7 +34,9 @@ export async function bukaNotifikasi(formData: FormData): Promise<void> {
     await supabase.from("notifikasi").update({ dibaca_pada: new Date().toISOString() }).eq("id", id);
     segarkanLonceng(pengguna.peran);
   }
-  redirect(tautanAman(data?.tautan ?? null) ?? jalurNotifikasi(pengguna.peran));
+  const tujuan = tautanAman(data?.tautan ?? null);
+  // dari=notifikasi: tautan "← kembali" di halaman tujuan mengarah lagi ke daftar notifikasi.
+  redirect(tujuan ? (tujuan.includes("dari=") ? tujuan : denganAsal(tujuan, "notifikasi")) : jalurNotifikasi(pengguna.peran));
 }
 
 export async function tandaiSemuaDibaca(): Promise<void> {

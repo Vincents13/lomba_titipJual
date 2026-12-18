@@ -73,6 +73,7 @@ Bagian ini mengalahkan bagian Alur v2, Perubahan 15 Des, dan bagian lama bila be
   - Senin berikutnya: Keripik dihitung, 12 masih di rak, 0 dibawa pulang → laku 18 × Rp9.600 = Rp172.800. Rak Keripik tinggal 12.
   - Saat masa titip Keripik habis: Keripik wajib dihitung dan 12 sisanya wajib dibawa pulang.
   - Tafsiran teknis: database memakai mesin hitung sisa lama (masih di rak = sisa akhir, dibawa pulang = ditarik, retur 0).
+- **Persen laku (uji akhir 18 Des):** laku ÷ barang yang **selesai dihitung** (laku + dibawa pulang + dibuang data lama). Barang yang masih di rak tidak ikut dibagi karena akan dihitung lagi di kunjungan berikutnya. Rumus yang sama dipakai di form kunjungan dan revisi, laporan, PDF laporan, penilaian toko, dan penilaian produk. Contoh: 31 Keripik; kunjungan 1 laku 19 dan 12 masih di rak; kunjungan 2 laku 10 dan 2 dibawa pulang → 29 dari 31 = 94%, bukan 29 dari 43 = 67%. Ini menjawab pertanyaan terbuka "Rumus reputasi" bagian penyebut.
 
 ## Perubahan 15 Des 2026 (umpan balik pemilik)
 
@@ -90,7 +91,7 @@ Bagian ini mengalahkan bagian Alur v2 dan bagian lama bila bertentangan.
   - Tafsiran teknis: bagian toko dibulatkan ke bawah ke persen bulat (setor Rp9.700 dari Rp12.000 = 19%). Barang yang sudah di rak tetap memakai harga saat diantar.
 - **Cari toko (UMKM):** filter jarak, jenis, komisi, tingkat laku, terverifikasi, menerima titipan, kategori, dan kota; urut terdekat, paling laku, atau komisi terendah. Filter jadwal setor dihapus. Tiap toko menandai apakah harga produk yang dipilih **cocok** dengan komisinya. Perkiraan untung per toko dihapus karena harga setor sama di semua toko.
 - **Cari produk (toko):** filter kategori, hanya kategori yang diterima toko, tingkat laku, harga, terverifikasi, Sedang Merintis, dan kota; urut paling laku, terbaru, termurah, termahal.
-- **Toko mandiri tanpa kontrak:** dicatat dengan nama, pemilik, WhatsApp, alamat, pin opsional, catatan, dan lama titip. Bayar tiap kunjungan. Harga setor diisi saat mengantar.
+- **Toko mandiri tanpa kontrak:** dicatat dengan nama, pemilik, WhatsApp, alamat, pin opsional, catatan, dan lama titip. Bayar tiap kunjungan. Harga jual dan harga setor mengikuti Produk saya (sama untuk semua toko) dan terkunci per pengantaran.
 - **Isian tidak layak jual dihapus.** Barang yang sudah diambil dari toko tidak dititipkan ke toko lain, jadi semua yang kembali cukup dicatat sebagai kembali.
 - **Verifikasi akun** meminta **NIK** (16 angka, kode provinsi 11–94) dan **nama sesuai KTP** selain foto KTP. Admin melihat NIK lengkap selama menunggu. Setelah disetujui atau ditolak, NIK disamarkan menjadi `************1234` dan foto KTP dihapus.
 - **Alamat lengkap UMKM** (jalan dan nomor) wajib di profil usaha, terisi otomatis dari pin (Nominatim) dan bisa diubah. Alamat ini privat: hanya pemilik dan admin verifikasi yang melihat; toko tetap hanya melihat kelurahan.
@@ -208,13 +209,14 @@ Alur mengikuti prototipe Figma: daftar → pilih peran → profil awal → selam
 - Tafsiran teknis (9 Des):
   - Satu permintaan verifikasi menunggu per akun, dan satu laporan terbuka per pasangan pelapor–terlapor. Penolakan verifikasi wajib beralasan, lalu pengguna boleh mengajukan lagi. Admin bisa mencabut lencana dengan alasan.
   - Contoh: Bu Sri mengunggah KTP. Admin menelepon nomor WA-nya dan mencocokkan nama KTP dengan nama akun, lalu menekan Setujui. Lencana muncul, foto KTP terhapus, dan Bu Sri mendapat notifikasi.
+  - **Label Sedang Merintis di panel admin (18 Des):** admin mengatur batas **pendapatan 30 hari** (bawaan Rp25 juta, rentang Rp1 juta–Rp1 miliar), jumlah toko aktif, jumlah syarat minimal, dan masa label. Pengaturan "rentang omzet" lama dihapus dari panel karena rumus label tidak memakainya. "Lama usaha" tetap ada, tetapi hanya berlaku untuk akun lama yang mengisinya saat daftar.
   - Pengaturan diubah lewat form dengan batas wajar per angka. Contoh: lunas otomatis harus lebih besar dari hari pengingat terakhir, jadi bila pengingat hari ke-3 dan ke-6, lunas otomatis minimal 7 hari. Setiap perubahan admin tercatat di log.
 
 ## Keputusan yang masih terbuka
 
 | Sebelum mengerjakan | Konfirmasi yang dibutuhkan |
 | --- | --- |
-| Rumus reputasi | Penyebut tingkat laku. Usulan: terjual ÷ (terjual + retur + ditarik), sedangkan barang yang masih di rak tidak dihitung. Apakah nota yang lewat jatuh tempo dan belum dibayar sama sekali ikut dihitung sebagai tidak tepat waktu? Usulan: ya, agar toko yang tidak membayar tidak terlihat baik. |
+| Rumus reputasi | Penyebut tingkat laku: **dipakai sejak 18 Des** (lihat Perubahan 16 Des, persen laku). Usulan: terjual ÷ (terjual + retur + ditarik), sedangkan barang yang masih di rak tidak dihitung. Apakah nota yang lewat jatuh tempo dan belum dibayar sama sekali ikut dihitung sebagai tidak tepat waktu? Usulan: ya, agar toko yang tidak membayar tidak terlihat baik. |
 | Jatuh tempo tanggal tetap | **Sudah diputuskan (10 Des): usulan dipakai.** Kontrak memilih tanggal 1–28, dan jatuh tempo adalah kemunculan pertama tanggal itu pada atau setelah nota terbit. Contoh untuk tanggal 25: nota 10 Des jatuh tempo 25 Des, nota 27 Des jatuh tempo 25 Jan. Lihat juga keputusan jatuh tempo 10 Des di bagian Temukan dan sepakati. |
 | Desain | Prototipe Figma diterima 8 Desember 2026 dan menjadi acuan tampilan (token warna, tipografi, frame onboarding). | 
 | Nota Rp0 dan reputasi UMKM (11 Des, untuk Gilbert) | Sejak P4a, nota Rp0 yang dikonfirmasi langsung lunas, sehingga ikut dihitung dalam syarat minimal 5 nota reputasi UMKM walau tidak ada barang keluar dari rak. Usulan: hanya hitung nota dengan laku + retur + ditarik > 0. Reputasi toko tidak terpengaruh karena nota Rp0 tidak punya pembayaran. Belum diputuskan; migrasi reputasi milik Gilbert dan tidak diubah. |

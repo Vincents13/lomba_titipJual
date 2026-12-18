@@ -9,8 +9,12 @@ import type { detailMitra } from "@/server/alur/mitra";
 
 type Data = NonNullable<Awaited<ReturnType<typeof detailMitra>>>;
 
-export function DetailMitra({ data, peran, baru = false }: { data: Data; peran: "umkm" | "toko"; baru?: boolean }) {
-  const kembali = peran === "umkm" ? { href: "/umkm", label: "Beranda" } : { href: "/toko", label: "Beranda" };
+export function DetailMitra({ data, peran, baru = false, kembali = { href: `/${peran}`, label: "Beranda" } }: {
+  data: Data;
+  peran: "umkm" | "toko";
+  baru?: boolean;
+  kembali?: { href: string; label: string };
+}) {
   return (
     <Halaman sempit>
       <JudulHalaman judul={data.pihak} sub={`Bermitra sejak ${tglPendek(data.sejak)}${data.mandiri ? " · toko mandiri" : ""}`} kembali={kembali}
@@ -32,7 +36,7 @@ export function DetailMitra({ data, peran, baru = false }: { data: Data; peran: 
           </ul>
         )}
         {peran === "umkm" && data.status === "aktif" && (data.diRak > 0 || data.mandiri) && (
-          <Link href={`/umkm/kunjungan/${data.id}`} className={kelasTombol("utama", true)}>{data.diRak > 0 ? "Kunjungan" : "Antar barang"}</Link>
+          <Link href={`/umkm/kunjungan/${data.id}?dari=mitra-${data.id}`} className={kelasTombol("utama", true)}>{data.diRak > 0 ? "Kunjungan" : "Antar barang"}</Link>
         )}
       </section>
       <section className="grid gap-2 rounded-2xl bg-white p-4">
@@ -41,7 +45,7 @@ export function DetailMitra({ data, peran, baru = false }: { data: Data; peran: 
           <ul className="grid gap-1 text-sm">
             {data.tagihan.slice(0, 8).map((t) => (
               <li key={t.notaId}>
-                <Link href={`/${peran}/tagihan/${t.notaId}`} className="flex min-h-11 items-center justify-between gap-3">
+                <Link href={`/${peran}/tagihan/${t.notaId}?dari=mitra-${data.id}`} className="flex min-h-11 items-center justify-between gap-3">
                   <span>{tglPendek(t.jatuhTempo)} · <strong className="tabular-nums">{rupiah(t.total)}</strong></span>
                   <ChipStatus status={t.status} />
                 </Link>

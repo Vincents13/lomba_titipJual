@@ -1,12 +1,8 @@
 // Daftar pengaturan yang dapat diubah dari panel admin. Batas angka sama dengan
 // validasi public.ubah_pengaturan (supabase/migrations/20261209160000_panel_admin.sql);
 // database tetap memeriksa ulang, jadi daftar ini hanya untuk tampilan dan pesan cepat.
-import {
-  LABEL_LAMA_USAHA,
-  LABEL_RENTANG_OMZET,
-  LAMA_USAHA,
-  RENTANG_OMZET,
-} from "@/lib/profil/pilihan";
+import { rupiah } from "@/lib/format/angka";
+import { LABEL_LAMA_USAHA, LAMA_USAHA } from "@/lib/profil/pilihan";
 
 type Dasar = { kunci: string; judul: string };
 
@@ -30,8 +26,9 @@ export const KELOMPOK_PENGATURAN: Array<{ judul: string; isi: DefinisiPengaturan
   {
     judul: "Label Sedang Merintis",
     isi: [
-      { kunci: "label_lama_usaha", judul: "Lama usaha yang memenuhi", jenis: "pilihan", pilihan: LAMA_USAHA.map((k) => [k, LABEL_LAMA_USAHA[k]] as const) },
-      { kunci: "label_rentang_omzet", judul: "Omzet per bulan yang memenuhi", jenis: "pilihan", pilihan: RENTANG_OMZET.map((k) => [k, LABEL_RENTANG_OMZET[k]] as const) },
+      { kunci: "label_lama_usaha", judul: "Lama usaha yang memenuhi (akun lama)", jenis: "pilihan", pilihan: LAMA_USAHA.map((k) => [k, LABEL_LAMA_USAHA[k]] as const) },
+      // Rumus label v2 memakai pendapatan tercatat 30 hari (label_omzet_maks), bukan rentang omzet isian daftar.
+      { kunci: "label_omzet_maks", judul: "Pendapatan 30 hari paling banyak", jenis: "angka", satuan: "rupiah", min: 1_000_000, maks: 1_000_000_000 },
       { kunci: "label_toko_aktif_kurang_dari", judul: "Toko aktif kurang dari", jenis: "angka", satuan: "toko", min: 1, maks: 100 },
       { kunci: "label_syarat_minimal", judul: "Syarat yang harus terpenuhi", jenis: "angka", satuan: "dari 3", min: 1, maks: 3 },
       { kunci: "label_masa_hari", judul: "Label berlaku", jenis: "angka", satuan: "hari", min: 1, maks: 365 },
@@ -52,10 +49,6 @@ export const KELOMPOK_PENGATURAN: Array<{ judul: string; isi: DefinisiPengaturan
       { kunci: "gps_akurasi_maks_m", judul: "Akurasi GPS paling buruk", jenis: "angka", satuan: "meter", min: 5, maks: 1000 },
     ],
   },
-  {
-    judul: "Kemitraan",
-    isi: [{ kunci: "aturan_retur_bawaan", judul: "Aturan retur bawaan", jenis: "teks" }],
-  },
 ];
 
 const SEMUA = new Map(KELOMPOK_PENGATURAN.flatMap((k) => k.isi).map((d) => [d.kunci, d]));
@@ -72,7 +65,7 @@ export function teksNilai(def: DefinisiPengaturan, nilai: unknown): string {
 }
 
 export function ringkasNilai(def: DefinisiPengaturan, nilai: unknown): string {
-  if (def.jenis === "angka") return `${nilai} ${def.satuan}`;
+  if (def.jenis === "angka") return def.satuan === "rupiah" ? rupiah(Number(nilai)) : `${nilai} ${def.satuan}`;
   if (def.jenis === "daftarHari" && Array.isArray(nilai)) return `hari ke-${nilai.join(" dan ")}`;
   if (def.jenis === "pilihan" && Array.isArray(nilai)) {
     const label = new Map(def.pilihan);

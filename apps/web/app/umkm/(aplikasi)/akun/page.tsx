@@ -6,6 +6,9 @@ import { ambilLabelMerintis, ambilProfilUmkm } from "@/server/profil/queries";
 import { daftarProdukSaya } from "@/server/produk/queries";
 import { reputasiRingkas } from "@/server/reputasi/queries";
 import { buatKlienServer } from "@/server/supabase/server";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Akun · TitipJual" };
 
 // Ringkasan status verifikasi untuk baris Verifikasi akun.
 function ringkasVerifikasi(terverifikasi: string | null, menunggu: boolean) {

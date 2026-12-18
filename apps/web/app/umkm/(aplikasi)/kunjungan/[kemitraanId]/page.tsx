@@ -6,26 +6,32 @@ import { Halaman, JudulHalaman } from "@/components/alur/bersama";
 import { KeadaanKosong } from "@/components/ui/keadaan-kosong";
 import { kelasTombol } from "@/components/ui/gaya";
 import { adalahUuid } from "@/lib/kemitraan/skema";
+import { asalMitra, bacaAsal, denganAsal, tautanAsal } from "@/lib/navigasi/asal";
 import { ambilFormKunjungan } from "@/server/alur/titip";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Catat kunjungan · TitipJual" };
 
 // Kunjungan (SERAH-TERIMA alur E, diubah 16 Des): hitung produk yang dipilih (sisa boleh tetap di rak),
 // lalu isi ulang. Produk yang masih di nota belum dikonfirmasi ditampilkan terkunci.
 export default async function HalamanKunjungan({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ kemitraanId: string }>;
+  searchParams: Promise<{ dari?: string }>;
 }) {
-  const { kemitraanId } = await params;
+  const [{ kemitraanId }, { dari }] = await Promise.all([params, searchParams]);
+  const asal = bacaAsal(dari);
   if (!adalahUuid(kemitraanId)) notFound();
   const data = await ambilFormKunjungan(kemitraanId);
-  const kembali = { href: "/umkm", label: "Beranda" };
+  const kembali = tautanAsal("umkm", asal, "beranda");
 
   if (data.kemitraan.status !== "aktif") {
     return (
       <Halaman sempit>
         <JudulHalaman judul={data.namaToko} kembali={kembali} />
         <KeadaanKosong ikon="jam" judul="Belum bisa kunjungan" deskripsi="Toko belum menerima titipan pertamamu."
-          aksi={<Link href="/umkm" className={kelasTombol("garis")}>Kembali</Link>} />
+          aksi={<Link href={kembali.href} className={kelasTombol("garis")}>Kembali</Link>} />
       </Halaman>
     );
   }
@@ -38,7 +44,7 @@ export default async function HalamanKunjungan({
           ikon="jam"
           judul={data.terbuka.status === "disanggah" ? "Kunjungan terakhir perlu revisi" : "Kunjungan terakhir belum dikonfirmasi"}
           deskripsi="Semua produk di rak masih ada di kunjungan yang belum selesai. Selesaikan dulu supaya hitungan rak tetap benar."
-          aksi={<Link href={`/umkm/nota/${data.terbuka.notaId}`} className={kelasTombol("utama")}>Lihat kunjungan {data.terbuka.nomor}</Link>}
+          aksi={<Link href={denganAsal(`/umkm/nota/${data.terbuka.notaId}`, asalMitra(kemitraanId))} className={kelasTombol("utama")}>Lihat kunjungan {data.terbuka.nomor}</Link>}
         />
       </Halaman>
     );
@@ -46,7 +52,7 @@ export default async function HalamanKunjungan({
 
   if (data.rak.length === 0) {
     // Toko terdaftar: titipan berikutnya lewat Form titip (kirim_titipan), bukan pencatatan mandiri.
-    if (!data.kemitraan.mandiri && data.kemitraan.tokoId) redirect(`/umkm/titip/${data.kemitraan.tokoId}`);
+    if (!data.kemitraan.mandiri && data.kemitraan.tokoId) redirect(asal ? denganAsal(`/umkm/titip/${data.kemitraan.tokoId}`, asal) : `/umkm/titip/${data.kemitraan.tokoId}`);
     return (
       <Halaman sempit>
         <JudulHalaman judul={`Antar ke ${data.namaToko}`} sub="Rak kosong. Catat barang yang kamu titipkan hari ini." kembali={kembali} />
@@ -70,6 +76,7 @@ export default async function HalamanKunjungan({
         isiUlang={data.isiUlang}
         syarat={data.syarat}
         hariIni={data.hariIni}
+        dari={asal ?? undefined}
       />
     </Halaman>
   );

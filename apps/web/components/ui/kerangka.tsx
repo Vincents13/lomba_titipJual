@@ -40,7 +40,7 @@ export function KerangkaAuth({
             Titip jual makanan jadi rapi, toko baru jadi dekat
           </p>
           <p className="mt-4 max-w-md text-lg leading-7 text-redup">
-            Temukan toko, sepakati aturan, catat titipan, dan rapikan setoran dalam satu alur.
+            Temukan toko, titipkan produk, catat kunjungan, dan rapikan setoran dalam satu alur.
           </p>
         </div>
         <div className="pb-12">

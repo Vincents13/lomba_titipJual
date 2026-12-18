@@ -4,9 +4,10 @@ import { cache } from "react";
 import { wajibPeran } from "@/server/auth/sesi";
 import { buatKlienServer } from "@/server/supabase/server";
 import { hariIniWib, tanggalWib } from "@/server/alur/umum";
-import { laporanToko, laporanUmkm, type BarisKunjungan, type Periode } from "@/lib/laporan/akuntansi";
+import { laporanToko, laporanUmkm, selesaiDihitung, type BarisKunjungan, type Periode } from "@/lib/laporan/akuntansi";
 import { saranPerToko } from "@/lib/saran/produksi";
-import { tambahHari } from "@/lib/titip/aturan";
+import { tambahHari, teksJadwalBayar } from "@/lib/titip/aturan";
+import { jadwalKemitraan } from "@/server/alur/titip";
 import { ajakanMenungguUmkm } from "@/server/kemitraan/ajakan";
 
 type Peran = "umkm" | "toko";
@@ -260,7 +261,7 @@ export async function berandaToko() {
   const hariIni = hariIniWib();
 
   const { data: mitra } = await db.from("kemitraan")
-    .select("id,status,umkm_id,dibuat_pada,umkm(nama_usaha,kelurahan,kota)")
+    .select("id,status,umkm_id,dibuat_pada,lama_titip_hari,umkm(nama_usaha,kelurahan,kota)")
     .eq("toko_id", pengguna.id).in("status", ["diajukan", "aktif"]);
   const ids = (mitra ?? []).map((m) => m.id);
 
@@ -278,9 +279,15 @@ export async function berandaToko() {
   ]);
 
   const nama = new Map((mitra ?? []).map((m) => [m.id, m.umkm?.nama_usaha ?? "UMKM"]));
-  const titipanBaru = (mitra ?? []).filter((m) => m.status === "diajukan").map((m) => {
+  const diajukan = (mitra ?? []).filter((m) => m.status === "diajukan");
+  // Kesepakatan pilihan UMKM ikut ditampilkan agar toko tahu apa yang disetujui saat menekan Terima.
+  const jadwal = new Map(await Promise.all(diajukan.map(async (m) => [m.id, await jadwalKemitraan(db, m.id)] as const)));
+  const titipanBaru = diajukan.map((m) => {
     const it = (item ?? []).filter((i) => i.surat_titip.kemitraan_id === m.id);
+    const j = jadwal.get(m.id);
     return {
+      jadwalBayar: teksJadwalBayar(j?.jadwalBayar, j?.hariBayar),
+      lamaTitip: m.lama_titip_hari as number | null,
       kemitraanId: m.id,
       umkmId: m.umkm_id,
       nama: m.umkm?.nama_usaha ?? "UMKM",
@@ -321,7 +328,7 @@ export async function berandaToko() {
 
 async function barisKunjungan(db: Db, peran: Peran, penggunaId: string, awal: string, akhir: string) {
   const { data, error } = await db.from("nota")
-    .select("id,dihitung_pada,versi_berlaku,kemitraan!inner(umkm_id,toko_id,toko(nama),toko_mandiri(nama),umkm(nama_usaha)),nota_versi(versi,nota_baris(produk_id,sisa_awal,laku,retur,harga_jual,harga_setor,produk(nama)))")
+    .select("id,dihitung_pada,versi_berlaku,kemitraan!inner(umkm_id,toko_id,toko(nama),toko_mandiri(nama),umkm(nama_usaha)),nota_versi(versi,nota_baris(produk_id,laku,retur,ditarik,harga_jual,harga_setor,produk(nama)))")
     .eq(peran === "umkm" ? "kemitraan.umkm_id" : "kemitraan.toko_id", penggunaId)
     .in("status", ["belum_dibayar", "dibayar_menurut_toko", "bermasalah", "lunas"])
     .gte("dihitung_pada", `${awal}T00:00:00+07:00`)
@@ -354,7 +361,7 @@ export async function laporanSaya(peran: Peran, rentang: { periode: Periode | "k
         tokoKey: n.kemitraan.toko_id ?? `m-${n.kemitraan.toko_mandiri?.nama ?? ""}`,
         toko: n.kemitraan.toko?.nama ?? n.kemitraan.toko_mandiri?.nama ?? "Toko",
         umkm: n.kemitraan.umkm?.nama_usaha ?? "UMKM",
-        diantar: b.sisa_awal,
+        selesai: selesaiDihitung(b),
         laku: b.laku,
         dibuang: b.retur,
         hargaJual: b.harga_jual,

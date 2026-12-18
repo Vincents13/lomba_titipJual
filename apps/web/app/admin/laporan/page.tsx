@@ -5,6 +5,9 @@ import { LABEL_ALASAN_LAPORAN } from "@/lib/admin/laporan";
 import { normalisasiNoWa } from "@/lib/format/angka";
 import { tanggalJam } from "@/lib/format/tanggal";
 import { antreanLaporan, type InfoAkun } from "@/server/admin/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Laporan pengguna · Panel admin · TitipJual" };
 
 function Akun({ label, akun }: { label: string; akun: InfoAkun }) {
   return (

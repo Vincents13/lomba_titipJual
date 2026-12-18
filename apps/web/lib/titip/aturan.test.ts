@@ -3,7 +3,7 @@ import {
   bagianTokoPersen, cocokKomisi, galatKunjungan, hargaSetorMaks, hitungKunjungan, jatuhTempoMingguan,
   masaTitipHari, pratinjauKunjungan, tanggalAmbil, teksHariBuka,
 } from "./aturan";
-import { laporanToko, laporanUmkm, rentangPeriode } from "@/lib/laporan/akuntansi";
+import { laporanToko, laporanUmkm, rentangPeriode, selesaiDihitung } from "@/lib/laporan/akuntansi";
 import { saranPerToko } from "@/lib/saran/produksi";
 
 describe("komisi minimal", () => {
@@ -89,8 +89,8 @@ describe("laporan", () => {
   it("UMKM: pendapatan, HPP, rugi dibuang, laba bersih", () => {
     const r = laporanUmkm(
       [
-        { produkId: "k", produk: "Keripik", tokoKey: "d", toko: "Dimas", diantar: 30, laku: 20, dibuang: 2, hargaJual: 12000, hargaSetor: 9600, modal: 6500 },
-        { produkId: "p", produk: "Pisang", tokoKey: "d", toko: "Dimas", diantar: 15, laku: 12, dibuang: 0, hargaJual: 10000, hargaSetor: 8000, modal: 5000 },
+        { produkId: "k", produk: "Keripik", tokoKey: "d", toko: "Dimas", selesai: 30, laku: 20, dibuang: 2, hargaJual: 12000, hargaSetor: 9600, modal: 6500 },
+        { produkId: "p", produk: "Pisang", tokoKey: "d", toko: "Dimas", selesai: 15, laku: 12, dibuang: 0, hargaJual: 10000, hargaSetor: 8000, modal: 5000 },
       ],
       50000,
     );
@@ -102,12 +102,26 @@ describe("laporan", () => {
   });
   it("toko: penjualan, wajib setor, laba titipan", () => {
     const r = laporanToko(
-      [{ produkId: "k", produk: "Keripik", umkm: "Bu Sri", tokoKey: "d", toko: "Dimas", diantar: 30, laku: 20, dibuang: 0, hargaJual: 12000, hargaSetor: 9600, modal: null }],
+      [{ produkId: "k", produk: "Keripik", umkm: "Bu Sri", tokoKey: "d", toko: "Dimas", selesai: 30, laku: 20, dibuang: 0, hargaJual: 12000, hargaSetor: 9600, modal: null }],
       0,
     );
     expect(r.penjualan).toBe(240000);
     expect(r.wajibSetor).toBe(192000);
     expect(r.labaTitipan).toBe(48000);
+  });
+  it("persen laku hanya dari barang yang selesai dihitung (yang masih di rak tidak ikut)", () => {
+    // 31 Keripik di rak, laku 19, 12 masih di rak → 19 selesai. Kunjungan berikut: 12 di rak, laku 10, 2 dibawa pulang.
+    const k1 = selesaiDihitung({ laku: 19, retur: 0, ditarik: 0 });
+    const k2 = selesaiDihitung({ laku: 10, retur: 0, ditarik: 2 });
+    expect(k1 + k2).toBe(31);
+    const r = laporanUmkm(
+      [
+        { produkId: "k", produk: "Keripik", tokoKey: "d", toko: "Dimas", selesai: k1, laku: 19, dibuang: 0, hargaJual: 12000, hargaSetor: 9600, modal: null },
+        { produkId: "k", produk: "Keripik", tokoKey: "d", toko: "Dimas", selesai: k2, laku: 10, dibuang: 0, hargaJual: 12000, hargaSetor: 9600, modal: null },
+      ],
+      0,
+    );
+    expect(r.persenLaku).toBe(94); // 29 dari 31, bukan 29 dari 43
   });
   it("rentang periode", () => {
     expect(rentangPeriode("minggu", "2026-12-17")).toEqual({ awal: "2026-12-14", akhir: "2026-12-17" });
