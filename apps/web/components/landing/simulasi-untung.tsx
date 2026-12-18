@@ -37,7 +37,7 @@ export function SimulasiUntung() {
           </>
         ) : <p className="text-sm text-bahaya">Isi nominal rupiah bulat dan tidak negatif. Harga jual harus lebih dari nol, dan harga setor tidak boleh melebihi harga jual.</p>}
       </div>
-      <p className="mt-3 text-xs leading-5 text-redup">Untung UMKM = harga setor − modal. Bagian toko = harga jual − harga setor. Belum termasuk kerugian retur atau biaya lain.</p>
+      <p className="mt-3 text-xs leading-5 text-redup">Untung UMKM = harga setor − modal. Bagian toko = harga jual − harga setor. Belum termasuk biaya lain seperti kemasan dan transport.</p>
     </div>
   );
 }

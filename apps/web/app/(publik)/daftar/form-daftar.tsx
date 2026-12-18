@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { Kolom, Masukan, keteranganKolom } from "@/components/ui/kolom";
 import { KolomSandi } from "@/components/ui/kolom-sandi";
@@ -84,6 +85,12 @@ export function FormDaftar() {
       </Kolom>
 
       {status.pesan && <Pesan jenis="galat">{status.pesan}</Pesan>}
+
+      <p className="text-[13px] leading-5 text-redup">
+        Dengan menekan Daftar, kamu menyetujui{" "}
+        <Link href="/syarat" target="_blank" className="font-semibold text-hijau-tua underline">Syarat Layanan</Link> dan{" "}
+        <Link href="/privasi" target="_blank" className="font-semibold text-hijau-tua underline">Kebijakan Privasi</Link> TitipJual.
+      </p>
 
       <TombolKirim ikon="panahKanan" teksProses="Membuat akun…">
         Daftar

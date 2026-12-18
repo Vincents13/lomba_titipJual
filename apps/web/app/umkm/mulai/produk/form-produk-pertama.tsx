@@ -14,7 +14,7 @@ import { KATEGORI_PRODUK, LABEL_KATEGORI_PRODUK, daftarPilihan } from "@/lib/pro
 import type { KolomProduk } from "@/lib/profil/skema";
 import { simpanProdukPertama } from "@/server/profil/actions";
 
-const PETUNJUK_SETOR = "Uang yang kamu terima per produk terjual. Bisa disepakati ulang di kontrak.";
+const PETUNJUK_SETOR = "Uang yang kamu terima per produk terjual. Sama untuk semua toko.";
 const PETUNJUK_MASA = "Dipakai untuk menyarankan jarak toko.";
 
 export function FormProdukPertama() {

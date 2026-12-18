@@ -8,11 +8,12 @@ const MENU = [
   { href: "/admin", nama: "Ringkasan", kunci: null },
   { href: "/admin/verifikasi", nama: "Verifikasi", kunci: "verifikasi" },
   { href: "/admin/laporan", nama: "Laporan", kunci: "laporan" },
+  { href: "/admin/bantuan", nama: "Bantuan", kunci: "bantuan" },
   { href: "/admin/pengaturan", nama: "Pengaturan", kunci: null },
 ] as const;
 
 // Tab admin. Di HP tab bisa digeser ke samping; angka merah menunjukkan antrean.
-export function NavigasiAdmin({ antrean }: { antrean: { verifikasi: number; laporan: number } }) {
+export function NavigasiAdmin({ antrean }: { antrean: { verifikasi: number; laporan: number; bantuan: number } }) {
   const jalur = usePathname();
   return (
     <nav aria-label="Menu admin" className="sticky top-0 z-10 border-b border-garis bg-white">

@@ -3,6 +3,9 @@ import { Kartu } from "@/components/ui/kartu";
 import { KELOMPOK_PENGATURAN, ringkasNilai } from "@/lib/admin/pengaturan";
 import { tanggalJam } from "@/lib/format/tanggal";
 import { daftarPengaturan } from "@/server/admin/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Pengaturan · Panel admin · TitipJual" };
 
 export default async function PengaturanAdmin() {
   const tersimpan = await daftarPengaturan();

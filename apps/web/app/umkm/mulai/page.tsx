@@ -21,7 +21,7 @@ export default async function HalamanProfilAwalUmkm() {
       kemajuan={0.5}
       daftarLangkah={["Buat akun", "Pilih peran", "Profil usaha", "Produk pertama"]}
       langkahAktif={2}
-      keterangan="Nama usaha dan kelurahan tampil ke toko. Omzet dan titik lokasimu tidak ditampilkan ke siapa pun."
+      keterangan="Nama usaha dan kelurahan tampil ke toko. Alamat lengkap dan titik lokasimu tidak ditampilkan ke toko."
     >
       <FormProfilUmkm
         awal={
@@ -30,12 +30,14 @@ export default async function HalamanProfilAwalUmkm() {
                 namaUsaha: profil.namaUsaha,
                 lamaUsaha: profil.lamaUsaha,
                 rentangOmzet: profil.rentangOmzet,
+                alamat: profil.alamat,
                 kelurahan: profil.kelurahan,
                 kota: profil.kota,
               }
             : {}
         }
         adaLokasi={profil?.adaLokasi ?? false}
+        titikAwal={profil?.titik ?? null}
       />
     </KerangkaLangkah>
   );

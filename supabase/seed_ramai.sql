@@ -13,6 +13,10 @@
 -- ke tanggal lampau agar riwayat tersebar.
 --
 -- Kata sandi semua akun dummy sama dengan akun demo (bukan rahasia, lihat seed.sql).
+--
+-- Dipakai juga sebagai data dummy produksi (docs/DEPLOY.md langkah 3), lalu foto dipasang dengan
+-- apps/web/scripts/foto-dummy.mjs. Akun admin lokal ada di seed_e2e.sql, yang TIDAK boleh
+-- dijalankan di produksi.
 -- Aman dijalankan ulang: bila akun dummy sudah ada, seed dilewati.
 
 -- ---------------------------------------------------------------------------
@@ -487,6 +491,20 @@ begin
     'saat_kunjungan', null, null, null, null, 'Mak Yah', '6281200000301', 'Gg. Rungkut Lor III No. 5',
     -7.3240, 112.7740, 'Warung kelontong depan musala, buka pagi.');
   perform pg_temp.antar(v_km, 15, now() - interval '5 days');
+
+  -- Hari buka toko dummy (alur v2), bervariasi supaya katalog /jelajah menarik.
+  update public.toko set hari_buka = '{1,2,3,4,5}'
+   where id = v_kantin;
+  update public.toko set hari_buka = '{1,2,3,4,5,6,7}'
+   where id = v_pojok;
+  update public.toko set hari_buka = '{1,2,3,4,5,6,7}'
+   where id = v_sarirasa;
+  update public.toko set hari_buka = '{1,2,3,4,5,6,7}'
+   where id = v_berkah;
+  update public.toko set hari_buka = '{1,2,3,4,5}'
+   where id = v_kopkar;
+  update public.toko set hari_buka = '{2,3,4,5,6,7}'
+   where id = v_senja;
 
   perform pg_temp.sebagai(null);
   raise notice 'Data dummy ramai dibuat: 8 UMKM, 6 toko, riwayat nota sekitar 7 minggu.';

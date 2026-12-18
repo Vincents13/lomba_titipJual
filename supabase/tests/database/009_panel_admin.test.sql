@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(36);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a9', 'admin9@contoh.test', '{"nama": "Admin"}'),
@@ -38,31 +38,37 @@ select set_config('request.jwt.claims',
   '{"sub": "00000000-0000-0000-0000-000000000091", "role": "authenticated"}', true);
 
 select throws_ok(
-  $$ select public.ajukan_verifikasi('00000000-0000-0000-0000-000000000091/22222222-2222-4222-8222-222222222222.jpg') $$,
+  $$ select public.ajukan_verifikasi('00000000-0000-0000-0000-000000000091/22222222-2222-4222-8222-222222222222.jpg', '3578010101900001', 'Sri Wahyuni') $$,
   '22023', 'Foto KTP belum terunggah.',
   'verifikasi ditolak bila foto KTP belum ada di Storage'
 );
 
 select throws_ok(
-  $$ select public.ajukan_verifikasi('00000000-0000-0000-0000-000000000094/11111111-1111-4111-8111-111111111111.jpg') $$,
+  $$ select public.ajukan_verifikasi('00000000-0000-0000-0000-000000000094/11111111-1111-4111-8111-111111111111.jpg', '3578010101900001', 'Sri Wahyuni') $$,
   '22023', 'Foto KTP belum terunggah.',
   'tidak bisa memakai path di folder pengguna lain'
 );
 
+select throws_ok(
+  $$ select public.ajukan_verifikasi('00000000-0000-0000-0000-000000000091/11111111-1111-4111-8111-111111111111.jpg', '12345', 'Sri Wahyuni') $$,
+  '22023', 'NIK harus 16 angka sesuai KTP.',
+  'NIK harus 16 angka'
+);
+
 select lives_ok(
-  $$ select public.ajukan_verifikasi('00000000-0000-0000-0000-000000000091/11111111-1111-4111-8111-111111111111.jpg') $$,
+  $$ select public.ajukan_verifikasi('00000000-0000-0000-0000-000000000091/11111111-1111-4111-8111-111111111111.jpg', '3578010101900001', 'Sri Wahyuni') $$,
   'UMKM mengajukan verifikasi dengan foto KTP'
 );
 
 select results_eq(
-  $$ select status::text, no_wa, alamat from public.verifikasi_akun
+  $$ select status::text, no_wa, alamat, nik, nama_ktp from public.verifikasi_akun
       where pengguna_id = '00000000-0000-0000-0000-000000000091' $$,
-  $$ values ('menunggu', '081234567890', 'Gubeng, Surabaya') $$,
+  $$ values ('menunggu', '081234567890', 'Gubeng, Surabaya', '3578010101900001', 'Sri Wahyuni') $$,
   'permintaan menyimpan salinan nomor WA dan alamat yang diperiksa'
 );
 
 select throws_ok(
-  $$ select public.ajukan_verifikasi('00000000-0000-0000-0000-000000000091/11111111-1111-4111-8111-111111111111.jpg') $$,
+  $$ select public.ajukan_verifikasi('00000000-0000-0000-0000-000000000091/11111111-1111-4111-8111-111111111111.jpg', '3578010101900001', 'Sri Wahyuni') $$,
   '22023', 'Permintaan verifikasi sebelumnya masih diperiksa admin.',
   'hanya satu permintaan menunggu per akun'
 );
@@ -127,6 +133,11 @@ select ok(
   (select ktp_path is null and status = 'disetujui' from public.verifikasi_akun
      where pengguna_id = '00000000-0000-0000-0000-000000000091'),
   'path foto KTP dikosongkan setelah diputuskan'
+);
+select is(
+  (select nik from public.verifikasi_akun where pengguna_id = '00000000-0000-0000-0000-000000000091'),
+  '************0001',
+  'NIK disamarkan menjadi 4 digit terakhir setelah diputuskan'
 );
 
 select set_config('request.jwt.claims',
@@ -234,6 +245,17 @@ select results_eq(
                and sasaran = 'pengingat_lunas_hari' order by id desc limit 1) $$,
   $$ values ('[2, 5]'::jsonb, '[2, 5]'::jsonb) $$,
   'hari pengingat diurutkan dan perubahan tercatat di log admin'
+);
+
+-- Batas pendapatan 30 hari label Sedang Merintis bisa diubah admin (uji akhir 18 Des).
+select lives_ok(
+  $$ select public.ubah_pengaturan('label_omzet_maks', '30000000') $$,
+  'admin mengubah batas pendapatan 30 hari label Sedang Merintis'
+);
+select throws_ok(
+  $$ select public.ubah_pengaturan('label_omzet_maks', '500000') $$,
+  '22023', null,
+  'batas pendapatan di bawah Rp1 juta ditolak'
 );
 
 reset role;

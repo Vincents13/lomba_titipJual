@@ -21,6 +21,8 @@ Dibuat otomatis oleh `npx supabase db reset`. Kata sandi ada di `supabase/seed.s
 
 ## Akun admin
 
+Sejak 15 Des 2026 `supabase/seed_ramai.sql` membuat **admin.lokal@contoh.test** (Admin Lokal) setiap `npx supabase db reset`. Kata sandinya sama dengan akun demo (`v_sandi` di `supabase/seed.sql`). Hanya untuk database lokal.
+
 `admin@titipjual.test` dibuat pemilik lewat `/daftar`, lalu ditandai admin dengan SQL (lihat README). Kata sandinya tidak dicatat di sini.
 
 Akun admin khusus uji lokal (dibuat 13 Des 2026 lewat SQL untuk uji alur laporan, hilang setelah `db reset`):

@@ -4,6 +4,9 @@ import { LencanaStatus } from "@/components/ui/lencana-status";
 import { normalisasiNoWa } from "@/lib/format/angka";
 import { tanggalJam, tanggalPendek } from "@/lib/format/tanggal";
 import { antreanVerifikasi, type InfoAkun } from "@/server/admin/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Verifikasi · Panel admin · TitipJual" };
 
 function NamaAkun({ akun }: { akun: InfoAkun }) {
   return (
@@ -24,7 +27,7 @@ export default async function VerifikasiAdmin() {
       <header className="grid gap-1">
         <h1 className="text-2xl font-bold">Verifikasi akun</h1>
         <p className="text-sm text-redup">
-          Cocokkan nama di KTP dengan nama akun, hubungi nomor WA, dan pastikan alamatnya ada. Foto KTP dihapus otomatis
+          Cocokkan NIK dan nama yang diketik dengan foto KTP serta nama akun, hubungi nomor WA, dan pastikan alamatnya ada. Foto KTP dihapus otomatis
           begitu kamu memutuskan.
         </p>
       </header>
@@ -53,6 +56,14 @@ export default async function VerifikasiAdmin() {
                 <div>
                   <dt className="text-redup">Alamat</dt>
                   <dd className="font-semibold break-words">{v.alamat}</dd>
+                </div>
+                <div>
+                  <dt className="text-redup">Nama sesuai KTP</dt>
+                  <dd className="font-semibold break-words">{v.namaKtp ?? "-"}</dd>
+                </div>
+                <div>
+                  <dt className="text-redup">NIK (cocokkan dengan foto)</dt>
+                  <dd className="font-semibold tracking-wider tabular-nums">{v.nik ?? "-"}</dd>
                 </div>
                 <div>
                   <dt className="text-redup">Diajukan</dt>

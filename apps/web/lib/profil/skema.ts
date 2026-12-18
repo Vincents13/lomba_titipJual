@@ -50,8 +50,12 @@ const bujur = z.preprocess(koordinatDariTeks, z.number().min(-180).max(180).opti
 
 export const skemaProfilUmkm = z.object({
   namaUsaha: teks(2, 80, "Nama usaha"),
-  lamaUsaha: pilihan(LAMA_USAHA, "Pilih lama usaha."),
-  rentangOmzet: pilihan(RENTANG_OMZET, "Pilih rentang omzet."),
+  // Tidak lagi ditanya (keputusan pemilik 15 Des 2026); kosong = dianggap usaha rintisan.
+  lamaUsaha: z.enum(LAMA_USAHA).optional(),
+  // Alur v2: omzet tidak lagi ditanyakan (label Sedang Merintis memakai pendapatan tercatat).
+  rentangOmzet: z.enum(RENTANG_OMZET).optional(),
+  // Alamat lengkap (jalan dan nomor), terisi dari pin; privat, hanya untuk pemilik dan verifikasi.
+  alamat: teks(5, 300, "Alamat"),
   kelurahan: teks(2, 80, "Kelurahan"),
   kota: teks(2, 80, "Kota"),
   lat: lintang,

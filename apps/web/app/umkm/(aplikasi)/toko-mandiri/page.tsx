@@ -19,7 +19,7 @@ export default async function HalamanTokoMandiri() {
 
   return (
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-3 pb-24 lg:px-8 lg:pt-6 lg:pb-10">
-      <TautanKembali href="/umkm">Beranda</TautanKembali>
+      <div className="lg:hidden"><TautanKembali href="/umkm/akun">Akun saya</TautanKembali></div>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl leading-8 font-bold tracking-[-0.3px]">Toko mandiri</h1>
@@ -58,7 +58,7 @@ export default async function HalamanTokoMandiri() {
               {g.isi.map((k) => (
                 <li key={k.id}>
                   <Link
-                    href={`/umkm/toko-mandiri/${k.id}`}
+                    href={`/umkm/kemitraan/${k.id}?dari=toko-mandiri`}
                     className="flex min-h-18 items-center gap-3 rounded-2xl bg-white p-4 shadow-halus transition-shadow hover:shadow-sedang focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
                   >
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-aksen-lembut text-aksen-tua">

@@ -53,7 +53,7 @@ export function StrukNota({ nota, peran }: { nota: DataStruk; peran: PeranNota }
     <Kartu className="grid gap-4 lg:p-6 print:bg-white print:px-0 print:text-black print:shadow-none print:**:text-black">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] text-redup">Nota setoran</p>
+          <p className="text-[13px] text-redup">Nota kunjungan</p>
           <p className="text-lg font-bold">{nota.nomor}</p>
           <p className="text-sm text-redup">{tanggalPendek(nota.dihitungPada)}</p>
           {nota.versi > 1 && <p className="text-[13px] text-redup">Versi {nota.versi} · direvisi</p>}
@@ -80,25 +80,31 @@ export function StrukNota({ nota, peran }: { nota: DataStruk; peran: PeranNota }
             key={`${b.produkId}:${b.hargaJual}:${b.hargaSetor}`}
             className="grid gap-2 border-t border-garis pt-3 print:break-inside-avoid"
           >
-            {banyakProduk && <h2 className="text-base font-bold">{b.nama}</h2>}
+            <h2 className="text-base font-bold">{b.nama}</h2>
             <dl className="grid gap-1.5 text-sm">
-              <Baris label="Dititip">
+              {/* Keputusan 16 Des: Di rak, Laku, lalu Masih di rak / Dibawa pulang bila ada. Retur hanya
+                  ada pada data lama (isian tidak layak jual dihapus 15 Des). */}
+              <Baris label="Di rak">
                 {formatAngka.format(b.dititip)} {b.satuan}
               </Baris>
-              <Baris label="Sisa di rak">
-                {formatAngka.format(b.sisa)} {b.satuan}
+              <Baris label="Laku" tebal>
+                {formatAngka.format(b.terjual)} {b.satuan}
               </Baris>
-              <Baris label="Retur">
-                {formatAngka.format(b.retur)} {b.satuan}
-              </Baris>
+              {b.sisa > 0 && (
+                <Baris label="Masih di rak">
+                  {formatAngka.format(b.sisa)} {b.satuan}
+                </Baris>
+              )}
               {b.ditarik > 0 && (
-                <Baris label="Ditarik">
+                <Baris label="Dibawa pulang">
                   {formatAngka.format(b.ditarik)} {b.satuan}
                 </Baris>
               )}
-              <Baris label="Terjual" tebal>
-                {formatAngka.format(b.terjual)} {b.satuan}
-              </Baris>
+              {b.retur > 0 && (
+                <Baris label="Dibuang (data lama)">
+                  {formatAngka.format(b.retur)} {b.satuan}
+                </Baris>
+              )}
               <Baris label="Harga jual">{rupiah(b.hargaJual)}</Baris>
               <Baris label="Komisi toko">
                 {komisi.persen}% (−{rupiah(komisi.selisih)}/{b.satuan})

@@ -1,12 +1,12 @@
 -- Tes job harian: pengingat jatuh tempo, nota terlambat, pengingat dan lunas otomatis,
--- serta peringatan kedaluwarsa. Tanggal disimulasikan lewat parameter p_hari_ini.
+-- serta pengingat masa titip habis (alur v2). Tanggal disimulasikan lewat parameter p_hari_ini.
 -- Jalankan: npx supabase test db
 
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(25);
+select plan(27);
 
 -- Job membaca semua nota dan titipan di database, termasuk data lain seperti supabase/seed_ramai.sql.
 -- Agar angka yang dikembalikan job hanya berasal dari data uji di bawah, job dijalankan dulu untuk
@@ -186,15 +186,23 @@ select results_eq(
 -- Kedaluwarsa
 -- ---------------------------------------------------------------------------
 
-select is(privat.job_kedaluwarsa('2026-12-16'), 0, '16 Des: keripik (19 Des) belum masuk batas 2 hari');
-select is(privat.job_kedaluwarsa('2026-12-17'), 1, '17 Des: satu pengantaran hampir kedaluwarsa');
+-- Alur v2: pengingat masa titip habis. UMKM pada H-1 dan hari H, toko pada hari H.
+select is(privat.job_kedaluwarsa('2026-12-17'), 0, '17 Des: masa titip keripik (19 Des) belum H-1');
+select is(privat.job_kedaluwarsa('2026-12-18'), 1, '18 Des: H-1, pengingat ke UMKM');
 select results_eq(
-  $$ select pihak, judul, isi from notif_uji where jenis = 'kedaluwarsa' order by pihak $$,
-  $$ values ('toko', 'Titipan Dapur Bu Sri hampir kedaluwarsa', '8 Keripik Tempe kedaluwarsa 19 Des.'),
-            ('umkm', 'Produk hampir kedaluwarsa di Kedai Dimas', '8 Keripik Tempe kedaluwarsa 19 Des.') $$,
-  'peringatan ke UMKM dan toko; kue lapis yang sudah habis tidak disebut'
+  $$ select pihak, judul, isi from notif_uji where jenis = 'masa_titip_habis' order by pihak $$,
+  $$ values ('umkm', 'Besok ambil sisa di Kedai Dimas', 'Masa titip 8 Keripik Tempe habis 19 Des.') $$,
+  'H-1 hanya ke UMKM; kue lapis yang sudah habis tidak disebut'
 );
-select is(privat.job_kedaluwarsa('2026-12-18'), 0, 'peringatan kedaluwarsa tidak dikirim ulang');
+select is(privat.job_kedaluwarsa('2026-12-19'), 1, '19 Des: hari H');
+select results_eq(
+  $$ select pihak, judul from notif_uji where jenis = 'masa_titip_habis' order by pihak, judul $$,
+  $$ values ('toko', 'Dapur Bu Sri mengambil sisa hari ini'),
+            ('umkm', 'Besok ambil sisa di Kedai Dimas'),
+            ('umkm', 'Hari ini ambil sisa di Kedai Dimas') $$,
+  'hari H ke UMKM dan toko'
+);
+select is(privat.job_kedaluwarsa('2026-12-19'), 0, 'pengingat masa titip tidak dikirim ulang');
 
 -- ---------------------------------------------------------------------------
 -- Jadwal dan hak akses

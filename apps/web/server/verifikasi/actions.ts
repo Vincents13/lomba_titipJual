@@ -6,7 +6,17 @@ import { wajibMasuk } from "@/server/auth/sesi";
 import { hapusFoto, periksaFoto, unggahFoto } from "@/server/storage/foto";
 import { buatKlienServer } from "@/server/supabase/server";
 
-export type HasilVerifikasi = { pesan?: string; galatKtp?: string; galatSetuju?: string; berhasil?: boolean };
+export type HasilVerifikasi = {
+  pesan?: string; galatKtp?: string; galatSetuju?: string; galatNik?: string; galatNama?: string; berhasil?: boolean;
+  nilai?: { nik: string; namaKtp: string };
+};
+
+// Pemeriksaan bentuk NIK yang sama dengan database: 16 angka, kode provinsi 11–94, bukan angka kembar.
+function nikValid(nik: string) {
+  if (!/^\d{16}$/.test(nik) || /^(\d)\1{15}$/.test(nik)) return false;
+  const prov = Number(nik.slice(0, 2));
+  return prov >= 11 && prov <= 94;
+}
 
 // Pengguna mengunggah foto KTP ke bucket privat, lalu mengajukan verifikasi.
 // Bila pengajuan ditolak database, foto yang baru diunggah langsung dihapus lagi.
@@ -15,20 +25,27 @@ export async function ajukanVerifikasi(_s: HasilVerifikasi, form: FormData): Pro
   if (!pengguna.peran) return { pesan: "Lengkapi profil usaha atau toko dulu." };
 
   const setuju = form.get("setuju") === "1";
+  const nik = String(form.get("nik") ?? "").replace(/\D/g, "");
+  const namaKtp = String(form.get("namaKtp") ?? "").trim().replace(/\s+/g, " ").slice(0, 100);
+  const nilai = { nik, namaKtp };
   const foto = await periksaFoto(form.get("ktp"));
   const galatKtp =
     foto.status === "kosong" ? "Pilih atau foto KTP-mu." : foto.status === "galat" ? foto.galat : undefined;
   const galatSetuju = setuju ? undefined : "Centang persetujuan pemeriksaan KTP.";
-  if (galatKtp || galatSetuju || foto.status !== "ok") return { galatKtp, galatSetuju };
+  const galatNik = nikValid(nik) ? undefined : "NIK harus 16 angka sesuai KTP.";
+  const galatNama = namaKtp.length >= 2 ? undefined : "Tulis nama lengkap sesuai KTP.";
+  if (galatKtp || galatSetuju || galatNik || galatNama || foto.status !== "ok") {
+    return { galatKtp, galatSetuju, galatNik, galatNama, nilai };
+  }
 
   const db = await buatKlienServer();
   const jalur = await unggahFoto(db, "ktp", pengguna.id, foto);
   if (!jalur) return { pesan: "Foto KTP gagal diunggah. Periksa sinyal, lalu coba lagi." };
 
-  const { error } = await db.rpc("ajukan_verifikasi", { p_ktp_path: jalur });
+  const { error } = await db.rpc("ajukan_verifikasi", { p_ktp_path: jalur, p_nik: nik, p_nama_ktp: namaKtp });
   if (error) {
     await hapusFoto(db, "ktp", jalur);
-    return { pesan: pesanDariRpc(error, "Pengajuan gagal dikirim. Coba lagi.") };
+    return { pesan: pesanDariRpc(error, "Pengajuan gagal dikirim. Coba lagi."), nilai };
   }
 
   revalidatePath(`/${pengguna.peran}/akun`, "layout");

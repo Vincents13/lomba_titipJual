@@ -6,11 +6,14 @@ import { Ikon } from "@/components/ui/ikon";
 import { kelasTombol } from "@/components/ui/gaya";
 import { rupiah } from "@/lib/format/angka";
 import { LABEL_KATEGORI_PRODUK } from "@/lib/profil/pilihan";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Produk saya · TitipJual" };
 export default async function ProdukPage() {
   const produk = await daftarProdukSaya();
   const tambah = <Link className={kelasTombol("utama", true)} href="/umkm/akun/produk/tambah"><Ikon nama="tambah"/>Tambah produk</Link>;
   return <main className="mx-auto grid max-w-5xl gap-4 px-4 py-6 lg:px-8">
-    <Link href="/umkm/akun" className="text-sm font-semibold text-aksen-tua">← Akun saya</Link>
+    <Link href="/umkm/akun" className="text-sm font-semibold text-aksen-tua lg:hidden">← Akun saya</Link>
     <header><p className="text-sm text-redup">{produk.filter(p=>p.aktif).length} produk aktif</p><h1 className="text-2xl font-bold">Produk saya</h1></header>
     {produk.length === 0 ? <KeadaanKosong ikon="paket" judul="Belum ada produk" deskripsi="Tambahkan produk untuk mulai mencari toko." aksi={tambah}/> : <>
       <div className="grid gap-3 xl:grid-cols-2">{produk.map(p => <Link key={p.id} href={`/umkm/akun/produk/${p.id}`}><Kartu className="flex items-center gap-3 hover:ring-1 hover:ring-aksen">

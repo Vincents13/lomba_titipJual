@@ -6,7 +6,7 @@
 -- Kata sandi demo di bawah dibagikan kepada juri lewat berkas pengumpulan, jadi bukan rahasia.
 -- Email dan kata sandi akun demo dikunci dari perubahan lewat aplikasi (migrasi mode_demo).
 --
--- Pengantaran, nota, dan pembayaran contoh ditambahkan setelah RPC jalur nota tersedia.
+-- Alur v2: titipan pertama ke Kedai Dimas sudah diterima; Warung Bu Yani dicatat sebagai toko mandiri.
 
 do $seed$
 declare
@@ -14,7 +14,6 @@ declare
   v_umkm constant uuid := '7d7d0000-0000-4000-8000-000000000001';
   v_toko constant uuid := '7d7d0000-0000-4000-8000-000000000002';
   v_kemitraan uuid;
-  v_kontrak uuid;
 begin
   if exists (select 1 from auth.users where id in (v_umkm, v_toko)) then
     raise notice 'Akun demo sudah ada, seed dilewati.';
@@ -55,7 +54,8 @@ begin
   perform public.buat_produk('Keripik Tempe', 'camilan', 12000, 9600, 60, 6500);
   perform public.buat_produk('Rempeyek Kacang', 'camilan', 10000, 8000, 30, 5200);
 
-  -- Profil toko dan aturan menerima titipan.
+  -- Profil toko dan syarat titip (alur v2): komisi minimal 20%, lama titip 7 hari,
+  -- bayar mingguan setiap Jumat, buka Senin-Sabtu.
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_toko, 'role', 'authenticated')::text, true);
   perform public.simpan_profil_toko('Kedai Dimas', 'kafe', 'Jl. Gubeng Kertajaya 12', 'Gubeng', 'Surabaya',
                                     '{camilan,kue_kering,minuman}', -7.2790, 112.7520,
@@ -63,25 +63,33 @@ begin
   update public.toko
      set jam_buka = '08.00–22.00',
          tipe_pengunjung = '{mahasiswa,pekerja_kantor}',
-         aturan_retur = 'Barang rusak atau kedaluwarsa dikembalikan ke UMKM saat kunjungan.',
-         deskripsi = 'Kafe kecil dekat kampus, ramai mahasiswa sore hingga malam.'
+         aturan_retur = 'Semua barang yang tidak laku dibawa pulang setiap kunjungan.',
+         deskripsi = 'Kafe kecil dekat kampus, ramai mahasiswa sore hingga malam.',
+         menerima_titipan = true,
+         hari_buka = '{1,2,3,4,5,6}'
    where id = v_toko;
 
-  -- Bu Sri mengajukan titip, Dimas menyetujui.
+  -- Titipan pertama Bu Sri ke Kedai Dimas (lama titip 7 hari, bayar mingguan tiap Jumat), lalu diterima toko.
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_umkm, 'role', 'authenticated')::text, true);
-  v_kemitraan := public.ajukan_kemitraan(
+  v_kemitraan := public.kirim_titipan(
     v_toko,
-    (select jsonb_agg(jsonb_build_object('produk_id', id, 'harga_jual', harga_jual,
-                                         'harga_setor', harga_setor_standar) order by nama)
+    (select jsonb_agg(jsonb_build_object('produk_id', id, 'jumlah', 20, 'harga_setor', harga_setor_standar) order by nama)
        from public.produk where umkm_id = v_umkm),
-    'h_plus', 7, null, null, null,
-    'Halo Mas Dimas, saya Sri dari Dapur Bu Sri. Saya ingin menitipkan keripik tempe dan rempeyek di kedai.');
+    null, null, null, 'Raknya di dekat kasir ya, Mas.', gen_random_uuid(), 7, 'mingguan', 5);
 
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_toko, 'role', 'authenticated')::text, true);
-  select id into v_kontrak from public.kontrak where kemitraan_id = v_kemitraan and versi = 1;
-  perform public.setujui_kontrak(v_kontrak);
-  insert into public.pesan (kemitraan_id, pengirim_id, isi)
-  values (v_kemitraan, v_toko, 'Siap Bu Sri, raknya di dekat kasir ya. Antar Senin pagi bisa?');
+  perform public.terima_titipan(v_kemitraan);
+
+  -- Warung Bu Yani: toko mandiri (tanpa akun), dicatat sendiri oleh Bu Sri. Lama titip 3 hari.
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_umkm, 'role', 'authenticated')::text, true);
+  v_kemitraan := public.tambah_toko_mandiri(
+    'Warung Bu Yani', 'Bu Yani', null, 'Jl. Rungkut Asri 3', -7.3310, 112.7745,
+    'Warung kelontong depan musala.', 3);
+  perform public.antar_toko_mandiri(
+    v_kemitraan,
+    (select jsonb_agg(jsonb_build_object('produk_id', id, 'jumlah', 10, 'harga_setor', harga_setor_standar) order by nama)
+       from public.produk where umkm_id = v_umkm),
+    null, null, null, null, gen_random_uuid());
 
   perform set_config('request.jwt.claims', '', true);
 

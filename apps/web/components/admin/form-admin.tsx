@@ -118,7 +118,7 @@ export function FormPengaturan({ def, nilai }: { def: DefinisiPengaturan; nilai:
         {def.jenis === "angka" && (
           <>
             {/* kelasMasukan memakai w-full, jadi lebar dibatasi pembungkus. */}
-            <div className="w-24 shrink-0">
+            <div className={def.satuan === "rupiah" ? "w-40 shrink-0" : "w-24 shrink-0"}>
               <input
                 id={id}
                 name="nilai"

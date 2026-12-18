@@ -1,16 +1,7 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { HalamanUbahKontrak } from "@/components/kemitraan/halaman-ubah";
-import { wajibPeran } from "@/server/auth/sesi";
-import { ambilDetailKemitraan, produkAktifUmkm } from "@/server/kemitraan/queries";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Usulkan perubahan · TitipJual" };
-
-export default async function HalamanUbahKontrakUmkm({ params }: { params: Promise<{ id: string }> }) {
-  const pengguna = await wajibPeran("umkm");
+// Alur v2: tidak ada usulan perubahan kontrak. Toko mengubah komisi dan kategori di /toko/profil.
+export default async function Alihkan({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const detail = await ambilDetailKemitraan(id);
-  if (!detail || detail.umkmId !== pengguna.id) notFound();
-
-  return <HalamanUbahKontrak detail={detail} pengguna={pengguna} produkAktif={await produkAktifUmkm(detail.umkmId)} />;
+  redirect(`/umkm/kemitraan/${encodeURIComponent(id)}`);
 }
