@@ -7,13 +7,13 @@ import { SimulasiUntung } from "@/components/landing/simulasi-untung";
 
 const MASALAH: { ikon: NamaIkon; judul: string; isi: string }[] = [
   { ikon: "target", judul: "Sulit cari toko", isi: "Peluang titip tersebar dan sulit dibandingkan." },
-  { ikon: "alatMakan", judul: "Kesepakatan cuma lisan", isi: "Harga setor, jadwal bayar, dan retur mudah terlupa." },
+  { ikon: "alatMakan", judul: "Kesepakatan cuma lisan", isi: "Harga setor, jadwal bayar, dan sisa barang mudah terlupa." },
   { ikon: "surat", judul: "Catatan berantakan", isi: "Sisa, nota, dan pembayaran tersimpan di banyak tempat." },
 ];
 const TAHAP: typeof MASALAH = [
   { ikon: "pin", judul: "Temukan", isi: "Cari toko yang cocok dengan produk dan jarak aman." },
-  { ikon: "centang", judul: "Titip", isi: "Lihat syarat toko, isi harga setor, lalu kirim titipan." },
-  { ikon: "surat", judul: "Kunjungi", isi: "Hitung yang kembali, toko mengonfirmasi dan membayar." },
+  { ikon: "centang", judul: "Titip", isi: "Pilih toko yang komisinya cocok, isi jumlah barang, lalu kirim titipan." },
+  { ikon: "surat", judul: "Kunjungi", isi: "Hitung yang laku, sisanya boleh tetap di rak. Toko mengonfirmasi dan membayar." },
   { ikon: "lencana", judul: "Untung", isi: "Laporan laba dan penilaian dari data titipan nyata." },
 ];
 const JUDUL_KECIL = "text-xs font-bold tracking-wider text-terra-800 uppercase";
@@ -70,7 +70,7 @@ export default function Home() {
           <div>
             <p className={JUDUL_KECIL}>TitipJual untuk UMKM makanan &amp; toko lokal</p>
             <h1 className="mt-3 text-4xl leading-tight font-extrabold tracking-tight lg:text-5xl">Titip jual makanan jadi rapi, toko baru jadi dekat</h1>
-            <p className="mt-5 max-w-lg leading-7 text-redup">Temukan toko, sepakati aturan, catat titipan, dan rapikan setoran dalam satu alur yang mudah dipahami.</p>
+            <p className="mt-5 max-w-lg leading-7 text-redup">Temukan toko, titipkan produk, catat kunjungan, dan rapikan setoran dalam satu alur yang mudah dipahami.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/daftar" className={kelasTombol()}><Ikon nama="tas" /> Daftar</Link>
               <Link href="/jelajah" className={kelasTombol("garis")}>Lihat toko dan produk</Link>
@@ -107,7 +107,7 @@ export default function Home() {
         </section>
         <p className="mb-10 rounded-xl bg-krem p-3 text-xs text-redup">Nama toko dan angka pada ilustrasi halaman ini adalah data contoh.</p>
       </main>
-      <footer className="bg-tinta text-white"><div className="mx-auto grid max-w-6xl gap-6 px-5 py-9 sm:grid-cols-2 lg:px-8"><div><div className="flex items-center gap-2 font-extrabold"><span className="rounded-lg bg-terra-600 p-2"><Ikon nama="tas" /></span>TitipJual</div><p className="mt-3 text-sm text-white/75">Kerja sama titip jual yang lebih jelas untuk dapur, warung, dan rak lokal.</p></div><nav className="flex flex-wrap items-start gap-5 text-sm sm:justify-end" aria-label="Navigasi footer"><Link href="/jelajah" className="hover:underline">Jelajah</Link><Link href="/masuk" className="hover:underline">Masuk</Link><a href="#cara-kerja" className="hover:underline">Cara kerja</a><a href="#simulasi" className="hover:underline">Simulasi untung</a></nav></div></footer>
+      <footer className="bg-tinta text-white"><div className="mx-auto grid max-w-6xl gap-6 px-5 py-9 sm:grid-cols-2 lg:px-8"><div><div className="flex items-center gap-2 font-extrabold"><span className="rounded-lg bg-terra-600 p-2"><Ikon nama="tas" /></span>TitipJual</div><p className="mt-3 text-sm text-white/75">Kerja sama titip jual yang lebih jelas untuk dapur, warung, dan rak lokal.</p></div><nav className="flex flex-wrap items-start gap-5 text-sm sm:justify-end" aria-label="Navigasi footer"><Link href="/jelajah" className="hover:underline">Jelajah</Link><Link href="/masuk" className="hover:underline">Masuk</Link><a href="#cara-kerja" className="hover:underline">Cara kerja</a><a href="#simulasi" className="hover:underline">Simulasi untung</a><Link href="/bantuan" className="hover:underline">Pusat bantuan</Link><Link href="/privasi" className="hover:underline">Kebijakan Privasi</Link><Link href="/syarat" className="hover:underline">Syarat Layanan</Link></nav></div></footer>
     </div>
   );
 }

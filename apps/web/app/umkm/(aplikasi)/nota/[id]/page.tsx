@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { bacaAsal, tautanAsal } from "@/lib/navigasi/asal";
 import { notFound } from "next/navigation";
 import { TautanKembali } from "@/components/kemitraan/rincian-kontrak";
 import { AksiNotaUmkm } from "@/components/nota/aksi-nota-umkm";
@@ -7,7 +8,7 @@ import { RiwayatNota } from "@/components/nota/riwayat-nota";
 import { StrukNota } from "@/components/nota/struk-nota";
 import { TataLetakNota } from "@/components/nota/tata-letak-nota";
 import { KakiCetak, KopCetak } from "@/components/nota/tombol-cetak";
-import { Pesan } from "@/components/ui/pesan";
+import { PesanSekali } from "@/components/ui/pesan-sekali";
 import { adalahUuid } from "@/lib/kemitraan/skema";
 import { ambilNota } from "@/server/nota/queries";
 import { ambilInfoBagikan } from "@/server/tautan/queries";
@@ -25,9 +26,10 @@ export default async function HalamanNotaUmkm({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ terkirim?: string | string[]; direvisi?: string | string[] }>;
+  searchParams: Promise<{ terkirim?: string | string[]; direvisi?: string | string[]; dari?: string | string[] }>;
 }) {
-  const [{ id }, { terkirim, direvisi }] = await Promise.all([params, searchParams]);
+  const [{ id }, { terkirim, direvisi, dari }] = await Promise.all([params, searchParams]);
+  const kembali = tautanAsal("umkm", bacaAsal(dari), "riwayat");
   if (!adalahUuid(id)) notFound();
   const nota = await ambilNota("umkm", id);
   if (!nota) notFound();
@@ -41,7 +43,7 @@ export default async function HalamanNotaUmkm({
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 pt-3 lg:px-8 lg:pt-6 lg:pb-10 print:max-w-none print:gap-3 print:p-0">
       <KopCetak />
       <div className="contents print:hidden">
-        <TautanKembali href="/umkm/riwayat?tab=penjualan">Riwayat</TautanKembali>
+        <TautanKembali href={kembali.href}>{kembali.label}</TautanKembali>
       </div>
       <header className="print:hidden">
         <p className="text-[13px] font-bold text-aksen-tua">Rincian transaksi</p>
@@ -49,16 +51,16 @@ export default async function HalamanNotaUmkm({
       </header>
 
       {terkirim === "1" && (
-        <Pesan jenis="sukses" className="print:hidden">
+        <PesanSekali hapus={["terkirim"]}>
           {nota.status === "menunggu_konfirmasi"
             ? `Kunjungan tersimpan dan dikirim ke ${nota.namaToko} untuk dikonfirmasi.`
             : `Kunjungan ke ${nota.namaToko} tersimpan dan masuk tagihan.`}
-        </Pesan>
+        </PesanSekali>
       )}
       {typeof direvisi === "string" && /^\d{1,4}$/.test(direvisi) && (
-        <Pesan jenis="sukses" className="print:hidden">
+        <PesanSekali hapus={["direvisi"]}>
           Revisi versi {direvisi} terkirim ke {nota.namaToko} untuk dikonfirmasi.
-        </Pesan>
+        </PesanSekali>
       )}
 
       <TataLetakNota

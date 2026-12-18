@@ -4,6 +4,9 @@ import { Ikon } from "@/components/ui/ikon";
 import { definisiPengaturan } from "@/lib/admin/pengaturan";
 import { tanggalJam } from "@/lib/format/tanggal";
 import { antreanAdmin, ringkasanAdmin } from "@/server/admin/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Ringkasan · Panel admin · TitipJual" };
 
 export default async function RingkasanAdmin() {
   const [antrean, ringkasan] = await Promise.all([antreanAdmin(), ringkasanAdmin()]);

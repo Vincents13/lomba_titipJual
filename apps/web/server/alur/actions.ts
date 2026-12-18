@@ -7,6 +7,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adalahUuid } from "@/lib/kemitraan/skema";
+import { bacaAsal } from "@/lib/navigasi/asal";
 import { wajibPeran } from "@/server/auth/sesi";
 import { buatKlienServer } from "@/server/supabase/server";
 import { bacaLokasi, bilanganBulat, kosong, PESAN_GAGAL, pesanDariDatabase, teks } from "@/server/alur/umum";
@@ -119,7 +120,8 @@ export async function terimaTitipan(_s: HasilAksi, formData: FormData): Promise<
   const { error } = await db.rpc("terima_titipan", { p_kemitraan_id: id });
   if (error) return { pesan: pesanDariDatabase(error) };
   revalidatePath("/toko", "layout");
-  return { berhasil: true, pesan: "Titipan diterima. Titipan berikutnya dari UMKM ini langsung tercatat." };
+  // Kartu titipan hilang dari Beranda setelah dijawab, jadi pesan hasilnya dibawa lewat alamat.
+  redirect("/toko?titipan=diterima");
 }
 
 export async function tolakTitipan(_s: HasilAksi, formData: FormData): Promise<HasilAksi> {
@@ -133,7 +135,7 @@ export async function tolakTitipan(_s: HasilAksi, formData: FormData): Promise<H
   });
   if (error) return { pesan: pesanDariDatabase(error) };
   revalidatePath("/toko", "layout");
-  return { berhasil: true, pesan: "Titipan ditolak. UMKM sudah diberi tahu." };
+  redirect("/toko?titipan=ditolak");
 }
 
 // ---------------------------------------------------------------------------
@@ -194,7 +196,8 @@ export async function catatKunjungan(_s: HasilAksi, formData: FormData): Promise
   if (error || !data) return { pesan: error ? pesanDariDatabase(error) : PESAN_GAGAL };
 
   revalidatePath("/umkm", "layout");
-  redirect(`/umkm/nota/${data}?terkirim=1`);
+  const asal = bacaAsal(formData.get("dari"));
+  redirect(`/umkm/nota/${data}?terkirim=1${asal ? `&dari=${asal}` : ""}`);
 }
 
 export async function revisiKunjungan(_s: HasilAksi, formData: FormData): Promise<HasilAksi> {

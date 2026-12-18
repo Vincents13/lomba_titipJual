@@ -14,10 +14,11 @@ import { simpanProfilUmkm, ubahProfilUmkm } from "@/server/profil/actions";
 type Props = {
   awal: Partial<Record<KolomProfilUmkm, string>>;
   adaLokasi: boolean;
+  titikAwal?: { lat: number; lng: number } | null;
   edit?: boolean;
 };
 
-export function FormProfilUmkm({ awal, adaLokasi, edit = false }: Props) {
+export function FormProfilUmkm({ awal, adaLokasi, titikAwal = null, edit = false }: Props) {
   const [status, aksi] = useActionState<StatusForm<KolomProfilUmkm>, FormData>(edit ? ubahProfilUmkm : simpanProfilUmkm, {});
   const g = status.galat ?? {};
   const n = status.nilai ?? awal;
@@ -45,8 +46,10 @@ export function FormProfilUmkm({ awal, adaLokasi, edit = false }: Props) {
   return (
     <form action={aksi} className="flex flex-1 flex-col" noValidate>
       <IsiLangkah>
-        <div key={JSON.stringify(n)} className="grid gap-4">
-          <Kolom id="namaUsaha" label="Nama usaha" galat={g.namaUsaha}>
+        <div className="grid gap-4">
+          {/* Hanya nama usaha yang dibuat ulang saat form gagal dikirim. Peta sengaja di luar key
+              agar pin yang sudah digeser tidak kembali ke GPS dan alamat tidak tertimpa. */}
+          <Kolom key={JSON.stringify(n)} id="namaUsaha" label="Nama usaha" galat={g.namaUsaha}>
             <Masukan
               {...keteranganKolom("namaUsaha", g.namaUsaha)}
               name="namaUsaha"
@@ -62,6 +65,7 @@ export function FormProfilUmkm({ awal, adaLokasi, edit = false }: Props) {
             judul="Lokasi usaha"
             keterangan="Alamat, kelurahan, dan kota terisi otomatis dari pin. Yang tampil ke toko hanya kelurahan."
             sudahAda={adaLokasi}
+            awal={titikAwal}
             galat={g.lat ?? g.lng}
             onPilih={isiWilayah}
           />

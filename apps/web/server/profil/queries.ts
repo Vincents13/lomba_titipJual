@@ -25,6 +25,7 @@ export const ambilProfilUmkm = cache(async (penggunaId: string) => {
     kota: data.kota as string,
     rentangOmzet: (privat?.rentang_omzet as string | undefined) ?? "",
     adaLokasi: privat?.lokasi != null,
+    titik: titikDariEwkb(privat?.lokasi),
   };
 });
 

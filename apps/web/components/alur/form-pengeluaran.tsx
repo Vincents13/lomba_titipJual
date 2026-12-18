@@ -12,10 +12,15 @@ export function FormPengeluaran({ peran, hariIni }: { peran: "umkm" | "toko"; ha
   const [kategori, setKategori] = useState<KategoriPengeluaran>("transport");
   const [jumlah, setJumlah] = useState(0);
   const form = useRef<HTMLFormElement>(null);
+  // Pesan berhasil hilang sendiri setelah 4 detik, supaya tidak tertinggal saat pengeluaran dihapus.
+  const [tampilPesan, setTampilPesan] = useState(false);
   useEffect(() => {
+    setTampilPesan(Boolean(hasil.pesan));
     if (hasil.berhasil) {
       setJumlah(0);
       form.current?.reset();
+      const t = setTimeout(() => setTampilPesan(false), 4000);
+      return () => clearTimeout(t);
     }
   }, [hasil]);
 
@@ -47,7 +52,7 @@ export function FormPengeluaran({ peran, hariIni }: { peran: "umkm" | "toko"; ha
         <input id="catatan-biaya" name="catatan" maxLength={200} required={kategori === "lainnya"}
           className="h-12 rounded-xl border border-garis-isian bg-white px-3" />
       </div>
-      {hasil.pesan && <Pesan jenis={hasil.berhasil ? "sukses" : "galat"}>{hasil.pesan}</Pesan>}
+      {tampilPesan && hasil.pesan && <Pesan jenis={hasil.berhasil ? "sukses" : "galat"}>{hasil.pesan}</Pesan>}
       <button className={kelasTombol("utama", true)} disabled={sibuk || jumlah < 1}>Simpan pengeluaran</button>
     </form>
   );

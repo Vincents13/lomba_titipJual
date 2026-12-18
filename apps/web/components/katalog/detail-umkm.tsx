@@ -69,7 +69,7 @@ export async function IsiDetailUmkm({ id, lapor, kembali, bungkus }: {
             {p.deskripsi && <p className="text-sm text-redup">{p.deskripsi}</p>}
             <NilaiProduk nilai={p.nilai} />
             {pengguna?.peran === "toko" && (
-              <AjakTitip umkmId={id} produkId={p.id} namaUmkm={u.nama_usaha} hubungan={hubungan} menerimaTitipan={menerima} />
+              <AjakTitip umkmId={id} produkId={p.id} namaUmkm={u.nama_usaha} namaProduk={p.nama} hubungan={hubungan} menerimaTitipan={menerima} />
             )}
           </li>
         ))}

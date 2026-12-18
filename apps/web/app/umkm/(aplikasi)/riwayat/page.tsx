@@ -4,6 +4,9 @@ import { rentangKustom } from "@/lib/laporan/akuntansi";
 import { hariIniWib } from "@/server/alur/umum";
 import { RiwayatBiaya, RiwayatKunjungan, RiwayatPembayaran, RiwayatPengantaran } from "@/components/alur/riwayat";
 import { riwayatBiaya, riwayatKunjungan, riwayatPembayaran, riwayatPengantaran } from "@/server/alur/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Riwayat · TitipJual" };
 
 const TAB = [
   { nilai: "pengantaran", label: "Pengantaran" },

@@ -9,6 +9,9 @@ import { adalahUuid } from "@/lib/kemitraan/skema";
 import { ambilFormRevisi } from "@/server/nota/queries";
 import { hariIniWib } from "@/server/alur/umum";
 import type { ProdukRak } from "@/server/alur/titip";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Revisi hitungan · TitipJual" };
 
 // Revisi kunjungan (SERAH-TERIMA alur G): toko menulis "ada yang tidak sesuai", UMKM memperbaiki
 // jumlah masih di rak dan dibawa pulang, lalu toko mengonfirmasi lagi.

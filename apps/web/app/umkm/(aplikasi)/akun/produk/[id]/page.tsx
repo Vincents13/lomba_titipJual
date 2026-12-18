@@ -4,6 +4,9 @@ import { GaleriProduk } from "@/components/alur/galeri-toko";
 import { FormProduk } from "@/components/produk/form-produk";
 import { daftarProdukSaya } from "@/server/produk/queries";
 import { buatKlienServer } from "@/server/supabase/server";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Ubah produk · TitipJual" };
 
 export default async function UbahProduk({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

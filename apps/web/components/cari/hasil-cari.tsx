@@ -43,15 +43,21 @@ export function HasilCari({ toko, pusat, radius, produk, kueri }: Props) {
       )}
 
       {pilihan.length > 0 && (
-        <section aria-label="Pilihan perbandingan" className="flex flex-wrap items-center gap-2 rounded-2xl bg-hijau-lembut p-3">
+        // Lengket di bawah kepala aplikasi supaya tetap terlihat saat menggulir daftar toko.
+        <section aria-label="Pilihan perbandingan" className="sticky top-20 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-hijau-lembut p-3 shadow-angkat">
           <p className="text-sm font-semibold text-hijau-tua">{pilihan.length}/3 dipilih</p>
-          <button type="button" className={kelasTombol("utama", false, "min-h-10 px-4 text-sm")} disabled={pilihan.length < 2} onClick={() => setBandingkan((v) => !v)}>
+          <button type="button" className={kelasTombol("utama", false, "min-h-10 px-4 text-sm")} disabled={pilihan.length < 2} onClick={() => {
+            const buka = !bandingkan;
+            setBandingkan(buka);
+            // Tabel perbandingan muncul di atas daftar; gulir ke sana bila tombol ditekan dari bawah.
+            if (buka) requestAnimationFrame(() => document.getElementById("tabel-bandingkan")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+          }}>
             {bandingkan && pilihan.length >= 2 ? "Tutup perbandingan" : "Bandingkan"}
           </button>
           <button type="button" className={kelasTombol("teks", false, "min-h-10 text-sm")} onClick={() => { setDipilih([]); setBandingkan(false); }}>Hapus pilihan</button>
         </section>
       )}
-      {bandingkan && pilihan.length >= 2 && <BandingkanToko toko={pilihan} produk={produk} kueri={kueri} />}
+      {bandingkan && pilihan.length >= 2 && <div id="tabel-bandingkan" className="scroll-mt-40"><BandingkanToko toko={pilihan} produk={produk} kueri={kueri} /></div>}
 
       <div className="grid items-start gap-4">
         <div className={mode === "daftar" ? "" : "hidden"}>

@@ -45,7 +45,7 @@ export default async function CariProduk({ searchParams }: { searchParams: Promi
         <p className="max-w-[62ch] text-sm text-redup">Temukan produk untuk rak tokomu. Tekan Ajak titip, lalu UMKM-nya bisa langsung menitipkan ke tokomu.</p>
       </header>
       {!tokoSaya?.menerima_titipan && (
-        <p className="rounded-2xl bg-tunggu-latar p-4 text-sm text-tunggu">Tokomu sedang tidak menerima titipan, jadi ajakan belum bisa dikirim. Nyalakan di <Link href="/toko/profil" className="font-semibold underline">Profil toko</Link>.</p>
+        <p className="rounded-2xl bg-tunggu-latar p-4 text-sm text-tunggu">Tokomu sedang tidak menerima titipan, jadi ajakan belum bisa dikirim. Nyalakan di <Link href="/toko/profil?dari=cari" className="font-semibold underline">Profil toko</Link>.</p>
       )}
 
       <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -67,7 +67,7 @@ export default async function CariProduk({ searchParams }: { searchParams: Promi
               {produk.map((p) => (
                 <KartuProduk key={p.id} p={p} href={`/toko/cari/${p.umkm_id}${kueri ? `?dari=${encodeURIComponent(kueri)}` : ""}#produk-${p.id}`}
                   tambahan={<p className="text-[13px] text-hijau-tua">Bagian toko ±<strong className="tabular-nums">{rupiah(p.harga_jual - p.harga_setor_standar)}</strong></p>}
-                  aksi={<AjakTitip umkmId={p.umkm_id} produkId={p.id} namaUmkm={p.umkm.nama_usaha} hubungan={hubungan.get(p.umkm_id)} menerimaTitipan={tokoSaya?.menerima_titipan ?? false} />} />
+                  aksi={<AjakTitip umkmId={p.umkm_id} produkId={p.id} namaUmkm={p.umkm.nama_usaha} namaProduk={p.nama} hubungan={hubungan.get(p.umkm_id)} menerimaTitipan={tokoSaya?.menerima_titipan ?? false} />} />
               ))}
             </div>
           )}

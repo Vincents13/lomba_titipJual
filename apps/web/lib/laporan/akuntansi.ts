@@ -6,7 +6,9 @@ export type BarisKunjungan = {
   produk: string;
   tokoKey: string;
   toko: string;
-  diantar: number;
+  // Barang yang selesai dihitung pada kunjungan ini: laku + dibawa pulang + dibuang (data lama).
+  // Barang yang masih di rak belum dihitung, supaya tidak terhitung dua kali di kunjungan berikutnya.
+  selesai: number;
   laku: number;
   dibuang: number;
   hargaJual: number;
@@ -18,7 +20,7 @@ export type BarisKunjungan = {
 export type RingkasPer = {
   key: string;
   nama: string;
-  diantar: number;
+  selesai: number;
   laku: number;
   persen: number;
   pendapatan: number;
@@ -32,7 +34,7 @@ export type LaporanUmkm = {
   rugiDibuang: number;
   pengeluaran: number;
   labaBersih: number;
-  diantar: number;
+  selesai: number;
   laku: number;
   persenLaku: number;
   modalKosong: boolean;
@@ -40,37 +42,43 @@ export type LaporanUmkm = {
   perToko: RingkasPer[];
 };
 
-function persen(laku: number, diantar: number) {
-  return diantar > 0 ? Math.round((laku / diantar) * 100) : 0;
+// Persen laku = laku ÷ barang yang selesai dihitung. Contoh: 31 Keripik di rak, laku 19, 12 masih
+// di rak → 19 dari 19 selesai (100%), bukan 19 dari 31. Sisa 12 ikut dihitung di kunjungan berikutnya.
+export function selesaiDihitung(b: { laku: number; retur: number; ditarik: number }) {
+  return b.laku + b.retur + b.ditarik;
+}
+
+function persen(laku: number, selesai: number) {
+  return selesai > 0 ? Math.round((laku / selesai) * 100) : 0;
 }
 
 function kelompok(baris: BarisKunjungan[], kunci: (b: BarisKunjungan) => [string, string]): RingkasPer[] {
   const peta = new Map<string, RingkasPer>();
   for (const b of baris) {
     const [key, nama] = kunci(b);
-    const r = peta.get(key) ?? { key, nama, diantar: 0, laku: 0, persen: 0, pendapatan: 0, laba: 0 };
-    r.diantar += b.diantar;
+    const r = peta.get(key) ?? { key, nama, selesai: 0, laku: 0, persen: 0, pendapatan: 0, laba: 0 };
+    r.selesai += b.selesai;
     r.laku += b.laku;
     r.pendapatan += b.laku * b.hargaSetor;
     r.laba += b.laku * b.hargaSetor - b.laku * (b.modal ?? 0) - b.dibuang * (b.modal ?? 0);
     peta.set(key, r);
   }
   return [...peta.values()]
-    .map((r) => ({ ...r, persen: persen(r.laku, r.diantar) }))
+    .map((r) => ({ ...r, persen: persen(r.laku, r.selesai) }))
     .sort((a, b) => b.pendapatan - a.pendapatan || a.nama.localeCompare(b.nama));
 }
 
 // Pendapatan = Σ laku × harga setor. HPP = Σ laku × modal. Rugi dibuang = Σ dibuang × modal.
 // Laba bersih = pendapatan − HPP − rugi dibuang − pengeluaran.
 export function laporanUmkm(baris: BarisKunjungan[], pengeluaran: number): LaporanUmkm {
-  let pendapatan = 0, hpp = 0, rugiDibuang = 0, diantar = 0, laku = 0;
+  let pendapatan = 0, hpp = 0, rugiDibuang = 0, selesai = 0, laku = 0;
   let modalKosong = false;
   for (const b of baris) {
     pendapatan += b.laku * b.hargaSetor;
     if (b.modal === null) modalKosong = true;
     hpp += b.laku * (b.modal ?? 0);
     rugiDibuang += b.dibuang * (b.modal ?? 0);
-    diantar += b.diantar;
+    selesai += b.selesai;
     laku += b.laku;
   }
   const labaKotor = pendapatan - hpp;
@@ -81,9 +89,9 @@ export function laporanUmkm(baris: BarisKunjungan[], pengeluaran: number): Lapor
     rugiDibuang,
     pengeluaran,
     labaBersih: labaKotor - rugiDibuang - pengeluaran,
-    diantar,
+    selesai,
     laku,
-    persenLaku: persen(laku, diantar),
+    persenLaku: persen(laku, selesai),
     modalKosong,
     perProduk: kelompok(baris, (b) => [b.produkId, b.produk]),
     perToko: kelompok(baris, (b) => [b.tokoKey, b.toko]),
@@ -96,7 +104,7 @@ export type LaporanToko = {
   labaTitipan: number;
   pengeluaran: number;
   labaBersih: number;
-  diantar: number;
+  selesai: number;
   laku: number;
   persenLaku: number;
   perProduk: Array<RingkasPer & { bagianToko: number; umkm: string }>;
@@ -105,17 +113,17 @@ export type LaporanToko = {
 // Toko: penjualan titipan = Σ laku × harga jual; wajib setor = Σ laku × harga setor;
 // laba titipan = selisihnya. Harga jual dari UMKM dipakai apa adanya (usulan sementara no. 6).
 export function laporanToko(baris: Array<BarisKunjungan & { umkm: string }>, pengeluaran: number): LaporanToko {
-  let penjualan = 0, wajibSetor = 0, diantar = 0, laku = 0;
+  let penjualan = 0, wajibSetor = 0, selesai = 0, laku = 0;
   const peta = new Map<string, RingkasPer & { bagianToko: number; umkm: string }>();
   for (const b of baris) {
     penjualan += b.laku * b.hargaJual;
     wajibSetor += b.laku * b.hargaSetor;
-    diantar += b.diantar;
+    selesai += b.selesai;
     laku += b.laku;
     const r = peta.get(b.produkId) ?? {
-      key: b.produkId, nama: b.produk, umkm: b.umkm, diantar: 0, laku: 0, persen: 0, pendapatan: 0, laba: 0, bagianToko: 0,
+      key: b.produkId, nama: b.produk, umkm: b.umkm, selesai: 0, laku: 0, persen: 0, pendapatan: 0, laba: 0, bagianToko: 0,
     };
-    r.diantar += b.diantar;
+    r.selesai += b.selesai;
     r.laku += b.laku;
     r.pendapatan += b.laku * b.hargaJual;
     r.bagianToko += b.laku * (b.hargaJual - b.hargaSetor);
@@ -128,11 +136,11 @@ export function laporanToko(baris: Array<BarisKunjungan & { umkm: string }>, pen
     labaTitipan,
     pengeluaran,
     labaBersih: labaTitipan - pengeluaran,
-    diantar,
+    selesai,
     laku,
-    persenLaku: persen(laku, diantar),
+    persenLaku: persen(laku, selesai),
     perProduk: [...peta.values()]
-      .map((r) => ({ ...r, persen: persen(r.laku, r.diantar), laba: r.bagianToko }))
+      .map((r) => ({ ...r, persen: persen(r.laku, r.selesai), laba: r.bagianToko }))
       .sort((a, b) => b.laku - a.laku || a.nama.localeCompare(b.nama)),
   };
 }

@@ -14,7 +14,7 @@ export async function BilahDemo() {
     <div className="border-b border-matahari/40 bg-matahari/15 px-4 py-2 lg:px-8">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <p className="text-[13px] leading-5">
-          <span className="font-bold">Mode demo.</span> Data di akun ini contoh dan dikembalikan berkala.
+          <span className="font-bold">Mode demo.</span> Data di akun ini hanya contoh, silakan dicoba.
         </p>
         <form action={gantiPeranDemo}>
           <button

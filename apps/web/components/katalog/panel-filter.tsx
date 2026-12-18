@@ -105,6 +105,11 @@ export function PanelFilter({ aksi, nilai, bagian, kota, jumlahAktif, sumberLoka
   const [buka, setBuka] = useState(false);
   const [gps, setGps] = useState<{ lat: string; lng: string } | null>(null);
   const [statusGps, setStatusGps] = useState<"diam" | "cari" | "gagal">("diam");
+  // Isian form mengikuti filter di alamat. Kunci berubah saat filter diterapkan atau diatur ulang,
+  // jadi form dibuat ulang dan pilihan yang belum diterapkan tidak tertinggal.
+  const kunci = JSON.stringify(nilai);
+  const [diubahUntuk, setDiubahUntuk] = useState<string | null>(null);
+  const belumDiterapkan = diubahUntuk === kunci;
   const ada = (b: BagianFilter) => bagian.includes(b);
   const adaLokasi = sumberLokasi !== null || gps !== null;
   const bagianToko = (["radius", "jenis", "komisi", "menerima"] as const).filter(ada);
@@ -122,10 +127,15 @@ export function PanelFilter({ aksi, nilai, bagian, kota, jumlahAktif, sumberLoka
 
   function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Tombol urutan ikut mengirim form ini, jadi pilihan filter yang belum diterapkan tidak hilang.
+    const pengirim = (e.nativeEvent as SubmitEvent).submitter;
     const data = new FormData(e.currentTarget);
     const p = new URLSearchParams();
     for (const [k, v] of data.entries()) if (typeof v === "string" && v.trim() !== "") p.set(k, v.trim());
+    // Diatur terakhir supaya menimpa isian urut tersembunyi, apa pun urutan elemennya di halaman.
+    if (pengirim instanceof HTMLButtonElement && pengirim.name) p.set(pengirim.name, pengirim.value);
     setBuka(false);
+    setDiubahUntuk(null);
     router.push(`${aksi}${p.size ? `?${p.toString()}` : ""}`);
   }
 
@@ -135,7 +145,7 @@ export function PanelFilter({ aksi, nilai, bagian, kota, jumlahAktif, sumberLoka
   return (
     // Panel ikut tergulir bersama halaman (tidak menempel), sama seperti di Cari toko: tombol Terapkan
     // langsung terlihat begitu panel digulir ke bawah, tanpa menunggu daftar hasil habis.
-    <form onSubmit={kirim} role="search" className="grid content-start gap-3">
+    <form key={kunci} id="form-filter" onSubmit={kirim} onChange={() => setDiubahUntuk(kunci)} role="search" className="grid content-start gap-3">
       {Object.entries(tersembunyi).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {nilai.urut && <input type="hidden" name="urut" value={nilai.urut} />}
       {gps && <><input type="hidden" name="lat" value={gps.lat} /><input type="hidden" name="lng" value={gps.lng} /></>}
@@ -260,9 +270,16 @@ export function PanelFilter({ aksi, nilai, bagian, kota, jumlahAktif, sumberLoka
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2 border-t border-garis p-4">
-            <Link href={tautanReset} onClick={() => setBuka(false)} className={kelasTombol("garis", true)}>Atur ulang</Link>
-            <button type="submit" className={kelasTombol("utama", true)}>Terapkan</button>
+          <div className="grid gap-2 border-t border-garis p-4">
+            {belumDiterapkan && (
+              <p role="status" className="flex items-center gap-1.5 text-[13px] font-semibold text-tunggu">
+                <Ikon nama="peringatan" ukuran={16} className="shrink-0" />Pilihan belum diterapkan ke hasil.
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <Link href={tautanReset} onClick={() => { setBuka(false); setDiubahUntuk(null); }} className={kelasTombol("garis", true)}>Atur ulang</Link>
+              <button type="submit" className={kelasTombol("utama", true)}>Terapkan</button>
+            </div>
           </div>
         </div>
       </div>
@@ -270,21 +287,16 @@ export function PanelFilter({ aksi, nilai, bagian, kota, jumlahAktif, sumberLoka
   );
 }
 
-// Baris urutan di atas hasil. Setiap pilihan adalah tautan yang mempertahankan filter lain.
-export function BarisUrutan({ dasar, params, pilihan, aktif }: { dasar: string; params: Record<string, string | string[] | undefined>; pilihan: { nilai: string; label: string }[]; aktif: string }) {
-  function tautan(nilai: string) {
-    const p = new URLSearchParams();
-    for (const [k, v] of Object.entries(params)) if (typeof v === "string" && v && k !== "urut") p.set(k, v);
-    p.set("urut", nilai);
-    return `${dasar}?${p.toString()}`;
-  }
+// Baris urutan di atas hasil. Setiap pilihan adalah tombol yang mengirim form filter (atribut
+// form), jadi pilihan filter yang sudah diubah tetapi belum diterapkan ikut terbawa.
+export function BarisUrutan({ pilihan, aktif }: { dasar?: string; params?: Record<string, string | string[] | undefined>; pilihan: { nilai: string; label: string }[]; aktif: string }) {
   return (
     <nav aria-label="Urutkan" className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:px-0">
       {pilihan.map((u) => (
-        <Link key={u.nilai} href={tautan(u.nilai)} aria-current={aktif === u.nilai ? "true" : undefined}
+        <button key={u.nilai} type="submit" form="form-filter" name="urut" value={u.nilai} aria-current={aktif === u.nilai ? "true" : undefined}
           className={`inline-flex min-h-10 shrink-0 items-center border-b-2 px-3 text-sm ${aktif === u.nilai ? "border-hijau font-bold text-tinta" : "border-transparent text-redup hover:text-tinta"}`}>
           {u.label}
-        </Link>
+        </button>
       ))}
     </nav>
   );

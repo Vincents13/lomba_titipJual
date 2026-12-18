@@ -8,7 +8,7 @@ import { gabung, kelasTombol } from "@/components/ui/gaya";
 import { Ikon } from "@/components/ui/ikon";
 import { rupiah } from "@/lib/format/angka";
 import { KATEGORI_PENGELUARAN, LABEL_PERIODE, type KategoriPengeluaran, type Periode, type RingkasPer } from "@/lib/laporan/akuntansi";
-import { hapusPengeluaran } from "@/server/alur/actions";
+import { HapusPengeluaran } from "@/components/alur/hapus-pengeluaran";
 import type { laporanSaya } from "@/server/alur/queries";
 
 type Data = Awaited<ReturnType<typeof laporanSaya>>;
@@ -67,7 +67,7 @@ function TabelPer({ judul, baris, kolomNilai }: { judul: string; baris: RingkasP
               <span className="tabular-nums">{kolomNilai} {rupiah(r.pendapatan)}</span>
             </div>
             <BatangPersen persen={r.persen} />
-            <p className="text-[12px] text-samar">Laku {r.laku} dari {r.diantar} ({r.persen}%)</p>
+            <p className="text-[12px] text-samar">Laku {r.laku} dari {r.selesai} yang selesai dihitung ({r.persen}%)</p>
           </li>
         ))}
       </ul>
@@ -88,7 +88,7 @@ export function TampilanLaporan({ data, peran, hariIni }: { data: Data; peran: "
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             <Angka label="Laba bersih" nilai={rupiah(u.labaBersih)} nada={u.labaBersih < 0 ? "buruk" : "baik"} />
             <Angka label="Pendapatan" nilai={rupiah(u.pendapatan)} />
-            <Angka label="Persen laku" nilai={`${u.persenLaku}%`} sub={`${u.laku} dari ${u.diantar}`} />
+            <Angka label="Persen laku" nilai={`${u.persenLaku}%`} sub={`${u.laku} dari ${u.selesai} selesai dihitung`} />
             <Angka label="Piutang (belum dibayar)" nilai={rupiah(data.piutang)} />
           </div>
           {u.modalKosong && <Pesan jenis="info">Sebagian produk belum punya modal per unit, jadi HPP dan laba belum lengkap. Isi modal di Produk saya.</Pesan>}
@@ -113,7 +113,7 @@ export function TampilanLaporan({ data, peran, hariIni }: { data: Data; peran: "
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             <Angka label="Laba titipan" nilai={rupiah(t.labaTitipan)} nada="baik" />
             <Angka label="Penjualan titipan" nilai={rupiah(t.penjualan)} />
-            <Angka label="Persen laku" nilai={`${t.persenLaku}%`} sub={`${t.laku} dari ${t.diantar}`} />
+            <Angka label="Persen laku" nilai={`${t.persenLaku}%`} sub={`${t.laku} dari ${t.selesai} selesai dihitung`} />
             <Angka label="Hutang ke UMKM" nilai={rupiah(data.piutang)} />
           </div>
           <section className="rounded-2xl bg-white p-4 text-sm">
@@ -148,11 +148,7 @@ export function TampilanLaporan({ data, peran, hariIni }: { data: Data; peran: "
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="tabular-nums">{rupiah(b.jumlah)}</span>
-                    <form action={hapusPengeluaran}>
-                      <input type="hidden" name="peran" value={peran} />
-                      <input type="hidden" name="id" value={b.id} />
-                      <button className="min-h-11 px-2 text-sm font-semibold text-bahaya" aria-label={`Hapus pengeluaran ${rupiah(b.jumlah)}`}>Hapus</button>
-                    </form>
+                    <HapusPengeluaran id={b.id} peran={peran} label={`${KATEGORI_PENGELUARAN[b.kategori as KategoriPengeluaran] ?? b.kategori} ${rupiah(b.jumlah)}`} />
                   </span>
                 </li>
               ))}

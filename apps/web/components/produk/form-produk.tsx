@@ -16,7 +16,7 @@ import { simpanProduk } from "@/server/produk/actions";
 import type { ProdukSaya } from "@/server/produk/queries";
 import { angkaDariTeks, rupiah } from "@/lib/format/angka";
 
-const PETUNJUK_SETOR = "Uang yang kamu terima per produk terjual. Bisa disepakati ulang di kontrak.";
+const PETUNJUK_SETOR = "Uang yang kamu terima per produk terjual. Sama untuk semua toko.";
 const PETUNJUK_MASA = "Dipakai untuk menyarankan jarak toko.";
 
 export function FormProduk({ produk }: { produk?: ProdukSaya }) {
@@ -139,7 +139,7 @@ export function FormProduk({ produk }: { produk?: ProdukSaya }) {
             <p>Bagian toko: {rupiah(harga.jual - harga.setor)}</p>
             <p className="font-semibold">Untung UMKM: {harga.modal === undefined ? "Isi modal terlebih dahulu" : rupiah(harga.setor - harga.modal)}</p>
           </> : <p className="text-sm text-redup">Isi harga jual dan harga setor yang valid.</p>}
-          <p className="text-xs text-redup">Per produk terjual. Harga kontrak yang sudah disepakati tidak berubah.</p>
+          <p className="text-xs text-redup">Per produk terjual. Harga baru berlaku untuk pengantaran berikutnya; barang yang sudah di rak tetap memakai harga saat diantar.</p>
         </div>
       </div>
 

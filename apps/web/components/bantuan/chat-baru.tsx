@@ -6,6 +6,7 @@ import { PilihLampiran, PratinjauLampiran, type Lampiran } from "@/components/ba
 import { Ikon } from "@/components/ui/ikon";
 import { BALASAN_TOPIK, LABEL_TOPIK_BANTUAN, TOPIK_BANTUAN, adalahTopik, type TopikBantuan } from "@/lib/bantuan/layanan";
 import { mulaiPercakapan, type HasilPesan } from "@/server/bantuan/actions";
+import { namaSapaan } from "@/lib/format/sapaan";
 
 // Chat CS yang baru dibuka: CS menyapa, pengguna memilih topik lewat balasan cepat di dalam chat,
 // lalu langsung mengetik. Pesan pertama membuat percakapan baru dan membuka halamannya.
@@ -34,7 +35,7 @@ export function ChatBaru({ nama, topikAwal, buka }: { nama: string; topikAwal?: 
         <li className={gelembungCs}>
           <p className="text-[12px] font-bold text-hijau-tua">CS TitipJual</p>
           <p className="text-[15px] leading-relaxed">
-            Halo, {nama.split(" ")[0]}! Ada yang bisa kami bantu?
+            Halo, {namaSapaan(nama)}! Ada yang bisa kami bantu?
             {!buka && " Saat ini di luar jam layanan, pesanmu tetap kami terima dan dibalas di jam layanan berikutnya."}
           </p>
         </li>

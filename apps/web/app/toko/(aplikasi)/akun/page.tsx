@@ -2,6 +2,9 @@ import { HalamanAkun } from "@/components/akun/halaman-akun";
 import { LABEL_JENIS_TOKO } from "@/lib/profil/pilihan";
 import { wajibPeran } from "@/server/auth/sesi";
 import { buatKlienServer } from "@/server/supabase/server";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Akun · TitipJual" };
 
 // Ringkasan status verifikasi untuk baris Verifikasi akun.
 function ringkasVerifikasi(terverifikasi: string | null, menunggu: boolean) {

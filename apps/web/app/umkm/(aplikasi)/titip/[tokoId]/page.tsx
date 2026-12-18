@@ -5,18 +5,28 @@ import { Halaman, JudulHalaman } from "@/components/alur/bersama";
 import { KeadaanKosong } from "@/components/ui/keadaan-kosong";
 import { kelasTombol } from "@/components/ui/gaya";
 import { adalahUuid } from "@/lib/kemitraan/skema";
+import { bacaAsal, tautanAsal } from "@/lib/navigasi/asal";
 import { ambilFormTitip } from "@/server/alur/titip";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Titip ke toko · TitipJual" };
 
 // Form titip ke toko terdaftar (SERAH-TERIMA alur C). Titipan pertama menunggu Terima/Tolak toko;
 // setelah diterima, pengantaran berikutnya lewat Kunjungan.
-export default async function HalamanTitip({ params }: { params: Promise<{ tokoId: string }> }) {
-  const { tokoId } = await params;
+export default async function HalamanTitip({
+  params, searchParams,
+}: {
+  params: Promise<{ tokoId: string }>;
+  searchParams: Promise<{ dari?: string }>;
+}) {
+  const [{ tokoId }, { dari }] = await Promise.all([params, searchParams]);
+  const asal = bacaAsal(dari);
   if (!adalahUuid(tokoId)) notFound();
   const data = await ambilFormTitip(tokoId);
   // Masih ada barang di rak: hitung dulu lewat Kunjungan (yang juga bisa isi ulang).
   // Rak kosong: pengantaran baru lewat form ini dan langsung tercatat. Halaman Kunjungan
   // mengarahkan ke sini saat rak kosong, jadi syarat ini mencegah pengalihan bolak-balik.
-  if (data.hubungan?.status === "aktif" && data.hubungan.adaDiRak) redirect(`/umkm/kunjungan/${data.hubungan.id}`);
+  if (data.hubungan?.status === "aktif" && data.hubungan.adaDiRak) redirect(`/umkm/kunjungan/${data.hubungan.id}${asal ? `?dari=${asal}` : ""}`);
   const aktif = data.hubungan?.status === "aktif";
 
   return (
@@ -24,7 +34,7 @@ export default async function HalamanTitip({ params }: { params: Promise<{ tokoI
       <JudulHalaman
         judul={`Titip ke ${data.toko.nama}`}
         sub={aktif ? "Rak kosong. Pengantaran ini langsung tercatat tanpa menunggu toko." : data.toko.wilayah}
-        kembali={{ href: `/umkm/cari/${tokoId}`, label: "Profil toko" }}
+        kembali={asal ? tautanAsal("umkm", asal, "beranda") : { href: `/umkm/cari/${tokoId}`, label: "Profil toko" }}
       />
       {data.hubungan?.status === "diajukan" ? (
         <KeadaanKosong

@@ -13,6 +13,10 @@
 -- ke tanggal lampau agar riwayat tersebar.
 --
 -- Kata sandi semua akun dummy sama dengan akun demo (bukan rahasia, lihat seed.sql).
+--
+-- Dipakai juga sebagai data dummy produksi (docs/DEPLOY.md langkah 3), lalu foto dipasang dengan
+-- apps/web/scripts/foto-dummy.mjs. Akun admin lokal ada di seed_e2e.sql, yang TIDAK boleh
+-- dijalankan di produksi.
 -- Aman dijalankan ulang: bila akun dummy sudah ada, seed dilewati.
 
 -- ---------------------------------------------------------------------------
@@ -283,12 +287,6 @@ begin
   perform pg_temp.buat_akun(v_berkah, 'berkah.rungkut@contoh.titipjual.test', 'Pak Slamet', 'toko', '6281200000204', v_sandi);
   perform pg_temp.buat_akun(v_kopkar, 'kopkar.sukolilo@contoh.titipjual.test', 'Bu Ratna', 'toko', '6281200000205', v_sandi);
   perform pg_temp.buat_akun(v_senja, 'sinar.senja@contoh.titipjual.test', 'Mbak Laras', 'toko', '6281200000206', v_sandi);
-
-  -- Admin khusus lokal untuk mencoba panel admin dan chat CS (keputusan pemilik 15 Des 2026).
-  -- seed_ramai.sql tidak pernah dijalankan di produksi, jadi akun ini tidak ada di server asli.
-  perform pg_temp.buat_akun('7d7d0000-0000-4000-8000-0000000009a1', 'admin.lokal@contoh.test', 'Admin Lokal',
-                            null, null, v_sandi);
-  update public.profiles set is_admin = true where id = '7d7d0000-0000-4000-8000-0000000009a1';
 
   -- Profil dan produk UMKM ----------------------------------------------------
   perform pg_temp.sebagai(v_darmi);

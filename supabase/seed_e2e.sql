@@ -59,3 +59,30 @@ begin
   raise notice 'Akun e2e dibuat: e2e.umkm@contoh.test dan e2e.toko@contoh.test.';
 end
 $seed$;
+
+-- Admin khusus lokal untuk mencoba panel admin dan chat CS (keputusan pemilik 15 Des 2026).
+-- Dipindah dari seed_ramai.sql (18 Des 2026) karena seed_ramai.sql kini juga dijalankan di
+-- produksi sebagai data dummy, sedangkan kata sandi ini dibagikan ke juri. Admin produksi dibuat
+-- terpisah (lihat docs/DEPLOY.md).
+do $admin$
+declare
+  v_admin constant uuid := '7d7d0000-0000-4000-8000-0000000009a1';
+begin
+  if exists (select 1 from auth.users where id = v_admin) then
+    return;
+  end if;
+  insert into auth.users (
+    instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+    confirmation_token, recovery_token, email_change, email_change_token_new
+  ) values (
+    '00000000-0000-0000-0000-000000000000', v_admin, 'authenticated', 'authenticated',
+    'admin.lokal@contoh.test', extensions.crypt('pass1234', extensions.gen_salt('bf', 10)), now(),
+    '{"provider": "email", "providers": ["email"]}', '{"nama": "Admin Lokal"}', now(), now(), '', '', '', '');
+  insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (v_admin::text, v_admin,
+          jsonb_build_object('sub', v_admin::text, 'email', 'admin.lokal@contoh.test', 'email_verified', true),
+          'email', now(), now(), now());
+  update public.profiles set is_admin = true where id = v_admin;
+end
+$admin$;

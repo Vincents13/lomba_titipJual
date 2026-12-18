@@ -2,6 +2,9 @@ import { Angka, Halaman, JudulHalaman } from "@/components/alur/bersama";
 import { DaftarTagihan } from "@/components/alur/tagihan";
 import { rupiah } from "@/lib/format/angka";
 import { daftarTagihan } from "@/server/alur/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Tagihan · TitipJual" };
 
 export default async function TagihanUmkm() {
   const { tagihan, hariIni } = await daftarTagihan("umkm");

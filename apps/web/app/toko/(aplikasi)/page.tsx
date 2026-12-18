@@ -3,14 +3,18 @@ import { Angka, ChipStatus, Halaman, tglJam, tglPendek } from "@/components/alur
 import { JawabTitipan } from "@/components/alur/jawab-titipan";
 import { Ikon } from "@/components/ui/ikon";
 import { KeadaanKosong } from "@/components/ui/keadaan-kosong";
+import { PesanSekali } from "@/components/ui/pesan-sekali";
 import { gabung, kelasTombol } from "@/components/ui/gaya";
 import { rupiah } from "@/lib/format/angka";
 import { berandaToko } from "@/server/alur/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Beranda toko · TitipJual" };
 
 // Beranda toko (SERAH-TERIMA alur D/G/H): titipan baru, kunjungan untuk dikonfirmasi,
 // tagihan yang harus dibayar, dan isi rak beserta tanggal ambil sisa.
-export default async function BerandaToko() {
-  const data = await berandaToko();
+export default async function BerandaToko({ searchParams }: { searchParams: Promise<{ titipan?: string }> }) {
+  const [data, { titipan }] = await Promise.all([berandaToko(), searchParams]);
   const kosong = data.titipanBaru.length === 0 && data.menunggu.length === 0 && data.harusBayar.length === 0 && data.rak.length === 0;
 
   return (
@@ -19,6 +23,8 @@ export default async function BerandaToko() {
         <p className="text-sm text-redup">{tglPendek(data.hariIni)}</p>
         <h1 className="text-[28px] leading-9 font-bold">Beranda</h1>
       </header>
+      {titipan === "diterima" && <PesanSekali hapus={["titipan"]}>Titipan diterima. Titipan berikutnya dari UMKM ini langsung tercatat.</PesanSekali>}
+      {titipan === "ditolak" && <PesanSekali hapus={["titipan"]}>Titipan ditolak. UMKM sudah diberi tahu dan akan membawa pulang barangnya.</PesanSekali>}
 
       <section className="grid grid-cols-2 gap-2 lg:grid-cols-3">
         <Angka label="Harus disetor" nilai={rupiah(data.hutang)} sub={data.harusBayar.some((t) => t.status === "terlambat") ? "Ada yang terlambat" : undefined} nada={data.harusBayar.some((t) => t.status === "terlambat") ? "buruk" : undefined} />
@@ -28,7 +34,7 @@ export default async function BerandaToko() {
       {data.titipanBaru.length > 0 && (
         <section aria-labelledby="judul-baru" className="grid gap-2">
           <h2 id="judul-baru" className="text-lg font-bold">Titipan baru</h2>
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <ul className="grid items-start gap-3 lg:grid-cols-2">
             {data.titipanBaru.map((t) => (
               <li key={t.kemitraanId} className="grid gap-3 rounded-2xl bg-white p-4">
                 <div>
@@ -43,8 +49,15 @@ export default async function BerandaToko() {
                     </li>
                   ))}
                 </ul>
-                <p className="text-[13px] text-redup">Ambil sisa {tglPendek(t.barang.map((b) => b.ambil).sort()[0])}. Titipan berikutnya dari UMKM ini langsung tercatat.</p>
-                <JawabTitipan kemitraanId={t.kemitraanId} />
+                <dl className="grid gap-1 rounded-xl bg-krem p-3 text-sm">
+                  <div className="flex justify-between gap-3"><dt className="text-redup">Jadwal bayar</dt><dd className="font-semibold">{t.jadwalBayar}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-redup">Lama titip</dt><dd className="font-semibold">{t.lamaTitip ? `${t.lamaTitip} hari` : "Ikuti masa simpan produk"}</dd></div>
+                  {t.barang.length > 0 && (
+                    <div className="flex justify-between gap-3"><dt className="text-redup">Sisa diambil</dt><dd className="font-semibold">{tglPendek(t.barang.map((b) => b.ambil).sort()[0])}</dd></div>
+                  )}
+                </dl>
+                <p className="text-[13px] text-redup">Dengan menerima, kamu setuju kesepakatan di atas. Titipan berikutnya dari UMKM ini langsung tercatat.</p>
+                <JawabTitipan kemitraanId={t.kemitraanId} namaUmkm={t.nama} />
               </li>
             ))}
           </ul>
@@ -57,7 +70,7 @@ export default async function BerandaToko() {
           <ul className="grid gap-2 lg:grid-cols-2">
             {data.menunggu.map((n) => (
               <li key={n.id}>
-                <Link href={`/toko/nota/${n.id}`} className={gabung("flex min-h-16 items-center gap-3 rounded-2xl p-4", n.status === "disanggah" ? "bg-white" : "bg-tunggu-latar")}>
+                <Link href={`/toko/nota/${n.id}?dari=beranda`} className={gabung("flex min-h-16 items-center gap-3 rounded-2xl p-4", n.status === "disanggah" ? "bg-white" : "bg-tunggu-latar")}>
                   <span className="min-w-0 flex-1">
                     <strong className="block truncate">{n.nama}</strong>
                     <span className="text-sm text-redup">{tglJam(n.dihitung_pada)} · tagihan {rupiah(n.total_tagihan)}</span>
@@ -79,7 +92,7 @@ export default async function BerandaToko() {
           <ul className="grid gap-2 lg:grid-cols-2">
             {data.harusBayar.map((t) => (
               <li key={t.notaId}>
-                <Link href={`/toko/tagihan/${t.notaId}`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-white p-4">
+                <Link href={`/toko/tagihan/${t.notaId}?dari=beranda`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-white p-4">
                   <span className="min-w-0 flex-1">
                     <strong className="block truncate">{t.pihak}</strong>
                     <span className="text-sm text-redup">jatuh tempo {tglPendek(t.jatuhTempo)}</span>
@@ -123,7 +136,7 @@ export default async function BerandaToko() {
           judul="Rak masih kosong"
           deskripsi="Lengkapi profil toko supaya UMKM tahu komisi dan kategori yang kamu cari, lalu cari produk untuk diajak titip."
           aksi={<div className="flex flex-wrap justify-center gap-2">
-            <Link href="/toko/profil" className={kelasTombol("utama")}>Lengkapi profil toko</Link>
+            <Link href="/toko/profil?dari=beranda" className={kelasTombol("utama")}>Lengkapi profil toko</Link>
             <Link href="/toko/cari" className={kelasTombol("garis")}>Cari produk</Link>
           </div>}
         />

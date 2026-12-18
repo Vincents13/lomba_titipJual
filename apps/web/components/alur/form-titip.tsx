@@ -202,7 +202,7 @@ export function FormTitip({
           {mode === "toko" && <>Bagian toko minimal <strong>{syarat.komisi}%</strong></>}
           {!titipPertama && <>{mode === "toko" && " · "}{syarat.lamaTitip ? `lama titip ${syarat.lamaTitip} hari` : "lama titip mengikuti masa simpan"} · {ringkasan}</>}
         </p>
-        <p className="text-[13px]">Semua barang yang tidak laku dibawa pulang saat kunjungan berikutnya.</p>
+        <p className="text-[13px]">Saat kunjungan, barang yang masih bagus boleh tetap di rak. Barang yang masa titipnya habis dibawa pulang.</p>
       </section>
       {titipPertama && (
         <PilihKesepakatan lama={lama} setLama={setLama} jadwal={jadwal} setJadwal={setJadwal} hari={hari} setHari={setHari} />

@@ -80,7 +80,7 @@ export function StrukNota({ nota, peran }: { nota: DataStruk; peran: PeranNota }
             key={`${b.produkId}:${b.hargaJual}:${b.hargaSetor}`}
             className="grid gap-2 border-t border-garis pt-3 print:break-inside-avoid"
           >
-            {banyakProduk && <h2 className="text-base font-bold">{b.nama}</h2>}
+            <h2 className="text-base font-bold">{b.nama}</h2>
             <dl className="grid gap-1.5 text-sm">
               {/* Keputusan 16 Des: Di rak, Laku, lalu Masih di rak / Dibawa pulang bila ada. Retur hanya
                   ada pada data lama (isian tidak layak jual dihapus 15 Des). */}

@@ -42,7 +42,7 @@ export default async function CariToko({ searchParams }: { searchParams: Promise
       {!pusat && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tunggu-latar p-4 text-sm text-tunggu">
           <p>Lokasi usahamu belum ditandai, jadi jarak ke toko belum bisa dihitung.</p>
-          <Link href="/umkm/akun/profil" className={kelasTombol("garis", false, "min-h-10 bg-white px-4 text-sm")}>Tandai lokasi</Link>
+          <Link href="/umkm/akun/profil?dari=cari" className={kelasTombol("garis", false, "min-h-10 bg-white px-4 text-sm")}>Tandai lokasi</Link>
         </div>
       )}
 

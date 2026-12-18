@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(11);
+select plan(13);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000003211', 'sri32@contoh.test', '{"nama": "Bu Sri", "peran": "umkm"}'),
@@ -152,6 +152,19 @@ select is(
   (select total_tagihan from public.nota_versi where nota_id = current_setting('uji.n1')::uuid and versi = 1),
   68000::bigint,
   'nota Donat: laku 17 × Rp4.000 = Rp68.000'
+);
+
+-- Persen laku = laku ÷ barang selesai dihitung (uji akhir 18 Des). 12 Keripik yang masih di rak
+-- tidak ikut dibagi: toko (17 + 18) ÷ (17 + 3 + 18) = 92%, Keripik 18 ÷ 18 = 100%.
+select is(
+  (select persen_laku from public.penilaian_toko(array['00000000-0000-0000-0000-000000003212'::uuid])),
+  92,
+  'persen laku toko tidak menghitung barang yang masih di rak'
+);
+select is(
+  (select persen_laku from public.penilaian_produk(array[current_setting('uji.keripik')::uuid])),
+  100,
+  'persen laku Keripik: 18 dari 18 yang selesai dihitung'
 );
 
 select * from finish();

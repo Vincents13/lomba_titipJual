@@ -74,7 +74,8 @@ export async function ajakanMenungguUmkm(umkmId: string): Promise<AjakanMasuk[]>
   return ((data ?? []) as BarisAjakan[]).map(petakan);
 }
 
-export type HubunganToko = "menunggu" | "bermitra";
+// menunggu: ajakan toko belum dijawab UMKM. diajukan: titipan pertama UMKM menunggu jawaban toko.
+export type HubunganToko = "menunggu" | "diajukan" | "bermitra";
 
 /**
  * Untuk halaman Cari produk toko: UMKM yang sudah diajak (masih menunggu) atau sudah punya
@@ -94,12 +95,14 @@ export async function hubunganTokoDenganUmkm(tokoId: string, umkmIds: string[]):
       .in("umkm_id", umkmIds),
     supabase
       .from("kemitraan")
-      .select("umkm_id")
+      .select("umkm_id,status")
       .eq("toko_id", tokoId)
       .in("status", ["diajukan", "aktif"])
       .in("umkm_id", umkmIds),
   ]);
   for (const a of ajakan.data ?? []) hasil.set(a.umkm_id, "menunggu");
-  for (const m of mitra.data ?? []) hasil.set(m.umkm_id, "bermitra");
+  for (const m of mitra.data ?? []) {
+    if (m.status === "aktif" || hasil.get(m.umkm_id) !== "bermitra") hasil.set(m.umkm_id, m.status === "aktif" ? "bermitra" : "diajukan");
+  }
   return hasil;
 }

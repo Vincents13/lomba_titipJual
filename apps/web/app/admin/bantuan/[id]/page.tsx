@@ -6,6 +6,9 @@ import { kelasTombol } from "@/components/ui/gaya";
 import { LABEL_TOPIK_BANTUAN } from "@/lib/bantuan/layanan";
 import { balasPesanBantuan, selesaikanPercakapan } from "@/server/bantuan/actions";
 import { bukaPercakapan } from "@/server/bantuan/queries";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Percakapan CS · Panel admin · TitipJual" };
 
 export default async function AdminPercakapan({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
