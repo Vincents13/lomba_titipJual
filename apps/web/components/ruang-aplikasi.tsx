@@ -7,17 +7,15 @@ type Props = {
   nama: string;
   penggunaId: string;
   jumlahBelumDibaca: number;
-  // Bilah mode demo, hanya diisi untuk akun demo.
-  bilahDemo?: ReactNode;
   // Jalur menu yang diberi titik merah (pengajuan/usulan menunggu tanggapan).
   titik?: string[];
   children: ReactNode;
 };
 
-// Saat dicetak (misalnya nota), navigasi, kepala aplikasi, dan bilah demo disembunyikan.
+// Saat dicetak (misalnya nota), navigasi dan kepala aplikasi disembunyikan.
 // Pembungkus `contents` tidak membuat kotak sendiri, jadi tampilan layar dan posisi sticky
 // kepala aplikasi tidak berubah.
-export function RuangAplikasi({ peran, nama, penggunaId, jumlahBelumDibaca, bilahDemo, titik, children }: Props) {
+export function RuangAplikasi({ peran, nama, penggunaId, jumlahBelumDibaca, titik, children }: Props) {
   return (
     <div className="min-h-dvh bg-krem print:bg-white">
       <div className="contents print:hidden">
@@ -33,7 +31,6 @@ export function RuangAplikasi({ peran, nama, penggunaId, jumlahBelumDibaca, bila
             jumlahBelumDibaca={jumlahBelumDibaca}
             hrefNotifikasi={`/${peran}/notifikasi`}
           />
-          {bilahDemo}
         </div>
 
         {children}
