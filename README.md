@@ -16,7 +16,6 @@ Semua akun di bawah berisi data contoh (nama, nomor WA, dan alamat fiktif). **Ka
 | Toko | `demo.toko@titipjual.test` | `pass1234` | Kedai Dimas: 2 UMKM mitra dan 2 pengajuan titip baru yang menunggu tanggapan |
 | Admin | `admin.juri@titipjual.test` | `pass1234` | Panel admin: verifikasi akun (KTP dan NIK), laporan pengguna, chat CS, dan pengaturan aturan |
 
-Kedua akun demo menampilkan bilah **Mode demo** dengan tombol **Lihat sebagai…** untuk berpindah antara UMKM dan toko tanpa keluar-masuk. Email dan kata sandi akun demo dikunci agar tidak bisa diubah.
 
 ### Akun contoh lain
 
