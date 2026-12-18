@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { BilahDemo } from "@/components/demo/bilah-demo";
 import { RuangAplikasi } from "@/components/ruang-aplikasi";
 import { wajibPeran } from "@/server/auth/sesi";
 import { jumlahBelumDibaca } from "@/server/notifikasi/queries";
@@ -25,7 +24,6 @@ export default async function LayoutAplikasiUmkm({
       nama={profil.namaUsaha}
       penggunaId={pengguna.id}
       jumlahBelumDibaca={await jumlahBelumDibaca()}
-      bilahDemo={pengguna.isDemo ? <BilahDemo /> : null}
       titik={perlu.length + ajakan.length > 0 ? ["/umkm"] : []}
     >
       {children}
