@@ -2,6 +2,47 @@
 
 Aplikasi konsinyasi makanan dan minuman untuk UMKM dan toko. Mulai dari [PRD](docs/PRD.md) untuk alur bisnis, [struktur folder](docs/ARSITEKTUR.md#struktur-folder) untuk penempatan kode frontend, backend, dan database, dan [AGENTS.md](AGENTS.md) untuk panduan kerja agen. Jadwal pengerjaan ada di [TIMELINE](docs/TIMELINE.pdf), dan sumber aset pihak luar di [ASET](docs/ASET.md).
 
+## Coba aplikasinya (untuk juri)
+
+Situs: **https://titipjual-ten.vercel.app**
+
+Semua akun di bawah berisi data contoh (nama, nomor WA, dan alamat fiktif) dan memakai kata sandi yang sama: **`pass1234`**.
+
+### Akun demo utama (disarankan)
+
+| Peran | Email | Isi akun |
+| --- | --- | --- |
+| UMKM | `demo.umkm@titipjual.test` | Dapur Bu Sri: 3 toko mitra, nota jatuh tempo hari ini, nota menunggu konfirmasi, uang perlu dicek, barang hampir habis masa titip, ajakan titip dari toko, dan satu toko mandiri |
+| Toko | `demo.toko@titipjual.test` | Kedai Dimas: 2 UMKM mitra dan 2 pengajuan titip baru yang menunggu tanggapan |
+| Admin | `admin.juri@titipjual.test` | Panel admin: verifikasi akun (KTP dan NIK), laporan pengguna, chat CS, dan pengaturan aturan |
+
+Kedua akun demo menampilkan bilah **Mode demo** dengan tombol **Lihat sebagai…** untuk berpindah antara UMKM dan toko tanpa keluar-masuk. Email dan kata sandi akun demo dikunci agar tidak bisa diubah.
+
+### Akun contoh lain
+
+Akun ini sudah punya riwayat titipan sekitar 7 minggu, sehingga reputasi dan laporan terisi.
+
+| Peran | Nama usaha | Email |
+| --- | --- | --- |
+| UMKM | Sambal Mbok Darmi | `sambal.darmi@contoh.titipjual.test` |
+| UMKM | Kue Kering Bu Lastri | `kue.lastri@contoh.titipjual.test` |
+| UMKM | Kopi Literan Aji | `kopi.aji@contoh.titipjual.test` |
+| UMKM | Keripik Pisang Nayla | `pisang.nayla@contoh.titipjual.test` |
+| UMKM | Jamu Seger Pak Harto | `jamu.harto@contoh.titipjual.test` |
+| UMKM | Basreng Pedas Rizky | `basreng.rizky@contoh.titipjual.test` |
+| UMKM | Cookies Citra | `cookies.citra@contoh.titipjual.test` |
+| UMKM | Rajut Dewi | `rajut.dewi@contoh.titipjual.test` |
+| Toko | Kantin Teknik ISTTS | `kantin.teknik@contoh.titipjual.test` |
+| Toko | Warung Kopi Pojok Gubeng | `kopi.pojok@contoh.titipjual.test` |
+| Toko | Oleh-oleh Sari Rasa | `sarirasa@contoh.titipjual.test` |
+| Toko | Minimarket Berkah Rungkut | `berkah.rungkut@contoh.titipjual.test` |
+| Toko | Koperasi Karyawan Sukolilo | `kopkar.sukolilo@contoh.titipjual.test` |
+| Toko | Kafe Sinar Senja | `sinar.senja@contoh.titipjual.test` |
+
+### Mencoba dari nol
+
+Juri juga bisa mendaftar akun baru lewat **Daftar** dengan email apa pun. Konfirmasi email dimatikan, jadi akun langsung masuk ke pilihan peran (UMKM atau toko).
+
 ## Status
 
 Repo berisi npm workspace dan aplikasi Next.js App Router dengan TypeScript dan Tailwind CSS.

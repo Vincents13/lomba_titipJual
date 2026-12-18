@@ -19,11 +19,12 @@ Yang dibutuhkan:
 ```powershell
 npx supabase login
 npx supabase link --project-ref <project-ref>
-npx supabase db push
+npx supabase db push --remote
 ```
 
 - `login` membuka browser untuk masuk ke Supabase.
 - `link` meminta kata sandi database dari langkah 1.
+- `--remote` wajib: tanpa opsi ini, CLI mengarah ke Supabase lokal bila sedang menyala (output-nya `Target: local stack`). Pastikan baris `Target:` menyebut nama proyek cloud.
 - `db push` menerapkan semua berkas di `supabase/migrations/` ke database cloud: tabel, RLS, fungsi, bucket Storage, dan job harian (pg_cron).
 
 **Tanda berhasil:** pesan `Finished supabase db push.` muncul. Di dashboard, menu **Table Editor** menampilkan tabel `produk`, `toko`, `nota`, dan tabel lainnya.
@@ -115,6 +116,10 @@ Akun admin lokal tidak ikut ke produksi.
    ```
 
 3. Keluar lalu masuk lagi. Halaman `/admin` sekarang bisa dibuka untuk verifikasi akun, laporan, chat CS, dan pengaturan.
+
+### Akun admin untuk juri
+
+Keputusan pemilik 18 Des 2026: juri mendapat akun admin sendiri yang ditulis di README. Jalankan isi `supabase/admin_juri.sql` di SQL Editor. Query cek di akhir berkas harus menampilkan `admin.juri@titipjual.test` dengan `is_admin = true`. Karena kredensialnya publik, hapus akun ini atau ganti kata sandinya setelah penjurian.
 
 ## 8. Uji cepat setelah deploy
 
