@@ -6,15 +6,15 @@ Aplikasi konsinyasi makanan dan minuman untuk UMKM dan toko. Mulai dari [PRD](do
 
 Situs: **https://titipjual-ten.vercel.app**
 
-Semua akun di bawah berisi data contoh (nama, nomor WA, dan alamat fiktif) dan memakai kata sandi yang sama: **`pass1234`**.
+Semua akun di bawah berisi data contoh (nama, nomor WA, dan alamat fiktif). **Kata sandi semua akun: `pass1234`**.
 
 ### Akun demo utama (disarankan)
 
-| Peran | Email | Isi akun |
-| --- | --- | --- |
-| UMKM | `demo.umkm@titipjual.test` | Dapur Bu Sri: 3 toko mitra, nota jatuh tempo hari ini, nota menunggu konfirmasi, uang perlu dicek, barang hampir habis masa titip, ajakan titip dari toko, dan satu toko mandiri |
-| Toko | `demo.toko@titipjual.test` | Kedai Dimas: 2 UMKM mitra dan 2 pengajuan titip baru yang menunggu tanggapan |
-| Admin | `admin.juri@titipjual.test` | Panel admin: verifikasi akun (KTP dan NIK), laporan pengguna, chat CS, dan pengaturan aturan |
+| Peran | Email | Kata sandi | Isi akun |
+| --- | --- | --- | --- |
+| UMKM | `demo.umkm@titipjual.test` | `pass1234` | Dapur Bu Sri: 3 toko mitra, nota jatuh tempo hari ini, nota menunggu konfirmasi, uang perlu dicek, barang hampir habis masa titip, ajakan titip dari toko, dan satu toko mandiri |
+| Toko | `demo.toko@titipjual.test` | `pass1234` | Kedai Dimas: 2 UMKM mitra dan 2 pengajuan titip baru yang menunggu tanggapan |
+| Admin | `admin.juri@titipjual.test` | `pass1234` | Panel admin: verifikasi akun (KTP dan NIK), laporan pengguna, chat CS, dan pengaturan aturan |
 
 Kedua akun demo menampilkan bilah **Mode demo** dengan tombol **Lihat sebagai…** untuk berpindah antara UMKM dan toko tanpa keluar-masuk. Email dan kata sandi akun demo dikunci agar tidak bisa diubah.
 
@@ -22,22 +22,22 @@ Kedua akun demo menampilkan bilah **Mode demo** dengan tombol **Lihat sebagai…
 
 Akun ini sudah punya riwayat titipan sekitar 7 minggu, sehingga reputasi dan laporan terisi.
 
-| Peran | Nama usaha | Email |
-| --- | --- | --- |
-| UMKM | Sambal Mbok Darmi | `sambal.darmi@contoh.titipjual.test` |
-| UMKM | Kue Kering Bu Lastri | `kue.lastri@contoh.titipjual.test` |
-| UMKM | Kopi Literan Aji | `kopi.aji@contoh.titipjual.test` |
-| UMKM | Keripik Pisang Nayla | `pisang.nayla@contoh.titipjual.test` |
-| UMKM | Jamu Seger Pak Harto | `jamu.harto@contoh.titipjual.test` |
-| UMKM | Basreng Pedas Rizky | `basreng.rizky@contoh.titipjual.test` |
-| UMKM | Cookies Citra | `cookies.citra@contoh.titipjual.test` |
-| UMKM | Rajut Dewi | `rajut.dewi@contoh.titipjual.test` |
-| Toko | Kantin Teknik ISTTS | `kantin.teknik@contoh.titipjual.test` |
-| Toko | Warung Kopi Pojok Gubeng | `kopi.pojok@contoh.titipjual.test` |
-| Toko | Oleh-oleh Sari Rasa | `sarirasa@contoh.titipjual.test` |
-| Toko | Minimarket Berkah Rungkut | `berkah.rungkut@contoh.titipjual.test` |
-| Toko | Koperasi Karyawan Sukolilo | `kopkar.sukolilo@contoh.titipjual.test` |
-| Toko | Kafe Sinar Senja | `sinar.senja@contoh.titipjual.test` |
+| Peran | Nama usaha | Email | Kata sandi |
+| --- | --- | --- | --- |
+| UMKM | Sambal Mbok Darmi | `sambal.darmi@contoh.titipjual.test` | `pass1234` |
+| UMKM | Kue Kering Bu Lastri | `kue.lastri@contoh.titipjual.test` | `pass1234` |
+| UMKM | Kopi Literan Aji | `kopi.aji@contoh.titipjual.test` | `pass1234` |
+| UMKM | Keripik Pisang Nayla | `pisang.nayla@contoh.titipjual.test` | `pass1234` |
+| UMKM | Jamu Seger Pak Harto | `jamu.harto@contoh.titipjual.test` | `pass1234` |
+| UMKM | Basreng Pedas Rizky | `basreng.rizky@contoh.titipjual.test` | `pass1234` |
+| UMKM | Cookies Citra | `cookies.citra@contoh.titipjual.test` | `pass1234` |
+| UMKM | Rajut Dewi | `rajut.dewi@contoh.titipjual.test` | `pass1234` |
+| Toko | Kantin Teknik ISTTS | `kantin.teknik@contoh.titipjual.test` | `pass1234` |
+| Toko | Warung Kopi Pojok Gubeng | `kopi.pojok@contoh.titipjual.test` | `pass1234` |
+| Toko | Oleh-oleh Sari Rasa | `sarirasa@contoh.titipjual.test` | `pass1234` |
+| Toko | Minimarket Berkah Rungkut | `berkah.rungkut@contoh.titipjual.test` | `pass1234` |
+| Toko | Koperasi Karyawan Sukolilo | `kopkar.sukolilo@contoh.titipjual.test` | `pass1234` |
+| Toko | Kafe Sinar Senja | `sinar.senja@contoh.titipjual.test` | `pass1234` |
 
 ### Mencoba dari nol
 
